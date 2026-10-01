@@ -1,0 +1,25 @@
+drug,compartment,Kp_total,Kp_free_basis,fu,notes,source,confidence
+isoniazid,cellular_granuloma,1.0,1.0,1.0,"freely diffuses; not protein-bound","Prideaux 2015 Nat Med (PMID 26343800)",high
+isoniazid,cavity_wall,1.0,1.0,1.0,"freely diffuses","Prideaux 2015",high
+isoniazid,caseum,1.0,1.0,1.0,"acetyl-INH penetrates caseum; MALDI signal in necrotic cores","Prideaux 2015",high
+isoniazid,macrophage,1.0,1.0,1.0,"intracellular conc approx equals extracellular","estimated; no active efflux/uptake data",medium
+rifampicin,cellular_granuloma,1.12,1.12,0.20,"Table 2 Rifat 2018: cellular lesion/plasma = 1.12","Rifat 2018 Sci Transl Med (PMID 29618565) Table 2",high
+rifampicin,cavity_wall,0.98,0.98,0.20,"Table 2 Rifat 2018: cavity wall/plasma = 0.98","Rifat 2018 Table 2",high
+rifampicin,caseum,1.11,1.11,0.20,"Table 2 Rifat 2018: cavity caseum/plasma = 1.11; accumulates in caseum","Rifat 2018 Table 2",high
+rifampicin,macrophage,1.0,1.0,0.20,"moderate intracellular accumulation; estimated from cellular lesion ratio","estimated from Rifat 2018",medium
+rifapentine,cellular_granuloma,1.10,1.10,0.023,"Table 2 Rifat 2018: cellular lesion/plasma = 1.10","Rifat 2018 Table 2",high
+rifapentine,cavity_wall,1.01,1.01,0.023,"Table 2 Rifat 2018: cavity wall/plasma = 1.01","Rifat 2018 Table 2",high
+rifapentine,caseum,0.25,0.25,0.023,"Table 2 Rifat 2018: cavity caseum/plasma = 0.25; poor penetration due to 97.7% binding","Rifat 2018 Table 2",high
+rifapentine,macrophage,1.05,1.05,0.023,"Table 2 Rifat 2018: tissue surrounding lesion/plasma = 1.05; used as proxy","Rifat 2018 Table 2",medium
+pyrazinamide,cellular_granuloma,1.0,1.0,1.0,"diffuses rapidly; negligible protein binding","Prideaux 2015",high
+pyrazinamide,cavity_wall,1.0,1.0,1.0,"diffuses rapidly","Prideaux 2015",high
+pyrazinamide,caseum,1.0,1.0,1.0,"penetrates caseum at acidic pH; MALDI confirms signal in necrotic cores","Prideaux 2015",high
+pyrazinamide,macrophage,1.0,1.0,1.0,"active at phagolysosomal pH 5.5","Prideaux 2015",high
+moxifloxacin,cellular_granuloma,1.5,1.5,0.50,"favorable partitioning into cellular lesions","Sarathy 2019 AAC; Prideaux 2015 (lower signal in caseum vs cellular)",medium
+moxifloxacin,cavity_wall,1.2,1.2,0.50,"favorable partitioning","Sarathy 2019; estimated",medium
+moxifloxacin,caseum,0.5,0.5,0.50,"Prideaux 2015: moxifloxacin does not diffuse well in caseum","Prideaux 2015; Sarathy 2019",high
+moxifloxacin,macrophage,20.0,20.0,0.50,"intracellular accumulation ratio ~20:1","Soman et al.; well-established fluoroquinolone macrophage uptake",high
+ethambutol,cellular_granuloma,10.0,10.0,0.80,"lesion:plasma ratio 9-12 at steady state","Zimmerman 2017 AAC",high
+ethambutol,cavity_wall,10.0,10.0,0.80,"lesion:plasma ratio 9-12 at steady state","Zimmerman 2017",high
+ethambutol,caseum,5.0,5.0,0.80,"slow but sustained diffusion into necrotic cores; exceeds plasma at SS","Zimmerman 2017",high
+ethambutol,macrophage,1.5,1.5,0.80,"poor macrophage penetration","Soman et al.",high

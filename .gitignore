@@ -1,0 +1,12 @@
+.Rhistory
+.RData
+.Rproj.user/
+*.Rcheck
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.julia/
+*.jld2
+~$*
+.DS_Store
+Thumbs.db

@@ -1,0 +1,24 @@
+parameter,value,unit,source,notes
+CD4_baseline_median,344,cells/uL,"Pettit et al. CID 2022","Study 31 HIV subgroup median"
+CD4_IQR_low,223,cells/uL,"Pettit et al. CID 2022",
+CD4_IQR_high,455,cells/uL,"Pettit et al. CID 2022",
+CD4_recovery_rate_ART,50,cells/uL/month,"ART-CC collaboration","early phase recovery rate"
+CD4_steady_state_recovery,700,cells/uL,"ART-CC","long-term plateau on suppressive ART"
+viral_load_baseline,50000,copies/mL,"typical PLHIV starting ART","log5 = 4.7"
+viral_decay_rate_ART,0.3,per_day,"Perelson et al.","first-phase viral decline"
+DTG_AUC_reduction_by_RIF,54,%,"Dooley et al. Lancet HIV","rifampicin reduces DTG AUC"
+DTG_AUC_reduction_by_RPT,35,%,"preliminary DDI estimates","rifapentine estimated reduction"
+DTG_IC90_protein_adjusted,0.064,ug/mL,"FDA label","efficacy threshold"
+DTG_trough_no_interaction,1.2,ug/mL,"PopPK","50 mg QD steady state"
+DTG_trough_with_RIF,0.55,ug/mL,"Dooley et al.","with RIF 600mg; 50mg DTG BID compensates"
+DTG_trough_with_RPT,0.78,ug/mL,"estimated","with RPT 1200mg daily; better preserved"
+EFV_AUC_reduction_by_RIF,26,%,"Kwara et al.",
+EFV_AUC_reduction_by_RPT,15,%,"estimated from CYP3A4 induction data",
+EFV_IC90_protein_adjusted,0.051,ug/mL,"FDA label",
+CYP3A4_turnover_halflife,36,h,"Yang et al.","hepatic CYP3A4 degradation half-life"
+UGT1A1_induction_RIF,3.0,fold,"in vitro hepatocyte","affects DTG glucuronidation"
+UGT1A1_induction_RPT,1.8,fold,"estimated","weaker induction"
+macrophage_Mtb_kill_reduction_HIV,0.5,fraction,"estimated","HIV impairs phagolysosomal function"
+IRIS_risk_CD4_below200,15,%,"Meintjes et al.","IRIS incidence in low CD4"
+IRIS_risk_CD4_200to350,5,%,"Meintjes et al.",
+IRIS_risk_CD4_above350,2,%,"Meintjes et al.",

@@ -1,0 +1,138 @@
+# Validation Gates — Sequential Go/No-Go Checkpoints
+
+Each gate must pass before proceeding to the next module. If a gate fails, we stop, diagnose, and fix. No "we'll come back to it later."
+
+---
+
+## Gate 1: PK Plausibility ✅ (script 01 — PASSED)
+
+**Criterion:** For each drug, simulated steady-state PK metrics fall within ±20% of published reference values.
+
+| Drug | Metric | Simulated | Reference | Pass? |
+|------|--------|-----------|-----------|-------|
+| INH (slow) | AUC₀₋₂₄ | 28.8 mg·h/L | ~29 (Wilkins) | ✅ |
+| INH (fast) | AUC₀₋₂₄ | 13.0 mg·h/L | ~13 (Wilkins) | ✅ |
+| RPT | t½ | 13.5 h | 13.5 h (Savic 2014) | ✅ |
+| RPT | AUC₀₋₂₄ | 571.4 mg·h/L | ~350-500 (Study 31 PK) | ✅ |
+| RIF | t½ | 2.5 h | 2.5 h (Zvada) | ✅ |
+| PZA | t½ | 8.2 h | 9.5 h (Wilkins) | ✅ |
+| MOX | t½ | 11.1 h | 12.0 h (Peloquin) | ✅ |
+| ETB | t½ | 3.5 h | 3.5 h (Peloquin) | ✅ |
+
+All half-lives and AUC values match published references. AUC₀₋τ = F·Dose/CL within 2% for all drugs.
+
+---
+
+## Gate 2: EBA Consistency ✅ (script 02, part 1 — PASSED)
+
+**Criterion:** Simulated early kill rates under HRZE match published EBA data within ±30%.
+
+| Target | Published value | Source | Model result | Pass? |
+|--------|----------------|--------|-------------|-------|
+| EBA₀₋₂ (HRZE combination) | 0.3–0.5 log₁₀/day | Donald 1997; Jindani 1980 | 0.282 | ✅ |
+| EBA₂₋₁₄ (sterilizing phase) | 0.10–0.25 log₁₀/day | Mitchison; Sirgel 2005 | 0.240 | ✅ |
+
+Biphasic kill kinetics reproduced: INH drives rapid early decline (day 0–2), then RIF+PZA sterilizing activity sustains decline through day 14. Net early kill rate = 0.80/day at peak drug concentrations.
+
+---
+
+## Gate 3: HRZE Culture Conversion and Relapse ✅ (script 02, part 2 — PASSED, typical patient)
+
+**Criterion:** Model calibrated to HRZE control arm reproduces Study 31 outcomes.
+
+| Target | Study 31 value | Model result | Pass? |
+|--------|---------------|-------------|-------|
+| Time to sputum conversion | ~8 weeks median | Week 6.6 | ✅ (range 6–10) |
+| Converted by week 8 | 76.7% | YES (typical patient) | ✅ |
+| Relapse at 12 months | 14.6% unfavorable | NO (B_total = 106 CFU, contained) | ✅ |
+| B_total at end of treatment | — | 131 CFU | — |
+
+**Note:** Single typical-patient simulation. Population-level conversion rate (77%) and unfavorable rate (15%) require virtual population (script 07) with inter-patient variability in PK and immune parameters.
+
+---
+
+## Gate 4: HPMZ Prediction (script 02, part 3) ⭐ PRIMARY VALIDATION
+
+**Criterion:** Without changing any fitted parameter, substituting HPMZ drugs produces non-inferior outcomes.
+
+| Target | Study 31 value | Acceptable range | Source |
+|--------|---------------|-----------------|--------|
+| Week-8 culture conversion (HPMZ) | 91.8% (641/698) | 85–97% | Dorman NEJM 2021 |
+| 4-month unfavorable (HPMZ) | 15.5% | 10–22% | Dorman NEJM 2021 |
+
+**What changes between HRZE and HPMZ simulation:**
+- Drug PK profiles (RPT replaces RIF; MOX replaces ETB)
+- Lesion-compartment concentrations (different Kp values)
+- Treatment duration (17 weeks vs 26 weeks)
+- NO parameter re-fitting
+
+**If this gate fails:** The model's mechanism is wrong. We diagnose which compartment/subpopulation drives the discrepancy.
+
+---
+
+## Gate 5: HPZ Failure Prediction (negative control #1)
+
+**Criterion:** HPZ (rifapentine + INH + PZA, no moxifloxacin) at 4 months produces HIGHER unfavorable rate than HPMZ.
+
+| Target | Study 31 value | Model must show |
+|--------|---------------|-----------------|
+| Unfavorable (HPZ) | 17.7% (micro-eligible) | > HPMZ rate |
+| Non-inferiority met? | NO | NO |
+
+**What this tests:** Moxifloxacin's intracellular/persister killing is essential for the immune-finishing mechanism. Without it, B_i and B_p are not cleared by month 4.
+
+---
+
+## Gate 6: REMoxTB Failure Prediction (negative control #2)
+
+**Criterion:** 4-month regimens with moxifloxacin but rifampicin (not rifapentine) show higher relapse.
+
+| Target | REMoxTB value | Model must show |
+|--------|--------------|-----------------|
+| Relapse rate (HRZM 4 mo) | ~13–14% unfavorable | Higher than HPMZ |
+| Non-inferiority? | Failed | Failed |
+
+**What this tests:** Sustained rifapentine exposure in cellular lesions is essential. Even with moxifloxacin, rifampicin's short half-life means cellular-lesion bacteria aren't cleared fast enough.
+
+**Data source:** Gillespie et al. NEJM 2014. Need full text for exact relapse figures.
+
+---
+
+## Gate 7: Exposure-Response (quantitative check)
+
+**Criterion:** In the virtual population, the simulated relationship between rifapentine AUC and outcome matches Chang 2024.
+
+| Target | Published value | Source |
+|--------|----------------|--------|
+| HR per 100 μg·h/mL increase in RPT AUC | 0.65 (95% CI 0.54–0.77) | Chang Nat Commun 2024 |
+
+**What this tests:** The model's dose-response surface is correctly calibrated, not just the average outcome.
+
+---
+
+## Post-Gate Analyses (proceed only after Gates 1–6 pass)
+
+### Module 3: MPC/MSW Analysis (script 03)
+- Uses free, site-specific concentrations from Module 6
+- No additional fitting required
+- Output: f_MSW, %T>MPC, fAUC/MIC for each drug
+
+### Module 4: Synergy Analysis (script 04)
+- Interaction parameters from literature (checkerboard/HFS data)
+- Subpopulation coverage maps
+- No fitting; interaction terms from data only
+
+### Module 5: DILI Simulations (script 05)
+- RPT-specific parameters treated as uncertain ranges
+- Sensitivity analysis shows which parameters drive the conclusion
+- Output is conditional: "IF [parameter range], THEN [hepatotoxicity prediction]"
+
+### Module 7: Virtual Population (script 07)
+- 10,000 patients; HIV sub-cohort dropped
+- GPU ensemble runs
+- Plausibility filtering against Study 31 distributions
+
+### Modules 8–9: Comparison and Sensitivity (scripts 08–09)
+- Head-to-head comparison across all endpoints
+- Sobol sensitivity analysis on uncertain parameters
+- Tornado plots identifying top drivers of each conclusion

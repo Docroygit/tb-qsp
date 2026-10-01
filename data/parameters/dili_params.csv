@@ -1,0 +1,29 @@
+parameter,drug_or_pathway,value,unit,source,notes
+CYP2E1_Vmax_INH,isoniazid,12.5,nmol/min/mg_protein,"Huang et al.","acetylhydrazine oxidation to reactive metabolites"
+CYP2E1_Km_INH,isoniazid,85,uM,"Huang et al.",
+NAT2_Vmax_slow,isoniazid,3.2,nmol/min/mg_protein,"pharmacogenomics literature","slow acetylator phenotype"
+NAT2_Vmax_fast,isoniazid,8.5,nmol/min/mg_protein,"pharmacogenomics literature","fast acetylator phenotype"
+CYP3A4_induction_Emax_RIF,rifampicin,12,fold,"Niemi et al.","maximal CYP3A4 induction by rifampicin"
+CYP3A4_induction_EC50_RIF,rifampicin,0.5,uM,"Niemi et al.",
+CYP3A4_induction_Emax_RPT,rifapentine,6,fold,"estimated from in vitro","weaker CYP3A4 inducer than rifampicin"
+CYP3A4_induction_EC50_RPT,rifapentine,0.8,uM,"estimated",
+CYP2E1_induction_Emax_RIF,rifampicin,3.5,fold,"Ezhilarasan 2023","RIF induces CYP2E1 accelerating INH toxicity"
+CYP2E1_induction_Emax_RPT,rifapentine,2.0,fold,"estimated","hypothesized weaker CYP2E1 induction"
+BSEP_IC50_RIF,rifampicin,12,uM,"Morgan et al.; DILIsym","bile salt export pump inhibition"
+BSEP_IC50_RPT,rifapentine,25,uM,"QSAR estimate","hypothesized weaker BSEP inhibition"
+MRP2_IC50_RIF,rifampicin,8,uM,"vesicular transport assays",
+MRP2_IC50_RPT,rifapentine,18,uM,"QSAR estimate",
+GSH_synthesis_rate,hepatocyte,0.35,mM/h,"Lu et al.","baseline glutathione synthesis"
+GSH_baseline,hepatocyte,7.0,mM,"Lu et al.","normal hepatocyte GSH"
+GSH_depletion_threshold,hepatocyte,3.5,mM,"DILIsym framework","below this = oxidative stress escalation"
+ALT_release_rate,hepatocyte,0.015,fraction/h,"DILIsym framework","ALT release per fraction necrotic cells"
+ALT_baseline,plasma,25,U/L,"clinical reference","normal upper limit"
+ALT_halflife,plasma,47,h,"clinical reference","plasma ALT clearance half-life"
+hepatocyte_regeneration_rate,liver,0.02,fraction/day,"DILIsym framework","compensatory proliferation"
+mitochondrial_ROS_baseline,hepatocyte,1.0,relative,"normalized","baseline ROS production rate"
+PZA_mitochondrial_stress,pyrazinamide,2.5,fold,"Ezhilarasan 2023","PZA-induced mitochondrial ROS increase"
+INH_mitochondrial_stress,isoniazid,3.0,fold,"Ezhilarasan 2023; Zhuang 2022","INH-induced mitochondrial dysfunction"
+NAT2_slow_frequency_global,population,0.50,fraction,"pharmacogenomics","~50% globally; varies by ethnicity"
+NAT2_slow_frequency_east_asian,population,0.15,fraction,"pharmacogenomics",
+NAT2_slow_frequency_european,population,0.55,fraction,"pharmacogenomics",
+NAT2_slow_frequency_african,population,0.40,fraction,"pharmacogenomics",

@@ -1,0 +1,12 @@
+drug,strain,MIC_ug_mL,MPC_ug_mL,MSW_ratio,source,notes
+isoniazid,H37Rv,0.05,0.5,10.0,"Dong et al. AAC 2000; Gumbo et al.",standard lab strain
+isoniazid,clinical_DS,0.05-0.1,0.4-1.0,8-10,"meta-analysis",drug-susceptible clinical isolates
+rifampicin,H37Rv,0.06,0.5,8.3,"Barcelli et al. 2026; Gumbo",
+rifampicin,clinical_DS,0.06-0.25,0.5-1.0,4-8,"meta-analysis",
+rifapentine,H37Rv,0.03,0.25,8.3,"Barcelli et al. 2026",similar in vitro to RIF
+rifapentine,clinical_DS,0.03-0.12,0.25-0.5,4-8,"Barcelli et al. 2026","mutation freq indistinguishable from RIF"
+pyrazinamide,H37Rv_pH5.5,16,64,4.0,"Zhang & Mitchison","active only at acidic pH"
+moxifloxacin,H37Rv,0.25,1.0,4.0,"Rodriguez et al. AAC 2004",
+moxifloxacin,clinical_DS,0.12-0.5,1.0-2.0,4-8,"meta-analysis",
+ethambutol,H37Rv,1.0,8.0,8.0,"Srivastava et al.",
+ethambutol,clinical_DS,1.0-4.0,8-16,4-8,"meta-analysis",relatively high MPC

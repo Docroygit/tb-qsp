@@ -1,0 +1,14 @@
+parameter,distribution,mean_or_p1,sd_or_p2,min,max,unit,source
+age,normal,33,11,18,75,years,"Study 31 demographics"
+weight_male,normal,58,10,35,120,kg,"Study 31; global TB population"
+weight_female,normal,50,9,30,100,kg,"Study 31"
+sex_male_fraction,bernoulli,0.65,,,,,Study 31
+NAT2_slow_fraction,bernoulli,0.45,,,,,"weighted global average"
+CYP2E1_activity,lognormal,1.0,0.3,0.3,3.0,relative,"population variability"
+CYP3A4_activity,lognormal,1.0,0.4,0.2,4.0,relative,"population variability"
+baseline_bacterial_load,lognormal,8.0,0.5,6.0,10.0,log10_CFU,"Mtb burden at diagnosis"
+cavitation,bernoulli,0.68,,,,,Study 31
+HIV_status,bernoulli,0.08,,,,,Study 31 (~8% HIV+)
+CD4_if_HIV,lognormal,344,120,100,800,cells/uL,"Pettit CID 2022"
+creatinine_clearance,normal,100,20,30,180,mL/min,"renal function"
+baseline_ALT,lognormal,22,8,5,80,U/L,"pre-treatment liver function"
