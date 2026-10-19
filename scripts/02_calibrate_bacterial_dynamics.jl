@@ -74,6 +74,8 @@ const C_INH = build_ss_interp(pk_df, "isoniazid_slow")
 const C_RIF = build_ss_interp(pk_df, "rifampicin")
 const C_PZA = build_ss_interp(pk_df, "pyrazinamide")
 const C_ETB = build_ss_interp(pk_df, "ethambutol")
+const C_RPT = build_ss_interp(pk_df, "rifapentine")
+const C_MOX = build_ss_interp(pk_df, "moxifloxacin")
 
 println("PK interpolators built from script 01 profiles.")
 
@@ -425,6 +427,180 @@ traj_df = DataFrame(
 CSV.write(joinpath(ROOT, "results", "simulations", "bacterial_trajectory_hrze.csv"), traj_df)
 println("Saved: results/simulations/bacterial_trajectory_hrze.csv")
 
+# ============================================================================
+# 14. GATE 4: HPMZ PREDICTION — NO PARAMETER REFITTING
+# ============================================================================
 println("\n" * "=" ^ 60)
-println("Script 02 complete.")
+println("Gate 4: HPMZ Prediction (pure forward simulation)")
+println("=" ^ 60)
+
+const HPMZ_TREATMENT_DAYS = 119.0  # 17 weeks
+
+function hpmz_concs(t_days::Float64)
+    concs = Dict{Symbol, Float64}()
+    t_days >= HPMZ_TREATMENT_DAYS && return concs
+    t_h = t_days * 24.0
+    concs[:isoniazid]   = C_INH(t_h)
+    concs[:rifapentine]  = C_RPT(t_h)
+    concs[:pyrazinamide] = C_PZA(t_h)
+    concs[:moxifloxacin] = C_MOX(t_h)
+    return concs
+end
+
+println("  HPMZ regimen: H+P+M+Z daily for 17 weeks ($(HPMZ_TREATMENT_DAYS) days)")
+println("  Using SAME bacterial params, immune params, kill params — NO refitting")
+
+p_ode_hpmz = (bp, hpmz_concs, kill_params, lesion_params, immune_p)
+
+println("  Solving HPMZ bacterial dynamics (365 days)...")
+prob_hpmz = ODEProblem(coupled_bact!, u0, tspan, p_ode_hpmz)
+sol_hpmz  = solve(prob_hpmz, Tsit5();
+                   saveat = 0.5,
+                   abstol = 1.0,
+                   reltol = 1e-4,
+                   isoutofdomain = (u, p, t) -> any(x -> x < 0, u),
+                   maxiters = 2_000_000)
+
+if sol_hpmz.retcode == ReturnCode.Success
+    println("  ODE solved ($(length(sol_hpmz.t)) time points)")
+else
+    @warn "HPMZ ODE solver returned: $(sol_hpmz.retcode)"
+end
+
+sputum_hpmz(t) = max(sol_hpmz(t)[1], 1.0)
+
+eba_0_2_hpmz  = (log10(sputum_hpmz(0.0)) - log10(sputum_hpmz(2.0)))  / 2.0
+eba_2_14_hpmz = (log10(sputum_hpmz(2.0)) - log10(sputum_hpmz(14.0))) / 12.0
+
+conversion_day_hpmz = NaN
+for t in 0.5:0.5:HPMZ_TREATMENT_DAYS
+    if sputum_hpmz(t) < B_DETECT
+        global conversion_day_hpmz = t
+        break
+    end
+end
+conversion_week_hpmz = conversion_day_hpmz / 7.0
+converted_wk8_hpmz   = !isnan(conversion_day_hpmz) && conversion_day_hpmz <= 56.0
+
+B_total_end_tx_hpmz = sum(sol_hpmz(HPMZ_TREATMENT_DAYS))
+B_total_12mo_hpmz   = sum(sol_hpmz(365.0))
+relapsed_hpmz       = B_total_12mo_hpmz > 1e4
+
+println("\n  HPMZ Results:")
+@printf("    EBA 0-2:            %.3f log10/day\n", eba_0_2_hpmz)
+@printf("    EBA 2-14:           %.3f log10/day\n", eba_2_14_hpmz)
+@printf("    Sputum conversion:  day %.1f (week %.1f)  [target: faster than HRZE]\n",
+        isnan(conversion_day_hpmz) ? -1.0 : conversion_day_hpmz, conversion_week_hpmz)
+@printf("    Converted by wk 8:  %s  [target: ~92%%]\n", converted_wk8_hpmz ? "YES" : "NO")
+@printf("    B_total end of tx:  %.2e CFU  (at day %.0f)\n",
+        B_total_end_tx_hpmz, HPMZ_TREATMENT_DAYS)
+@printf("    B_total 12 months:  %.2e CFU\n", B_total_12mo_hpmz)
+@printf("    Relapse:            %s  [target: ~15.5%% unfavorable]\n",
+        relapsed_hpmz ? "YES (rebound > 10^4)" : "NO (contained)")
+
+# Gate 4 validation
+println("\n  Gate 4 Assessment:")
+println("  Study 31 HPMZ targets: week-8 conversion 91.8%, unfavorable 15.5%")
+if converted_wk8_hpmz && !relapsed_hpmz
+    println("  GATE 4: Typical patient converts by week 8 and no relapse — PLAUSIBLE")
+elseif converted_wk8_hpmz && relapsed_hpmz
+    println("  GATE 4: Converts by week 8 but RELAPSES — immune finishing may be insufficient")
+elseif !converted_wk8_hpmz
+    @printf("  GATE 4: Conversion at week %.1f (>8) — kill rates may need adjustment\n",
+            conversion_week_hpmz)
+end
+
+# Compare HPMZ vs HRZE subpopulation trajectories
+println("\n  Head-to-head comparison at key timepoints:")
+@printf("    %-25s  %12s  %12s\n", "", "HRZE", "HPMZ")
+println("    " * "-" ^ 50)
+for (label, t_check) in [("Month 2 (day 60)", 60.0),
+                          ("Month 4 (day 119)", 119.0),
+                          ("Month 6 (day 182)", 182.0),
+                          ("Month 12 (day 365)", 365.0)]
+    bt_hrze = sum(sol(min(t_check, 365.0)))
+    bt_hpmz = sum(sol_hpmz(min(t_check, 365.0)))
+    @printf("    %-25s  %12.2e  %12.2e\n", label, bt_hrze, bt_hpmz)
+end
+
+println("\n  Subpopulation comparison at month 4 (day 119 — HPMZ end of treatment):")
+@printf("    %-15s  %12s  %12s  %s\n", "Subpop", "HRZE", "HPMZ", "HPMZ advantage?")
+println("    " * "-" ^ 60)
+for (i, name) in enumerate(["B_r", "B_nr", "B_i", "B_p"])
+    v_hrze = max(sol(119.0)[i], 1.0)
+    v_hpmz = max(sol_hpmz(119.0)[i], 1.0)
+    adv = v_hpmz < v_hrze ? "YES ($(round(v_hrze/v_hpmz, digits=1))x lower)" : "no"
+    @printf("    %-15s  %12.2e  %12.2e  %s\n", name, v_hrze, v_hpmz, adv)
+end
+
+# Kill rate diagnostics for HPMZ
+println("\n  HPMZ kill rates at peak (1/day):")
+t_peak_hpmz = 0.25
+C_peak_hpmz = hpmz_concs(t_peak_hpmz)
+@printf("    %-15s  %10s  %10s  %10s  %10s\n",
+        "Drug", "replicat.", "non-repl.", "intracell.", "persister")
+println("    " * "-" ^ 65)
+for (drug, C_p) in sort(collect(C_peak_hpmz), by=first)
+    rates = [site_drug_kill(drug, sp, C_p, kill_params, lesion_params) for sp in subpops]
+    @printf("    %-15s  %10.4f  %10.4f  %10.4f  %10.4f\n", drug, rates...)
+end
+totals_hpmz = [total_site_kill(C_peak_hpmz, sp, kill_params, lesion_params) for sp in subpops]
+@printf("    %-15s  %10.4f  %10.4f  %10.4f  %10.4f\n", "TOTAL", totals_hpmz...)
+
+println("\n  HRZE vs HPMZ total kill rates (1/day) at peak:")
+@printf("    %-15s  %10s  %10s  %10s  %10s\n", "", "replicat.", "non-repl.", "intracell.", "persister")
+@printf("    %-15s  %10.4f  %10.4f  %10.4f  %10.4f\n", "HRZE", totals...)
+@printf("    %-15s  %10.4f  %10.4f  %10.4f  %10.4f\n", "HPMZ", totals_hpmz...)
+
+# ============================================================================
+# 15. HPMZ plots
+# ============================================================================
+println("\nGenerating HPMZ plots...")
+
+B_r_hpmz  = [max(sol_hpmz.u[i][1], 1.0) for i in eachindex(sol_hpmz.u)]
+B_nr_hpmz = [max(sol_hpmz.u[i][2], 1.0) for i in eachindex(sol_hpmz.u)]
+B_i_hpmz  = [max(sol_hpmz.u[i][3], 1.0) for i in eachindex(sol_hpmz.u)]
+B_p_hpmz  = [max(sol_hpmz.u[i][4], 1.0) for i in eachindex(sol_hpmz.u)]
+
+p_hpmz = plot(xlabel="Time (days)", ylabel="CFU", title="HPMZ Bacterial Dynamics",
+              yscale=:log10, legend=:topright, ylims=(1, 2e9))
+plot!(p_hpmz, sol_hpmz.t, B_r_hpmz,  lw=2, label="B_r",  color=:red)
+plot!(p_hpmz, sol_hpmz.t, B_nr_hpmz, lw=2, label="B_nr", color=:blue)
+plot!(p_hpmz, sol_hpmz.t, B_i_hpmz,  lw=2, label="B_i",  color=:green)
+plot!(p_hpmz, sol_hpmz.t, B_p_hpmz,  lw=2, label="B_p",  color=:purple)
+vline!(p_hpmz, [HPMZ_TREATMENT_DAYS], ls=:dot, color=:orange, label="End HPMZ (wk 17)")
+hline!(p_hpmz, [B_DETECT], ls=:dash, color=:red, label="Detection", alpha=0.5)
+
+p_compare = plot(xlabel="Time (days)", ylabel="log10 B_total",
+                 title="HRZE vs HPMZ Total Burden", legend=:topright)
+plot!(p_compare, t_plot, log10.(B_tot_pl), lw=2, label="HRZE (6 mo)", color=:blue)
+plot!(p_compare, sol_hpmz.t, log10.(B_r_hpmz .+ B_nr_hpmz .+ B_i_hpmz .+ B_p_hpmz),
+      lw=2, label="HPMZ (4 mo)", color=:red)
+vline!(p_compare, [HPMZ_TREATMENT_DAYS], ls=:dot, color=:red,    label="End HPMZ", alpha=0.7)
+vline!(p_compare, [CONTINUATION_DAYS],   ls=:dot, color=:blue,   label="End HRZE", alpha=0.7)
+
+p_bi_bp = plot(xlabel="Time (days)", ylabel="log10 CFU",
+               title="B_i + B_p: Immune-Finishing Hypothesis", legend=:topright)
+plot!(p_bi_bp, t_plot, log10.(B_i_pl .+ B_p_pl), lw=2, label="HRZE B_i+B_p", color=:blue)
+plot!(p_bi_bp, sol_hpmz.t, log10.(B_i_hpmz .+ B_p_hpmz), lw=2, label="HPMZ B_i+B_p", color=:red)
+vline!(p_bi_bp, [HPMZ_TREATMENT_DAYS], ls=:dot, color=:red, label="End HPMZ", alpha=0.7)
+
+fig_g4 = plot(p_hpmz, p_compare, p_bi_bp, layout=(1, 3), size=(1800, 500), margin=5Plots.mm)
+savefig(fig_g4, joinpath(ROOT, "results", "figures", "gate4_hpmz_prediction.png"))
+println("Saved: results/figures/gate4_hpmz_prediction.png")
+
+# Save HPMZ trajectory
+traj_hpmz_df = DataFrame(
+    time_days = sol_hpmz.t,
+    B_r       = [sol_hpmz.u[i][1] for i in eachindex(sol_hpmz.u)],
+    B_nr      = [sol_hpmz.u[i][2] for i in eachindex(sol_hpmz.u)],
+    B_i       = [sol_hpmz.u[i][3] for i in eachindex(sol_hpmz.u)],
+    B_p       = [sol_hpmz.u[i][4] for i in eachindex(sol_hpmz.u)],
+    B_total   = [sum(sol_hpmz.u[i]) for i in eachindex(sol_hpmz.u)],
+)
+CSV.write(joinpath(ROOT, "results", "simulations", "bacterial_trajectory_hpmz.csv"), traj_hpmz_df)
+println("Saved: results/simulations/bacterial_trajectory_hpmz.csv")
+
+println("\n" * "=" ^ 60)
+println("Script 02 complete. Gates 2, 3 (HRZE) and Gate 4 (HPMZ) evaluated.")
 println("=" ^ 60)

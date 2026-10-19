@@ -1,7 +1,7 @@
 drug,subpopulation,kmax_per_day,EC50_ug_mL,hill_gamma,source,notes
-isoniazid,replicating,0.40,0.10,1.5,"Jayaram 2004 AAC; Gumbo 2007 AAC","most potent EBA against replicators; EC50 may be 3-10x high vs in vitro"
+isoniazid,replicating,0.40,0.04,1.5,"Jayaram 2004 AAC; Gumbo 2007 AAC","EC50 revised from 0.10 to 0.04 per in vitro MIC 0.02-0.05; 2x uplift for in vivo"
 isoniazid,nonreplicating,0.02,0.50,1.0,"Sarathy 2018 AAC Table 1; Musuka 2013","minimal activity; casMBC90 >128 uM"
-isoniazid,intracellular,0.25,0.20,1.2,"Jayaram 2004 macrophage data; Deshpande 2016","Jayaram shows <0.07/day in vitro; value may need revision to 0.05-0.10"
+isoniazid,intracellular,0.07,0.20,1.2,"Jayaram 2004 macrophage data; Deshpande 2016","revised from 0.25 to 0.07 per Jayaram 2004 upper bound <0.07/day in macrophages"
 isoniazid,persister,0.01,1.00,1.0,"Sarathy 2018: casMBC90 >128 uM","very low activity against persisters"
 rifampicin,replicating,0.30,0.10,2.0,"Gumbo 2007 AAC; Pieterman 2021 AAC Table 2","strong bactericidal; AUC/MIC linked"
 rifampicin,nonreplicating,0.15,0.20,1.5,"Srivastava 2018 CID; Sarathy 2018","moderate sterilizing; casMBC90=8 uM (102x tolerance)"
@@ -10,7 +10,7 @@ rifampicin,persister,0.10,0.30,1.2,"Hu 2019 JAC Cornell model; Sarathy 2018","ke
 rifapentine,replicating,0.35,0.06,2.0,"Pieterman 2021 AAC Table 2: k_kill=0.0761/h","37% more potent than RIF per hour; consider kmax=0.40"
 rifapentine,nonreplicating,0.18,0.12,1.5,"Sarathy 2018 casMBC90=2 uM; scaled from RIF","sustained exposure advantage; consider increasing to 0.22-0.25"
 rifapentine,intracellular,0.22,0.10,1.5,"Scaled from RIF; Pieterman 2021","similar to RIF but sustained levels"
-rifapentine,persister,0.12,0.20,1.2,"Sarathy 2018: casMBC90=2 uM (4x lower than RIF)","key HPMZ differentiator; consider increasing to 0.20-0.30"
+rifapentine,persister,0.25,0.20,1.2,"Sarathy 2018: casMBC90=2 uM (4x lower than RIF)","revised from 0.12 to 0.25; RPT 4x more potent than RIF against persisters per casMBC90"
 pyrazinamide,replicating,0.05,20.0,1.0,"Gumbo 2010 AAC; Musuka 2013","weak at neutral pH"
 pyrazinamide,nonreplicating,0.25,10.0,1.5,"Musuka 2013: PZA improves with lower replication","uniquely active at acidic pH"
 pyrazinamide,intracellular,0.15,15.0,1.2,"Prideaux 2015 penetration; Sarathy 2018","active in acidic phagolysosome"

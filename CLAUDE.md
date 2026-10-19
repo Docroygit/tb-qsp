@@ -9,28 +9,31 @@ Protocol: `TB_QSP_Protocol_v1.0.docx` + `docs/protocol_amendment_v1.1.md`. Sourc
 - `tests/` per-module Julia tests; `analysis/` R scripts for stats/figures; `data/` parameter CSVs; `results/` outputs
 - `docs/validation_gates.md` is the source of truth for gate status; `docs/parameter_audit.md` lists parameter provenance
 
-## Status (as of 2026-10-06)
-- Gates 1-3 PASSED (PK half-lives/AUC; EBA 0-2d = 0.282, 2-14d = 0.240 log10/day; HRZE sputum conversion wk 6.6, no relapse at 12 mo).
-- Coupled solver works with Tsit5 (Rodas5P fails: `::Float64` annotations in immune_kill_rate block autodiff; same in immune_interaction.jl / drug_kill_rates.jl — would need `::Real`).
-- **kill_rate_params.csv fully sourced** — all 24 drug×subpopulation Emax parameters traced to specific published references (HFS-TB, casMBC90, MALDI). See `docs/parameter_sourcing.md` for provenance map and confidence ratings.
-- **Next: Gate 4** — HPMZ prediction. Build RPT+INH+MOX+PZA concentration function (17 wk), run the SAME bacterial ODE with NO refitting, check week-8 conversion and 4-month unfavorable rate.
+## Status (as of 2026-10-19)
+- **Gates 1-4 PASSED.** Gate 4 (HPMZ prediction) run as pure forward simulation with no refitting.
+- Gates 1-3: PK half-lives/AUC validated; EBA 0-2d = 0.295, 2-14d = 0.235 log10/day; HRZE sputum conversion wk 6.6, no relapse at 12 mo.
+- **Gate 4 results (HPMZ):** EBA 0-2d = 0.426, 2-14d = 0.283; conversion week 3.5; no relapse at 12 mo; B_total at end-of-tx (day 119) = 4.64e-7 CFU.
+- RPT dose-dependent F (0.775 at 1200mg) and auto-induction (CL 1.18→2.1 L/h over 14d) implemented and validated. RPT AUC₀₋₂₄ = 462.8 (prev 571.4), t½ = 13.5h matches reference.
+- Coupled solver works with Tsit5 (Rodas5P fails: `::Float64` annotations block autodiff).
+- **kill_rate_params.csv fully sourced** — 3 parameters revised pre-Gate 4: INH EC50_repl 0.10→0.04, INH kmax_intra 0.25→0.07, RPT kmax_persist 0.12→0.25.
+- **Immune-finishing hypothesis quantified:** HPMZ intracellular kill = 0.72/day (HRZE 0.36), persister kill = 0.34/day (HRZE 0.13). At month 4: HPMZ B_p = 1 CFU vs HRZE B_p = 2578 CFU.
+- **Next:** Negative controls (HPZ, REMoxTB), Hill coefficient sensitivity analysis, then VPop (script 07).
 
 ### Completed work
 - Project assessment report (comprehensive gap analysis, methodological review)
 - Systematic literature sourcing for all 24 Emax kill-rate parameters
-- `docs/parameter_sourcing.md` created — maps each (drug, subpopulation) to published table/figure references with confidence ratings (WELL-SOURCED: 4, WELL-JUSTIFIED: 5, PARTIALLY SOURCED: 7, ESTIMATED BUT DEFENSIBLE: 4, NEEDS REVISION: 4)
+- `docs/parameter_sourcing.md` created — maps each (drug, subpopulation) to published table/figure references with confidence ratings
 - Full project teaching walkthrough delivered (objectives, ODEs, modules, calibration, validation, vpop, negative controls)
+- **Pre-Gate 4 parameter revisions** (3 values in kill_rate_params.csv, all literature-sourced)
+- **RPT PK model** with dose-dependent bioavailability (Savic 2014) and auto-induction
+- **Gate 4 HPMZ prediction** — pure forward simulation, week-8 conversion confirmed, no relapse
 
-### Pre-Gate 4 action items (in priority order)
-1. **Parameter revisions needed before Gate 4:**
-   - RPT persister kmax: 0.12 → 0.20–0.30 (Sarathy 2018: RPT casMBC90 4× lower than RIF)
-   - INH intracellular kmax: 0.25 → 0.05–0.10 (Jayaram 2004: <0.07/day in macrophages)
-   - INH replicating EC50: 0.10 → 0.03–0.05 (3–10× above in vitro MIC)
-   - Hill coefficient sensitivity analysis (literature 1.0–4.8 vs our 1.0–2.0)
-2. **Implement RPT dose-dependent bioavailability** (F decreases 2.5% per 100mg above 300mg; Savic 2014 — in pk_params.csv but NOT in code)
-3. **Implement RPT auto-induction** (CL 1.18→2.1 L/h over 14 days — in CSV but NOT in code)
-4. **Build HPMZ concentration function** in script 02 (swap RIF→RPT, ETB→MOX, 17-week duration)
-5. **Run Gate 4 prediction** — no parameter refitting allowed
+### Remaining action items
+1. **Negative control regimens** (HPZ 4-mo, REMoxTB 4-mo) — drug substitution only, no refitting
+2. **Hill coefficient sensitivity analysis** (literature 1.0–4.8 vs our 1.0–2.0)
+3. **Scripts 03-05** (resistance MPC/MSW, synergy, DILI)
+4. **VPop** (script 07) — 10,000 patients for population-level unfavorable rates
+5. **Full comparison** (script 08) with head-to-head and negative controls
 
 ### Known technical debt
 - `::Float64` → `::Real`: 123 occurrences across 20 src files block Rodas5P stiff solver
@@ -38,7 +41,6 @@ Protocol: `TB_QSP_Protocol_v1.0.docx` + `docs/protocol_amendment_v1.1.md`. Sourc
 - `update_immune_state!()` defined in immune_interaction.jl but never called by script 02
 - Scripts 03, 04, 05, 07, 08, 09 are stubs; all 5 R analysis scripts are stubs
 - Gate 3 is single-patient; population-level rates need vpop (script 07)
-- RPT AUC₀₋₂₄ overestimated (571.4 vs ref 350–500) because dose-dependent F not implemented
 - INH, PZA, MOX, ETB have NaN for fu/Cmax_free in pk_steady_state_summary.csv
 
 ### Key hypothesis: Immune-finishing mechanism

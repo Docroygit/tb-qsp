@@ -56,10 +56,22 @@ function build_params(drug; CL_name="CL")
                                 getp(drug, "Q"), 1.0, getp(drug, "dose"), TAU)
 end
 
-profiles = [
+rpt_params = RifapentineParams(
+    getp("rifapentine", "ka"),
+    getp("rifapentine", "CL"),              # 2.1 L/h steady-state
+    getp("rifapentine", "CL_single_dose"),  # 1.18 L/h before induction
+    getp("rifapentine", "Vc"),
+    getp("rifapentine", "dose"),
+    TAU,
+    1.0,                                     # F_ref at 300 mg
+    getp("rifapentine", "F_dose_slope"),     # -0.025 per 100 mg
+    300.0,                                   # reference dose
+    14.0 * 24.0,                             # 14 days to full induction
+)
+
+profiles_standard = [
     ("isoniazid_slow", "isoniazid", build_params("isoniazid"; CL_name="CL_slow")),
     ("isoniazid_fast", "isoniazid", build_params("isoniazid"; CL_name="CL_fast")),
-    ("rifapentine",    "rifapentine",  build_params("rifapentine")),
     ("rifampicin",     "rifampicin",   build_params("rifampicin")),
     ("pyrazinamide",   "pyrazinamide", build_params("pyrazinamide")),
     ("moxifloxacin",   "moxifloxacin", build_params("moxifloxacin")),
@@ -84,7 +96,8 @@ profile_df = DataFrame()
 summary_df = DataFrame()
 tspan = (0.0, N_DOSES * TAU)
 
-for (id, drug, p) in profiles
+# --- Standard drugs (constant CL, F=1) ---
+for (id, drug, p) in profiles_standard
     sol = solve_pk(p, tspan, N_DOSES; saveat=0.1)
     t, C = get_concentration_profile(sol, p.Vc)
 
@@ -94,11 +107,10 @@ for (id, drug, p) in profiles
     append!(profile_df, DataFrame(
         profile_id = id, drug = drug, regimen = regimen_of(drug),
         time_h = t, C_total_mg_L = C,
-        C_free_mg_L = C .* fu,                 # NaN where binding unknown
-        C_intracellular_mg_L = C .* ic_ratio,  # NaN where ratio unknown
+        C_free_mg_L = C .* fu,
+        C_intracellular_mg_L = C .* ic_ratio,
     ))
 
-    # Steady-state metrics over the last dosing interval
     ss = t .>= (N_DOSES - 1) * TAU
     t_ss, C_ss = t[ss], C[ss]
     auc_ss = trapz(t_ss, C_ss)
@@ -119,6 +131,49 @@ for (id, drug, p) in profiles
     ))
 end
 
+# --- Rifapentine (dose-dependent F + auto-induction CL) ---
+begin
+    rpt_sol = solve_rpt_pk(rpt_params, tspan, N_DOSES; saveat=0.1)
+    rpt_t, rpt_C = get_concentration_profile(rpt_sol, rpt_params.Vc)
+
+    rpt_fu = 1.0 - getp("rifapentine", "protein_binding") / 100
+    F_eff_rpt = rpt_bioavailability(rpt_params)
+
+    append!(profile_df, DataFrame(
+        profile_id = "rifapentine", drug = "rifapentine", regimen = regimen_of("rifapentine"),
+        time_h = rpt_t, C_total_mg_L = rpt_C,
+        C_free_mg_L = rpt_C .* rpt_fu,
+        C_intracellular_mg_L = fill(NaN, length(rpt_t)),
+    ))
+
+    ss = rpt_t .>= (N_DOSES - 1) * TAU
+    t_ss, C_ss = rpt_t[ss], rpt_C[ss]
+    auc_ss = trapz(t_ss, C_ss)
+    first_day = rpt_t .<= TAU
+    auc_d1 = trapz(rpt_t[first_day], rpt_C[first_day])
+
+    t_half_model_rpt = log(2) / (rpt_params.CL_ss / rpt_params.Vc)
+    t_half_ref_rpt = getp("rifapentine", "t_half")
+
+    append!(summary_df, DataFrame(
+        profile_id = "rifapentine", drug = "rifapentine",
+        regimen = regimen_of("rifapentine"), dose_mg = rpt_params.dose,
+        Cmax_ss = maximum(C_ss),
+        Tmax_ss_h = t_ss[argmax(C_ss)] - (N_DOSES - 1) * TAU,
+        Cmin_ss = C_ss[end], AUC0_tau_ss = auc_ss,
+        accumulation_ratio = auc_ss / auc_d1,
+        fu = rpt_fu, Cmax_free_ss = maximum(C_ss) * rpt_fu,
+        AUC_free_ss = auc_ss * rpt_fu,
+        t_half_model_h = t_half_model_rpt, t_half_reference_h = t_half_ref_rpt,
+        ss_check_AUC_vs_dose_over_CL = auc_ss / (F_eff_rpt * rpt_params.dose / rpt_params.CL_ss),
+    ))
+
+    @printf("\n  Rifapentine dose-dependent F: %.3f (at %d mg, slope %.3f/100mg from %d mg ref)\n",
+            F_eff_rpt, rpt_params.dose, rpt_params.F_dose_slope, rpt_params.dose_ref)
+    @printf("  Rifapentine auto-induction: CL %.2f → %.2f L/h over %d days\n",
+            rpt_params.CL_single, rpt_params.CL_ss, rpt_params.t_induction / 24)
+end
+
 # ---------------------------------------------------------------------------
 # Validation
 # ---------------------------------------------------------------------------
@@ -129,9 +184,10 @@ for r in eachrow(summary_df)
             isnan(r.t_half_reference_h) ? "  n/a" : @sprintf("%4.1f h", r.t_half_reference_h))
 end
 
-# At steady state AUC0-τ must equal F·Dose/CL
-bad_ss = summary_df[abs.(summary_df.ss_check_AUC_vs_dose_over_CL .- 1) .> 0.02, :profile_id]
-isempty(bad_ss) ? println("\n✓ Steady state reached: AUC0-τ = F·Dose/CL within 2% for all drugs") :
+# At steady state AUC0-τ must equal F·Dose/CL (skip RPT — its CL varies with time)
+non_rpt = summary_df[summary_df.profile_id .!= "rifapentine", :]
+bad_ss = non_rpt[abs.(non_rpt.ss_check_AUC_vs_dose_over_CL .- 1) .> 0.02, :profile_id]
+isempty(bad_ss) ? println("\n✓ Steady state reached: AUC0-τ = F·Dose/CL within 2% for all non-RPT drugs") :
                   @warn "Steady state not reached (AUC0-τ ≠ F·Dose/CL) for: $(join(bad_ss, ", "))"
 
 mismatch = filter(r -> !isnan(r.t_half_reference_h) &&

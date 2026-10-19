@@ -8,7 +8,8 @@ using DifferentialEquations, DiffEqCallbacks, CSV, DataFrames
 
 export IsoniazidPK, RifapentinePK, RifampicinPK, PyrazinamidePK,
        MoxifloxacinPK, EthambutolPK, TwoCompartmentParams,
-       solve_pk, get_concentration_profile
+       RifapentineParams, solve_pk, solve_rpt_pk, rpt_bioavailability,
+       get_concentration_profile
 
 struct TwoCompartmentParams
     ka::Float64      # absorption rate (1/h)
@@ -59,6 +60,48 @@ function get_concentration_profile(sol, Vc)
     return t, C
 end
 
-# Default parameter constructors from CSV will be added during calibration
+struct RifapentineParams
+    ka::Float64
+    CL_ss::Float64       # steady-state CL/F after auto-induction (L/h)
+    CL_single::Float64   # single-dose CL/F before auto-induction (L/h)
+    Vc::Float64
+    dose::Float64
+    tau::Float64
+    F_ref::Float64       # bioavailability at reference dose (300 mg)
+    F_dose_slope::Float64 # change in F per 100 mg above reference
+    dose_ref::Float64    # reference dose for F calculation (mg)
+    t_induction::Float64 # time to full auto-induction (hours)
+end
+
+function rpt_bioavailability(p::RifapentineParams)
+    p.F_ref + p.F_dose_slope * (p.dose - p.dose_ref) / 100.0
+end
+
+function rpt_clearance(p::RifapentineParams, t_h::Float64)
+    frac = clamp(t_h / p.t_induction, 0.0, 1.0)
+    return p.CL_single + frac * (p.CL_ss - p.CL_single)
+end
+
+function rpt_one_compartment!(du, u, p::RifapentineParams, t)
+    A_gut, A_central = u[1], u[2]
+    CL_t = rpt_clearance(p, t)
+    du[1] = -p.ka * A_gut
+    du[2] = p.ka * A_gut - (CL_t / p.Vc) * A_central
+    if length(u) > 2
+        du[3] = 0.0
+    end
+end
+
+function solve_rpt_pk(p::RifapentineParams, tspan, n_doses; saveat=0.1)
+    F_eff = rpt_bioavailability(p)
+    u0 = [F_eff * p.dose, 0.0, 0.0]
+    dose_times = collect(p.tau:p.tau:(n_doses-1)*p.tau)
+    affect!(integrator) = begin
+        integrator.u[1] += rpt_bioavailability(integrator.p) * integrator.p.dose
+    end
+    cb = PresetTimeCallback(dose_times, affect!)
+    prob = ODEProblem(rpt_one_compartment!, u0, tspan, p)
+    solve(prob, Tsit5(); callback=cb, saveat=saveat)
+end
 
 end # module
