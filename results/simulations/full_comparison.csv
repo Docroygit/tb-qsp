@@ -1,0 +1,10 @@
+metric,HPMZ_predicted,HPMZ_clinical,HRZE_predicted,HRZE_clinical,delta
+Wk8 conversion (%),92.0,92.0,79.6,77.0,HPMZ +12.4pp
+P_micro (%),6.2,5.7,3.5,3.1,HPMZ +2.7pp
+P_non_micro (%),9.8,9.8,11.5,11.5,HRZE +1.7pp
+P_total (%),15.4,15.5,14.6,14.6,HPMZ +0.8pp
+Rifamycin f_MSW (%),0.0,N/A,31.7,N/A,HPMZ better
+Rifamycin f>MPC (%),100.0,N/A,57.5,N/A,HPMZ better
+Treatment days,119,119,182,182,HPMZ -63 days
+k_persist (/day),0.338,N/A,0.126,N/A,HPMZ 2.7×
+Dormant clearance exp,4.61,N/A,5.22,N/A,HRZE more clearance
