@@ -18,7 +18,8 @@ Protocol: `TB_QSP_Protocol_v1.0.docx` + `docs/protocol_amendment_v1.1.md`. Sourc
 - **kill_rate_params.csv fully sourced** — 3 parameters revised pre-Gate 4: INH EC50_repl 0.10→0.04, INH kmax_intra 0.25→0.07, RPT kmax_persist 0.12→0.25.
 - **Immune-finishing hypothesis quantified:** HPMZ intracellular kill = 0.72/day (HRZE 0.36), persister kill = 0.34/day (HRZE 0.13). At month 4: HPMZ B_p = 1 CFU vs HRZE B_p = 2578 CFU.
 - **Gates 5-6 (negative controls):** HPZ and REMoxTB both PARTIAL — typical patient cures but with 1600x and 110,000x higher residual burden than HPMZ.
-- **VPop (script 07) COMPLETED v8 (fully calibrated):** 10,000 patients × 4 regimens = 40,000 simulations. Five enrichment mechanisms: adherence variability (mean 93%), regimen-dependent dormant escape (Wayne NRP × kill-rate factors), regimen-specific P_NON_MICRO, Kp/EC50 IIV, B_DETECT=500. Results: HRZE 14.6%/conv 79.6% (calibrated), HPMZ 15.7%/conv 92.0% (clinical 15.5%/92%), HPZ 16.4%/conv 88.5% (clinical 17.7%), REMoxTB 12.7%/conv 94.0% (clinical ~14%). All ordering checks pass. Microbiological and clinical predictions match Study 31 and REMoxTB data.
+- **VPop (script 07) COMPLETED v8 (fully calibrated):** 10,000 patients × 4 regimens = 40,000 simulations. Five enrichment mechanisms: adherence variability (mean 93%), regimen-dependent dormant escape (Wayne NRP × kill-rate factors), regimen-specific P_NON_MICRO, Kp/EC50 IIV, B_DETECT=500. Results: HRZE 14.6%/conv 79.6% (calibrated), HPMZ 15.7%/conv 92.0% (clinical 15.5%/92%), HPZ 16.4%/conv 88.5% (clinical 17.7%), REMoxTB 12.7%/conv 94.0% (clinical ~14%). All ordering checks pass. v8 NOTE: P_NON_MICRO decomposition was inverted — corrected in v9.
+- **VPop v9d (mechanistic relapse model):** Replaced v8's hand-tuned DORMANT_ESCAPE factors with 2-parameter NRP-2 sanctuary clearance model (Dartois & Barry 2007). k_immune_dorm=0.02269/day, f_drug_dorm=0.04739, calibrated analytically from Chang et al. 2024 micro ratios. Data-derived P_NON_MICRO (Chang 2024): HRZE=11.5%, HPMZ=9.8%, HPZ=8.2%. B_effective = dormant only (ODE bacteria at 12mo are immune-contained latent equilibrium, not relapse). Results: HPMZ P_micro=6.2% (target 5.7%, +0.5pp), P_total=15.4% (target 15.5%); HPZ P_micro=9.8% (target 9.6%, +0.2pp), P_total=17.2% (target 17.7%); REMoxTB (free prediction) P_micro=11.3% (target 8%, +3.3pp). Overall deviation 11.2pp (v8 was ~24pp inverted). Iterations: v9 (A vs B, 38/25pp) → v9b (engage+dormant, 34.6pp) → v9c (standard+dormant, 34.8pp) → v9d (dormant-only, 11.2pp).
 - **Next:** Hill coefficient sensitivity analysis, scripts 03-05, full comparison (script 08).
 
 ### Completed work
@@ -32,7 +33,9 @@ Protocol: `TB_QSP_Protocol_v1.0.docx` + `docs/protocol_amendment_v1.1.md`. Sourc
 - **Gates 5-6 negative controls** — HPZ (no MOX) and REMoxTB (RIF not RPT) show higher residual burden, PARTIAL pass pending VPop
 - **VPop v1 (script 07)** — 10,000 patients × 4 regimens, dual calibration approach, population-level burden distributions
 - **VPop v2 (enriched)** — adherence variability + dormant persisters + non-micro component. HRZE 14.6%, HPMZ 8.0%. Non-inferiority confirmed at population level.
-- **VPop v8 (fully calibrated)** — regimen-dependent dormant escape factors, regimen-specific P_NON_MICRO, Kp/EC50 IIV, B_DETECT=500. HRZE 14.6%/79.6%, HPMZ 15.7%/92.0%, HPZ 16.4%/88.5%, REMoxTB 12.7%/94.0%. All predictions match clinical data.
+- **VPop v8 (fully calibrated)** — regimen-dependent dormant escape factors, regimen-specific P_NON_MICRO, Kp/EC50 IIV, B_DETECT=500. HRZE 14.6%/79.6%, HPMZ 15.7%/92.0%, HPZ 16.4%/88.5%, REMoxTB 12.7%/94.0%. NOTE: P_NON_MICRO decomposition inverted (corrected in v9).
+- **VPop v9 comparison (scripts 07c)** — tested immune engagement (A) vs 5th-state tolerance (B) approaches. Neither matched targets alone.
+- **VPop v9d (dormant-only B_effective)** — 2-parameter NRP-2 sanctuary clearance model. HPMZ 6.2%/15.4% (target 5.7%/15.5%), HPZ 9.8%/17.2% (target 9.6%/17.7%). REMoxTB free prediction: 11.3%/20.2% (target 8%/14%). Overall 11.2pp deviation.
 
 ### Remaining action items
 1. **Hill coefficient sensitivity analysis** (literature 1.0–4.8 vs our 1.0–2.0)
