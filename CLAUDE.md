@@ -20,9 +20,16 @@ Protocol: `TB_QSP_Protocol_v1.0.docx` + `docs/protocol_amendment_v1.1.md`. Sourc
 - **Gates 5-6 (negative controls):** HPZ and REMoxTB both PARTIAL — typical patient cures but with 1600x and 110,000x higher residual burden than HPMZ.
 - **VPop (script 07) COMPLETED v8 (fully calibrated):** 10,000 patients × 4 regimens = 40,000 simulations. Five enrichment mechanisms: adherence variability (mean 93%), regimen-dependent dormant escape (Wayne NRP × kill-rate factors), regimen-specific P_NON_MICRO, Kp/EC50 IIV, B_DETECT=500. Results: HRZE 14.6%/conv 79.6% (calibrated), HPMZ 15.7%/conv 92.0% (clinical 15.5%/92%), HPZ 16.4%/conv 88.5% (clinical 17.7%), REMoxTB 12.7%/conv 94.0% (clinical ~14%). All ordering checks pass. v8 NOTE: P_NON_MICRO decomposition was inverted — corrected in v9.
 - **VPop v9d (mechanistic relapse model):** Replaced v8's hand-tuned DORMANT_ESCAPE factors with 2-parameter NRP-2 sanctuary clearance model (Dartois & Barry 2007). k_immune_dorm=0.02269/day, f_drug_dorm=0.04739, calibrated analytically from Chang et al. 2024 micro ratios. Data-derived P_NON_MICRO (Chang 2024): HRZE=11.5%, HPMZ=9.8%, HPZ=8.2%. B_effective = dormant only (ODE bacteria at 12mo are immune-contained latent equilibrium, not relapse). Results: HPMZ P_micro=6.2% (target 5.7%, +0.5pp), P_total=15.4% (target 15.5%); HPZ P_micro=9.8% (target 9.6%, +0.2pp), P_total=17.2% (target 17.7%); REMoxTB (free prediction) P_micro=11.3% (target 8%, +3.3pp). Overall deviation 11.2pp (v8 was ~24pp inverted). Iterations: v9 (A vs B, 38/25pp) → v9b (engage+dormant, 34.6pp) → v9c (standard+dormant, 34.8pp) → v9d (dormant-only, 11.2pp).
-- **Scripts 03-04, 08-09 COMPLETE.** Resistance (MPC/MSW), synergy (Bliss/CT/Greco), full comparison, and sensitivity (Hill OAT/Morris/Sobol) all run and saved. DILI module removed (user decision).
-- **R analysis scripts COMPLETE** — 3 publication-quality figure scripts (pk_comparison, resistance_analysis, synergy_heatmaps). Fig 3 enhanced to 6-panel synergy+PK-PD layout.
-- **Next:** Three novel mechanistic hypotheses (granuloma spatial PK, metabolic state-switching, post-antibiotic effect), deep resistance R visualization, validation_gates.md update.
+- **Scripts 03-04, 08-12 COMPLETE.** Resistance (MPC/MSW + deep stochastic emergence), synergy (Bliss/CT/Greco + PK-PD extensions), full comparison, sensitivity (Hill OAT/Morris/Sobol), granuloma spatial PK, metabolic state-switching, post-antibiotic effect. DILI module removed (user decision).
+- **Deep resistance (script 03b):** EBA-based bacterial decline calibrated to Gates 1-3. HRZE P(any)=5.7%, P(INH)=4.2%, HPMZ P(any)=1.4%. Drug-specific effective populations (PZA 10% acidic niche). Branching process clone establishment. VPop 1000 patients.
+- **Three novel hypotheses COMPLETE:**
+  - Script 10 (Granuloma Spatial PK): HPMZ 4/4 drugs above MIC in all 4 compartments vs HRZE 3/4 in caseum+fibrotic. Sterilization index 8.2 vs 15.0 days.
+  - Script 11 (Metabolic State-Switching): Wayne NRP model. HPMZ phenotypic escape 0.003/month vs HRZE continuation 0.10/month (31× lower). MSCI 0.75 vs 0.54.
+  - Script 12 (Post-Antibiotic Effect): HPMZ 73.1 daily effective hours vs HRZE 57.6 (+27%/day). 83% cumulative exposure in 65% time.
+- **Synergy defensibility audit:** Reframed Chou-Talalay CI labels from "antagonism" to "sub-additive (Emax ceiling)" — CI >1 in 4-drug regimens reflects Emax saturation, not true pharmacological antagonism. PK/PD indices, dispensability, drug contributions all defensible.
+- **R analysis scripts COMPLETE** — 7 publication-quality figure scripts: pk_comparison, resistance_analysis, synergy_heatmaps (Fig 3), resistance_deep (Fig 2b), granuloma_spatial (Fig 5a), metabolic_states (Fig 5b), post_antibiotic_effect (Fig 6). All figures generated.
+- **Composite advantage expanded:** 12 metrics across all modules with source provenance (was 6 metrics).
+- **Next:** Update docs/validation_gates.md with completed module status.
 
 ### Completed work
 - Project assessment report (comprehensive gap analysis, methodological review)
@@ -42,20 +49,22 @@ Protocol: `TB_QSP_Protocol_v1.0.docx` + `docs/protocol_amendment_v1.1.md`. Sourc
 - **Script 03 (resistance)** — MPC/MSW analysis. RPT 100% above MPC (f_MSW=0%) vs RIF 31.7% in MSW. MOX 56.2% above MPC vs ETB 0%. HPMZ avg f_MSW=30.4% vs HRZE 37.8%.
 - **Script 04 (synergy, enhanced)** — Bliss Independence SI, Chou-Talalay CI, Greco multi-drug model + 6 new PK-PD analyses: drug contribution decomposition, PK-PD linkage indices (AUC/MIC, Cmax/MIC, T>MIC, PAI), time-varying combination kill rate, drug dispensability (leave-one-out), cross-compartment portfolio coverage, isobolographic analysis. HPMZ weighted kill score 0.599 vs HRZE 0.391 (+53%). MOX PAI=48.3 intracellularly (ETB 0.30). RPT AUC/MIC=11,889 (RIF 772). MOX critical for intracellular kill (50.2%); ETB dispensable everywhere (<3%). Kill distribution more balanced for HPMZ (effective N=3.2 vs 2.8). 10 output CSVs.
 - **Script 05 (DILI) REMOVED** — User decision to drop DILI hypothesis; replaced by three novel mechanistic hypotheses.
-- **Script 08 (full comparison)** — Comprehensive head-to-head table aggregating VPop, resistance, synergy, and sensitivity modules with clinical reference data.
+- **Script 08 (full comparison)** — Comprehensive head-to-head table aggregating VPop, resistance, synergy, sensitivity, and novel hypothesis modules with clinical reference data. 12-metric composite advantage with provenance.
+- **Script 10 (granuloma spatial PK)** — Dartois/Prideaux MALDI-MSI data. 4 compartments × 4 subpopulations × 2 regimens. HPMZ 4/4 drugs above MIC everywhere; HRZE 3/4 in caseum+fibrotic.
+- **Script 11 (metabolic state-switching)** — Wayne NRP model (R→NRP-1→NRP-2→Rpf+). 4-state ODE dynamics. HPMZ escape 0.003/month vs HRZE continuation 0.10/month.
+- **Script 12 (post-antibiotic effect)** — PAE/SME optimization. HPMZ 73.1 eff-hours/day vs HRZE 57.6. PDI optimization ratio 1.27.
+- **Deep resistance (script 03b)** — EBA-based stochastic emergence. HRZE P(any)=5.7%, HPMZ P(any)=1.4%. VPop 1000 patients × 4 regimens.
+- **Synergy defensibility fix** — CI interpretation reframed from "antagonism" to "Emax ceiling" for multi-drug regimens.
+- **R analysis scripts (7 total)** — pk_comparison, resistance_analysis, synergy_pkpd (Fig 3b), resistance_deep (Fig 2b), granuloma_spatial (Fig 5a), metabolic_states (Fig 5b), post_antibiotic_effect (Fig 6). All figures generated as PDF+PNG.
 
 ### Remaining action items
-1. **Granuloma spatial PK** (script 10) — Drug distribution across granuloma layers, spatial kill rates, compartment sterilization
-2. **Metabolic state-switching** (script 11) — Wayne NRP model, phenotypic escape probability, MSCI
-3. **Post-antibiotic effect** (script 12) — PAE/SME optimization, pharmacodynamic efficiency index
-4. **Deep resistance R visualization** — Time-to-resistance curves, VPop forest plot, resistance tax figure
-5. **Update docs/validation_gates.md** with v9d results and completed script status
+1. **Update docs/validation_gates.md** with completed module status
+2. **Composite scoring refinement** — Consider continuous scoring (0-1 range) instead of binary 0/1
 
 ### Known technical debt
 - `::Float64` → `::Real`: 123 occurrences across 20 src files block Rodas5P stiff solver
 - Broken module exports: `subpopulation_ode.jl` calls nonexistent `sum_drug_kills()`; `greco_multi_drug.jl`, `stochastic_mutation.jl`, `pbpk_liver.jl`, `reactive_metabolites.jl` export undefined functions
 - `update_immune_state!()` defined in immune_interaction.jl but never called by script 02
-- R analysis scripts for resistance need updating after deep resistance script completes
 - Gate 3 is single-patient; population-level rates need vpop (script 07)
 - INH, PZA, MOX, ETB have NaN for fu/Cmax_free in pk_steady_state_summary.csv
 
