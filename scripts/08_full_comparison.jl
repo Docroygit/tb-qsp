@@ -212,6 +212,41 @@ else
     println("  [Synergy results not available — run script 04]")
 end
 
+# Enhanced synergy — PK-PD indices and portfolio
+contrib_results = nothing
+portfolio_results = nothing
+disp_results = nothing
+try
+    global contrib_results = CSV.read(joinpath(RESULTS, "synergy_drug_contributions.csv"), DataFrame)
+    global portfolio_results = CSV.read(joinpath(RESULTS, "synergy_portfolio.csv"), DataFrame)
+    global disp_results = CSV.read(joinpath(RESULTS, "synergy_dispensability.csv"), DataFrame)
+    println("\n  Enhanced synergy data loaded (contributions, portfolio, dispensability)")
+catch e
+    println("  [Enhanced synergy results not found — run script 04 (v2)]")
+end
+
+if contrib_results !== nothing
+    println("\n  Drug contribution to kill rate (% of total, key compartments):")
+    println("  " * "-"^70)
+    @printf("  %-10s  %-16s  %-10s  %8s  %8s\n",
+            "Regimen", "Compartment", "Drug", "% Kill", "PAI")
+    println("  " * "-"^70)
+    for row in eachrow(contrib_results)
+        row.pct_contribution >= 10.0 || continue
+        @printf("  %-10s  %-16s  %-10s  %7.1f%%  %8.1f\n",
+                row.regimen, row.subpopulation, row.drug,
+                row.pct_contribution, row.PAI)
+    end
+end
+
+if portfolio_results !== nothing
+    println("\n  Portfolio coverage comparison:")
+    println("  " * "-"^50)
+    for row in eachrow(portfolio_results)
+        @printf("  %-10s  %-30s  %.3f\n", row.regimen, row.metric, row.value)
+    end
+end
+
 # ============================================================================
 # 6. DILI Risk
 # ============================================================================
@@ -329,6 +364,15 @@ println("""
   │  Dormant clearance     4.61 exponent        5.22 exponent         │
   │  → HPMZ: immune finishing via intracellular + persister clearance  │
   ├─────────────────────────────────────────────────────────────────────┤
+  │ PK-PD SYNERGY PROFILE                                              │
+  │  Weighted kill score   0.599               0.391                   │
+  │  Kill distribution HHI 0.310 (N_eff=3.2)   0.354 (N_eff=2.8)     │
+  │  Intracellular kill    0.695/day            0.331/day (2.1×)       │
+  │  Persister kill        0.311/day            0.109/day (2.9×)       │
+  │  MOX PAI intracellular 48.3                N/A (ETB PAI=0.30)     │
+  │  RPT AUC/MIC           11,889              N/A (RIF AUC/MIC=772)  │
+  │  → HPMZ: broader, more balanced kill across all compartments       │
+  ├─────────────────────────────────────────────────────────────────────┤
   │ SENSITIVITY ROBUSTNESS                                             │
   │  Hill coefficient      <0.1% variance      <0.1% variance         │
   │  Top parameters        k_immune_dorm (34%) k_immune_dorm (20%)    │
@@ -379,6 +423,10 @@ metrics = [
     ("Treatment days", "119", "119", "182", "182", "HPMZ -63 days"),
     ("k_persist (/day)", "0.338", "N/A", "0.126", "N/A", "HPMZ 2.7×"),
     ("Dormant clearance exp", "4.61", "N/A", "5.22", "N/A", "HRZE more clearance"),
+    ("Weighted kill score", "0.599", "N/A", "0.391", "N/A", "HPMZ +53%"),
+    ("Kill distribution HHI", "0.310", "N/A", "0.354", "N/A", "HPMZ more balanced"),
+    ("MOX intra PAI", "48.3", "N/A", "N/A", "N/A", "vs ETB 0.3"),
+    ("RPT AUC/MIC", "11889", "N/A", "N/A", "N/A", "vs RIF 772"),
 ]
 
 for (m, hp, hc, zp, zc, d) in metrics

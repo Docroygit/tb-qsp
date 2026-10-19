@@ -1,0 +1,25 @@
+pair,subpopulation,drug_A,drug_B,EC50_A,EC50_B,C_site_A,C_site_B,iso_dose_A,iso_dose_B,isobole_ratio,interpretation
+HPMZ backbone,replicating,rifapentine,moxifloxacin,0.06,0.5,0.466785,1.0875,0.06,0.5,9.95475,sub-additive
+HPMZ backbone,nonreplicating,rifapentine,moxifloxacin,0.12,1.0,0.10608749999999999,0.3625,0.12,1.0,1.2465625,sub-additive
+HPMZ backbone,intracellular,rifapentine,moxifloxacin,0.1,0.3,0.44556749999999995,14.5,0.1,0.3,52.789008333333335,sub-additive
+HPMZ backbone,persister,rifapentine,moxifloxacin,0.2,1.5,0.44556749999999995,14.5,0.2,1.5,11.894504166666666,sub-additive
+HRZE backbone,replicating,rifampicin,ethambutol,0.1,2.0,0.65856,10.16,0.1,2.0,11.665600000000001,sub-additive
+HRZE backbone,nonreplicating,rifampicin,ethambutol,0.2,10.0,0.65268,5.08,0.2,10.0,3.7714,sub-additive
+HRZE backbone,intracellular,rifampicin,ethambutol,0.15,5.0,0.588,1.524,0.15,5.0,4.2248,sub-additive
+HRZE backbone,persister,rifampicin,ethambutol,0.3,15.0,0.588,1.524,0.3,15.0,2.0616,sub-additive
+HPMZ synergy,replicating,rifapentine,isoniazid,0.06,0.04,0.466785,1.2,0.06,0.04,37.77975,sub-additive
+HPMZ synergy,nonreplicating,rifapentine,isoniazid,0.12,0.5,0.10608749999999999,1.2,0.12,0.5,3.2840625,sub-additive
+HPMZ synergy,intracellular,rifapentine,isoniazid,0.1,0.2,0.44556749999999995,1.2,0.1,0.2,10.455675,sub-additive
+HPMZ synergy,persister,rifapentine,isoniazid,0.2,1.0,0.44556749999999995,1.2,0.2,1.0,3.4278375,sub-additive
+HRZE synergy,replicating,rifampicin,isoniazid,0.1,0.04,0.65856,1.2,0.1,0.04,36.5856,sub-additive
+HRZE synergy,nonreplicating,rifampicin,isoniazid,0.2,0.5,0.65268,1.2,0.2,0.5,5.663399999999999,sub-additive
+HRZE synergy,intracellular,rifampicin,isoniazid,0.15,0.2,0.588,1.2,0.15,0.2,9.919999999999998,sub-additive
+HRZE synergy,persister,rifampicin,isoniazid,0.3,1.0,0.588,1.2,0.3,1.0,3.16,sub-additive
+HPMZ sterilizing,replicating,moxifloxacin,pyrazinamide,0.5,20.0,1.0875,18.38,0.5,20.0,3.094,sub-additive
+HPMZ sterilizing,nonreplicating,moxifloxacin,pyrazinamide,1.0,10.0,0.3625,18.38,1.0,10.0,2.2005,sub-additive
+HPMZ sterilizing,intracellular,moxifloxacin,pyrazinamide,0.3,15.0,14.5,18.38,0.3,15.0,49.55866666666667,sub-additive
+HPMZ sterilizing,persister,moxifloxacin,pyrazinamide,1.5,25.0,14.5,18.38,1.5,25.0,10.401866666666667,sub-additive
+HRZE sterilizing,replicating,rifampicin,pyrazinamide,0.1,20.0,0.65856,18.38,0.1,20.0,7.5046,sub-additive
+HRZE sterilizing,nonreplicating,rifampicin,pyrazinamide,0.2,10.0,0.65268,18.38,0.2,10.0,5.1014,sub-additive
+HRZE sterilizing,intracellular,rifampicin,pyrazinamide,0.15,15.0,0.588,18.38,0.15,15.0,5.145333333333333,sub-additive
+HRZE sterilizing,persister,rifampicin,pyrazinamide,0.3,25.0,0.588,18.38,0.3,25.0,2.6952,sub-additive

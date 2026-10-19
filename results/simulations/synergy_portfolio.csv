@@ -1,0 +1,13 @@
+regimen,metric,value
+HRZE,weighted_kill_score,0.3909420614458213
+HRZE,n_covered,4.0
+HRZE,coverage_pct,100.0
+HRZE,coverage_breadth,1.0
+HRZE,kill_HHI,0.353855283435168
+HRZE,effective_N_compartments,2.8260140424982976
+HPMZ,weighted_kill_score,0.5987028866137032
+HPMZ,n_covered,4.0
+HPMZ,coverage_pct,100.0
+HPMZ,coverage_breadth,1.0
+HPMZ,kill_HHI,0.3104058014961983
+HPMZ,effective_N_compartments,3.221589271785075

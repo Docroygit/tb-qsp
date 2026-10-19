@@ -1,0 +1,13 @@
+regimen,drug_A,drug_B,pathway_overlap,target_overlap,cross_resistance_risk,pharmacological_interaction
+HPMZ,isoniazid,rifapentine,NO,NO,LOW,complementary (independent)
+HPMZ,isoniazid,pyrazinamide,NO,NO,LOW,complementary (independent)
+HPMZ,isoniazid,moxifloxacin,NO,NO,LOW,complementary (independent)
+HPMZ,rifapentine,pyrazinamide,NO,NO,LOW,complementary (independent)
+HPMZ,rifapentine,moxifloxacin,NO,NO,LOW,complementary (independent)
+HPMZ,pyrazinamide,moxifloxacin,NO,NO,LOW,complementary (independent)
+HRZE,isoniazid,rifampicin,NO,NO,LOW,complementary (independent)
+HRZE,isoniazid,pyrazinamide,NO,NO,LOW,complementary (independent)
+HRZE,isoniazid,ethambutol,YES,NO,MODERATE,partially overlapping
+HRZE,rifampicin,pyrazinamide,NO,NO,LOW,complementary (independent)
+HRZE,rifampicin,ethambutol,NO,NO,LOW,complementary (independent)
+HRZE,pyrazinamide,ethambutol,NO,NO,LOW,complementary (independent)

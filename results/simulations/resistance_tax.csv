@@ -1,0 +1,6 @@
+metric,HPMZ,HRZE,ratio,advantage
+Treatment days,119.0,182.0,0.6538461538461539,HPMZ -34.6%
+Total MSW-days (all drugs),145.06997084548107,150.83381924198252,0.9617867635688881,HPMZ -4%
+P(any resistance),0.031380641785239916,1.0,0.031380641785239916,HPMZ lower risk
+P(rifamycin resistance),5.23682355257904e-7,1.0,5.23682355257904e-7,HPMZ lower risk
+Continuation phase days (INH+RIF only),0.0,126.0,0.0,HPMZ: no continuation phase

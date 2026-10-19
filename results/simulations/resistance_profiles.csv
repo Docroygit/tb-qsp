@@ -1,0 +1,5 @@
+regimen,most_vulnerable_drug,gene,P_any_resistance,P_mono_resistance,P_rifamycin_resistance,mean_days_to_resistance,continuation_phase_risk_pct
+HPMZ,isoniazid,katG / inhA,0.031380641785239916,0.031157737616432788,5.23682355257904e-7,10.0,0.0
+HRZE,isoniazid,katG / inhA,1.0,0.0,1.0,19.0,0.09697024494543793
+HPZ,isoniazid,katG / inhA,1.0,0.0,1.0,21.0,0.0
+REMoxTB,isoniazid,katG / inhA,0.11715457749279568,0.11295288072326899,0.0013151921348323325,29.0,0.0

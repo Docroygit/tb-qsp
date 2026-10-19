@@ -1,0 +1,9 @@
+regimen,drug,driver,Cmax_ug_mL,AUC_0_tau,MIC,Cmax_MIC,AUC_MIC,target_value,target_attained,fT_above_MIC_pct,fT_above_MPC_pct
+HPMZ,isoniazid,Cmax_MIC,5.79,27.3,0.05,115.7,545.9,8.0,YES,66.2,38.3
+HPMZ,rifapentine,AUC_MIC,21.32,385.2,0.03,710.5,12839.9,500.0,YES,100.0,100.0
+HPMZ,pyrazinamide,AUC_MIC,32.23,380.9,16.0,2.0,23.8,11.3,YES,50.0,0.0
+HPMZ,moxifloxacin,AUC_MIC,2.71,27.5,0.25,10.8,109.9,100.0,YES,100.0,56.2
+HRZE,isoniazid,Cmax_MIC,5.79,27.3,0.05,115.7,545.9,8.0,YES,66.2,38.3
+HRZE,rifampicin,AUC_MIC,14.22,70.4,0.06,236.9,1174.2,271.0,YES,89.2,57.5
+HRZE,pyrazinamide,AUC_MIC,32.23,380.9,16.0,2.0,23.8,11.3,YES,50.0,0.0
+HRZE,ethambutol,AUC_MIC,4.06,30.2,1.0,4.1,30.2,119.0,NO,41.7,0.0

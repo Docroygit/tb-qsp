@@ -1,0 +1,9 @@
+regimen,drug,primary_subpops,n_primary,uniqueness_score
+HPMZ,isoniazid,replicating,1,0.0
+HPMZ,rifapentine,replicating;nonreplicating;intracellular;persister,4,0.0
+HPMZ,pyrazinamide,nonreplicating,1,0.0
+HPMZ,moxifloxacin,intracellular;persister,2,0.0
+HRZE,isoniazid,replicating,1,0.0
+HRZE,rifampicin,replicating;nonreplicating;intracellular;persister,4,0.0
+HRZE,pyrazinamide,nonreplicating;intracellular;persister,3,0.0
+HRZE,ethambutol,"",0,0.0
