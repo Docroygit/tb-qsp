@@ -1,13 +1,25 @@
-regimen,metric,value,score
-HPMZ,pkpd_targets_met,4.0,1.0
-HRZE,pkpd_targets_met,3.0,0.0
-HPMZ,coverage_breadth,4.0,0.5
-HRZE,coverage_breadth,4.0,0.5
-HPMZ,moa_diversity,4.0,1.0
-HRZE,moa_diversity,3.0,0.0
-HPMZ,intracellular_kill,0.6946153974656335,1.0
-HRZE,intracellular_kill,0.33097713423482655,0.0
-HPMZ,persister_kill,0.31081773422336184,1.0
-HRZE,persister_kill,0.10896986049725615,0.0
-HPMZ,complementarity_index,-0.32144691892900673,1.0
-HRZE,complementarity_index,-0.4264887879395291,0.0
+regimen,metric,value,score,source
+HPMZ,pkpd_targets_met,4.0,1.0,script 04 PK/PD indices
+HRZE,pkpd_targets_met,3.0,0.0,script 04 PK/PD indices
+HPMZ,coverage_breadth,4.0,0.5,script 04 portfolio analysis
+HRZE,coverage_breadth,4.0,0.5,script 04 portfolio analysis
+HPMZ,moa_diversity,4.0,1.0,script 04 drug contributions
+HRZE,moa_diversity,3.0,0.0,script 04 drug contributions
+HPMZ,intracellular_kill,0.6946153974656335,1.0,script 04 Emax kill
+HRZE,intracellular_kill,0.33097713423482655,0.0,script 04 Emax kill
+HPMZ,persister_kill,0.31081773422336184,1.0,script 04 Emax kill
+HRZE,persister_kill,0.10896986049725615,0.0,script 04 Emax kill
+HPMZ,complementarity_index,-0.32144691892900673,1.0,script 04 Bliss SI
+HRZE,complementarity_index,-0.4264887879395291,0.0,script 04 Bliss SI
+HPMZ,spatial_coverage_drugs_above_MIC,16.0,1.0,script 10 granuloma (4/4 all compartments)
+HRZE,spatial_coverage_drugs_above_MIC,14.0,0.0,script 10 granuloma (3/4 in caseum+fibrotic)
+HPMZ,spatial_sterilization_days,8.22,1.0,script 10 composite spatial index
+HRZE,spatial_sterilization_days,14.96,0.0,script 10 composite spatial index
+HPMZ,metabolic_escape_per_month,0.00324,1.0,script 11 Wayne NRP escape
+HRZE,metabolic_escape_per_month,0.10174,0.0,script 11 HRZE continuation phase
+HPMZ,pdi_daily_eff_hours,73.1,1.0,script 12 PAE optimization
+HRZE,pdi_daily_eff_hours,57.6,0.0,script 12 PAE optimization
+HPMZ,resistance_risk_P_any,0.014,1.0,script 03b stochastic emergence
+HRZE,resistance_risk_P_any,0.057,0.0,script 03b stochastic emergence
+HPMZ,rifamycin_MSW_pct,0.0,1.0,script 03 MPC/MSW (RPT 100% above MPC)
+HRZE,rifamycin_MSW_pct,31.7,0.0,script 03 MPC/MSW (RIF in MSW 31.7%)

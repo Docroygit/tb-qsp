@@ -241,8 +241,63 @@ if portfolio_results !== nothing
 end
 
 # ============================================================================
-# 6. (DILI module removed — replaced by novel mechanistic hypotheses)
+# 6. Novel Mechanistic Hypotheses (scripts 10-12)
 # ============================================================================
+println("\n\n" * "=" ^ 70)
+println("MODULE 4: Novel Mechanistic Hypotheses")
+println("=" ^ 70)
+
+# 6a. Granuloma Spatial PK
+gran_coverage = nothing
+gran_steril = nothing
+try
+    global gran_coverage = CSV.read(joinpath(RESULTS, "granuloma_coverage.csv"), DataFrame)
+    global gran_steril = CSV.read(joinpath(RESULTS, "granuloma_sterilization.csv"), DataFrame)
+    println("\n  [A] Granuloma Spatial PK (Dartois/Prideaux MALDI-MSI data):")
+    println("  " * "-"^70)
+    for row in eachrow(gran_coverage)
+        @printf("    %-18s  %-6s  drugs>MIC=%d/4  drugs>MPC=%d/4\n",
+                row.compartment, row.regimen, row.n_drugs_above_MIC, row.n_drugs_above_MPC)
+    end
+    hpmz_idx = sum(gran_steril[gran_steril.regimen .== "HPMZ", :weighted_sterilization_days])
+    hrze_idx = sum(gran_steril[gran_steril.regimen .== "HRZE", :weighted_sterilization_days])
+    @printf("\n    Composite spatial sterilization: HPMZ %.1f vs HRZE %.1f days (%.1f× faster)\n",
+            hpmz_idx, hrze_idx, hrze_idx / hpmz_idx)
+catch e
+    println("  [Granuloma results not available — run script 10]")
+end
+
+# 6b. Metabolic State-Switching
+meta_escape = nothing
+meta_index = nothing
+try
+    global meta_escape = CSV.read(joinpath(RESULTS, "metabolic_escape_probability.csv"), DataFrame)
+    global meta_index = CSV.read(joinpath(RESULTS, "metabolic_state_index.csv"), DataFrame)
+    println("\n  [B] Metabolic State-Switching (Wayne NRP model):")
+    println("  " * "-"^70)
+    for row in eachrow(meta_escape)
+        @printf("    %-20s  P_escape/cycle=%.2e  P_escape/month=%.4f\n",
+                row.regimen, row.P_escape_per_cycle, row.P_escape_per_month)
+    end
+    println("\n    HPMZ/HRZE escape ratio: $(meta_escape.ratio[end])")
+catch e
+    println("  [Metabolic state results not available — run script 11]")
+end
+
+# 6c. Post-Antibiotic Effect
+pae_eff = nothing
+try
+    global pae_eff = CSV.read(joinpath(RESULTS, "pae_efficiency.csv"), DataFrame)
+    println("\n  [C] Post-Antibiotic Effect Optimization:")
+    println("  " * "-"^70)
+    for row in eachrow(pae_eff)
+        @printf("    %-6s  daily_eff_hours=%.1f  cumulative=%d  PDI=%.1f  opt_ratio=%.3f\n",
+                row.regimen, row.total_daily_eff_hours, row.cumulative_hours,
+                row.PDI, row.optimization_ratio)
+    end
+catch e
+    println("  [PAE results not available — run script 12]")
+end
 
 # ============================================================================
 # 7. Sensitivity Analysis Summary
