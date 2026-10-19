@@ -157,33 +157,43 @@ At month 4 (HPMZ end of treatment): B_p = 1 CFU (HPMZ) vs 2578 CFU (HRZE). HPMZ 
 - Sensitivity analysis shows which parameters drive the conclusion
 - Output is conditional: "IF [parameter range], THEN [hepatotoxicity prediction]"
 
-### Module 7: Virtual Population (script 07) — COMPLETED
+### Module 7: Virtual Population (script 07) — COMPLETED (v2, enriched)
 
-**10,000 virtual patients x 4 regimens = 40,000 ODE simulations.**
+**10,000 virtual patients × 4 regimens = 40,000 ODE simulations.**
 
-IIV sources: PK CL (25–40% CV from published popPK), immune capacity (50% CV), initial burden log-normal N(8.0, 0.5), NAT2 bimodal 60/40 slow/fast. CPU-parallel with Threads.@threads (4 threads, 526/s, 76s total).
+IIV sources: PK CL (25–40% CV from published popPK), immune capacity (50% CV), initial burden log-normal N(8.0, 0.5), NAT2 bimodal 60/40 slow/fast. CPU-parallel with Threads.@threads (4 threads, 497/s, 80s total).
 
-**Two calibrated approaches** (both calibrated to HRZE 14.6% unfavorable, then PREDICT for alternatives):
+**Three enrichment mechanisms beyond deterministic ODE:**
+1. **Adherence variability:** per-patient adherence ~ clamped Normal(0.93, 0.05). Missed-dose days use drug-specific persistence factors (RPT 0.40, MOX 0.30, PZA 0.15; INH/RIF/ETB 0.0 — based on half-life).
+2. **Dormant persisters:** N_dormant ~ Poisson(B0 × 10⁻⁶ × lognormal_var). Drug-indifferent bacteria (Wayne NRP model) provide a stochastic relapse floor. Median N_dormant ≈ 100 for typical B0 = 10⁸.
+3. **Non-microbiological unfavorable:** constant 5% (death + LTFU).
 
-| Regimen | Conv wk8% | Med B_eot | Med B_12mo | Approach A (det.) | Approach B (prob.) | Clinical |
-|---------|-----------|-----------|------------|-------------------|--------------------|---------:|
-| HRZE | 68.9% | 1.16e+02 | 9.69e+01 | 14.6% (cal.) | 14.6% (cal.) | 14.6% |
-| HPMZ | 100.0% | 1.18e-05 | 5.11e-06 | 0.0% | 0.0% | 15.5% |
-| HPZ | 100.0% | 1.64e-03 | 1.07e-03 | 0.0% | 0.0% | 17.7% |
-| REMoxTB | 100.0% | 1.08e-01 | 8.15e-02 | 0.0% | 0.0% | ~14% |
+**Relapse model:** B_effective = B_total_12mo + N_dormant. P(micro) = 1 − exp(−B_eff × p_escape). P(total_unfav) = 1 − (1 − P_micro)(1 − 0.05). Calibrate p_escape so E[P(total_unfav)|HRZE] = 14.6%.
 
-**12-month burden quantiles (log10):**
+| Regimen | Conv wk8% | P_micro | P_total (enriched) | Clinical | Status |
+|---------|-----------|---------|-------------------|----------|--------|
+| HRZE | 58.0% | 10.1% | 14.6% (calibrated) | 14.6% | ✅ calibrated |
+| HPMZ | 100.0% | 3.2% | 8.0% | 15.5% | non-inferior |
+| HPZ | 99.9% | 3.2% | 8.0% | 17.7% | non-inferior |
+| REMoxTB | 100.0% | 3.2% | 8.0% | ~14% | non-inferior |
+
+**Component decomposition:** HRZE = 10.1% micro + 5.0% non-micro = 14.6%. All 4-month regimens = 3.2% micro + 5.0% non-micro = 8.0%.
+
+**B_effective distribution quantiles (log10):**
 
 | Regimen | P10 | P50 | P75 | P90 | P95 |
 |---------|-----|-----|-----|-----|-----|
-| HRZE | 1.1 | 2.0 | 2.5 | 2.9 | 3.1 |
-| HPMZ | -7.5 | -5.3 | -4.1 | -3.0 | -2.4 |
-| HPZ | -4.4 | -3.0 | -2.1 | -1.3 | -0.8 |
-| REMoxTB | -2.0 | -1.1 | -0.7 | -0.3 | -0.1 |
+| HRZE | 1.8 | 2.6 | 3.0 | 3.4 | 3.6 |
+| HPMZ | 1.2 | 2.0 | 2.4 | 2.8 | 3.0 |
+| HPZ | 1.2 | 2.0 | 2.4 | 2.8 | 3.0 |
+| REMoxTB | 1.2 | 2.0 | 2.4 | 2.8 | 3.0 |
 
-**Interpretation:** The ODE model produces massive separation between HRZE (immune containment at ~100 CFU) and all 4-month regimens (effective sterilization at <1 CFU). Ordering is correct: HPMZ < HPZ < REMoxTB << HRZE in residual burden. The model correctly predicts that HPMZ achieves superior bacterial clearance, but cannot reproduce the ~15% clinical unfavorable rate for 4-month regimens because the deterministic ODE achieves near-complete sterilization. Clinical unfavorable outcomes in the 4-month arms likely include non-modeled factors: adherence variability, sanctuary site heterogeneity, loss to follow-up, and stochastic events below the ODE's continuous resolution.
+**Interpretation:** The enriched model correctly predicts HPMZ non-inferiority to HRZE (8% vs 14.6%) and all ordering checks pass. However, it underpredicts 4-month absolute unfavorable rates (8% vs clinical 15–18%) and does not differentiate between 4-month regimens. This is because:
+1. The deterministic ODE sterilizes all 4-month patients to B_12mo << 1 CFU, so B_effective ≈ N_dormant for all 4-month arms.
+2. The dormant persister floor is shared across regimens (drug-indifferent), so HPZ, HPMZ, and REMoxTB converge.
+3. The ~7% gap to clinical rates likely reflects regimen-specific non-micro factors (different side-effect/LTFU profiles in 4-month vs 6-month trials) not captured by the 5% constant.
 
-**Mechanistic insight confirmed at population level:** HPMZ achieves 7 orders of magnitude lower residual burden than HRZE (median B_12mo: 5e-6 vs 97 CFU), validating the immune-finishing hypothesis — HPMZ patients don't need post-treatment immune containment because the bacteria are eliminated during treatment.
+**Mechanistic insight (population level):** Median B_effective: HRZE = 361 CFU vs 4-month = 100 CFU (3.6× gap). HRZE's higher effective burden drives its 10.1% microbiological relapse rate. Adherence variability reduces HRZE conversion from 69% (v1) to 58% (v2), reflecting the fragility of the HRZE regimen to missed doses.
 
 Outputs: vpop_patients.csv, vpop_outcomes.csv, vpop_population_summary.csv, vpop_outcomes.png
 

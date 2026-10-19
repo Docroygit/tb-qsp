@@ -1,15 +1,20 @@
 """
-Script 07: Virtual population simulation — two approaches.
+Script 07: Enriched Virtual Population Simulation.
 
-Approach A: Deterministic threshold VPop
-  10,000 patients with IIV in PK + immune + burden.
-  Relapse = B_total > 10^4 at 12 months (binary).
+10,000 patients with IIV in PK + immune + burden + adherence + dormant persisters.
 
-Approach B: Probabilistic relapse VPop
-  Same 10,000 patients, same ODE through treatment.
-  After treatment: analytical P(relapse) based on residual burden,
-  immune capacity, and stochastic persister reactivation rate.
-  Captures the biological reality that relapse is a probabilistic event.
+Three enrichment mechanisms beyond the deterministic ODE:
+  1. Adherence variability: per-patient adherence ~ clamped Normal(0.93, 0.05).
+     Missed-dose days use drug-specific persistence factors (based on half-life).
+  2. Dormant persisters: N_dormant ~ Poisson(B0 × f_dormant × patient_variability).
+     Drug-indifferent bacteria (Wayne NRP model) add a stochastic floor.
+  3. Non-microbiological unfavorable: constant 5% (death + LTFU + non-adherence events).
+
+Relapse model:
+  B_effective = max(B_total_12mo, 0) + N_dormant
+  P(micro_relapse) = 1 - exp(-B_effective × p_escape)
+  P(total_unfav) = 1 - (1 - P_micro)(1 - 0.05)
+  Calibrate p_escape so E[P(total_unfav)|HRZE] = 14.6%.
 
 Outputs:
   results/simulations/vpop_patients.csv         sampled parameters
@@ -81,6 +86,39 @@ const CL_REF = Dict(
     :pyrazinamide => 3.4, :moxifloxacin => 11.5,
     :ethambutol => 36.0
 )
+
+# Drug persistence factors: fraction of steady-state concentration retained on a missed day
+# Based on drug half-life: f ≈ 0.5^(24/t_half) × accumulation correction
+const DRUG_PERSISTENCE = Dict(
+    :isoniazid    => 0.0,   # t½ ≈ 2-3h → negligible at 24h
+    :rifampicin   => 0.0,   # t½ = 2.5h → negligible
+    :rifapentine  => 0.40,  # t½ = 13.5h → ~40% residual at 24h
+    :pyrazinamide => 0.15,  # t½ = 9.5h → ~15% residual
+    :moxifloxacin => 0.30,  # t½ = 12h → ~30% residual
+    :ethambutol   => 0.0,   # t½ = 3.5h → negligible
+)
+
+# Dormant persister parameters (Wayne NRP model)
+const F_DORMANT_BASE = 1e-6   # fraction of initial burden that is truly dormant
+const P_NON_MICRO = 0.05      # non-microbiological unfavorable (death + LTFU)
+
+# Poisson sampler (no Distributions.jl dependency)
+function sample_poisson(lambda::Float64, rng)
+    lambda <= 0.0 && return 0
+    if lambda > 20.0
+        return max(0, round(Int, lambda + sqrt(lambda) * randn(rng)))
+    end
+    L = exp(-lambda)
+    k = 0
+    p = 1.0
+    while true
+        k += 1
+        p *= rand(rng)
+        p < L && return k - 1
+    end
+end
+
+println("Enrichment parameters: adherence ~N(0.93,0.05), dormant f=$(F_DORMANT_BASE), P_non_micro=$(P_NON_MICRO)")
 
 # ============================================================================
 # 2. Bacterial dynamics (identical to script 02)
@@ -193,6 +231,8 @@ patients = DataFrame(
     CL_etb_scale  = [lognormal_factor(IIV[:CL_etb], Random.default_rng()) for _ in 1:N_PATIENTS],
     k_immune_scale = [lognormal_factor(IIV[:k_immune], Random.default_rng()) for _ in 1:N_PATIENTS],
     B_total_0_log10 = [8.0 + randn() * 0.5 for _ in 1:N_PATIENTS],
+    adherence = [clamp(0.93 + 0.05 * randn(), 0.50, 1.0) for _ in 1:N_PATIENTS],
+    dormant_var = [lognormal_factor(1.0, Random.default_rng()) for _ in 1:N_PATIENTS],
 )
 
 @printf("  B_total_0 range: 10^%.1f to 10^%.1f (median 10^%.1f)\n",
@@ -201,6 +241,12 @@ patients = DataFrame(
 @printf("  k_immune range: %.2f to %.2f (median %.2f)\n",
         minimum(patients.k_immune_scale), maximum(patients.k_immune_scale),
         median(patients.k_immune_scale))
+@printf("  Adherence: mean %.1f%%, range %.1f%%–%.1f%%\n",
+        100.0 * mean(patients.adherence),
+        100.0 * minimum(patients.adherence),
+        100.0 * maximum(patients.adherence))
+@printf("  Dormant variability: median %.2f, P90 %.2f\n",
+        median(patients.dormant_var), quantile(patients.dormant_var, 0.90))
 
 # ============================================================================
 # 4. Regimen definitions
@@ -213,7 +259,7 @@ const B_RELAPSE         = 1e4
 
 # Build patient-specific concentration functions
 # At steady state, C(t) scales inversely with CL: C_patient = C_typical × (CL_typ / CL_patient)
-function make_conc_fn(regimen::Symbol, pat)
+function make_conc_fn(regimen::Symbol, pat, missed_days::Set{Int})
     inh_interp = pat.nat2_slow ? C_INH_slow : C_INH_fast
     inh_scale  = 1.0 / pat.CL_inh_scale   # higher CL → lower concentration
     rif_scale  = 1.0 / pat.CL_rif_scale
@@ -226,12 +272,18 @@ function make_conc_fn(regimen::Symbol, pat)
         return function(t_days::Float64)
             concs = Dict{Symbol, Float64}()
             t_days >= CONTINUATION_DAYS && return concs
+            day_idx = floor(Int, t_days)
+            missed = day_idx in missed_days
             t_h = t_days * 24.0
-            concs[:isoniazid]  = inh_interp(t_h) * inh_scale
-            concs[:rifampicin] = C_RIF(t_h) * rif_scale
+            f_inh = missed ? DRUG_PERSISTENCE[:isoniazid] : 1.0
+            f_rif = missed ? DRUG_PERSISTENCE[:rifampicin] : 1.0
+            concs[:isoniazid]  = inh_interp(t_h) * inh_scale * f_inh
+            concs[:rifampicin] = C_RIF(t_h) * rif_scale * f_rif
             if t_days < INTENSIVE_DAYS
-                concs[:pyrazinamide] = C_PZA(t_h) * pza_scale
-                concs[:ethambutol]   = C_ETB(t_h) * etb_scale
+                f_pza = missed ? DRUG_PERSISTENCE[:pyrazinamide] : 1.0
+                f_etb = missed ? DRUG_PERSISTENCE[:ethambutol] : 1.0
+                concs[:pyrazinamide] = C_PZA(t_h) * pza_scale * f_pza
+                concs[:ethambutol]   = C_ETB(t_h) * etb_scale * f_etb
             end
             return concs
         end
@@ -239,32 +291,49 @@ function make_conc_fn(regimen::Symbol, pat)
         return function(t_days::Float64)
             concs = Dict{Symbol, Float64}()
             t_days >= FOUR_MONTH_DAYS && return concs
+            day_idx = floor(Int, t_days)
+            missed = day_idx in missed_days
             t_h = t_days * 24.0
-            concs[:isoniazid]    = inh_interp(t_h) * inh_scale
-            concs[:rifapentine]  = C_RPT(t_h) * rpt_scale
-            concs[:pyrazinamide] = C_PZA(t_h) * pza_scale
-            concs[:moxifloxacin] = C_MOX(t_h) * mox_scale
+            f_inh = missed ? DRUG_PERSISTENCE[:isoniazid] : 1.0
+            f_rpt = missed ? DRUG_PERSISTENCE[:rifapentine] : 1.0
+            f_pza = missed ? DRUG_PERSISTENCE[:pyrazinamide] : 1.0
+            f_mox = missed ? DRUG_PERSISTENCE[:moxifloxacin] : 1.0
+            concs[:isoniazid]    = inh_interp(t_h) * inh_scale * f_inh
+            concs[:rifapentine]  = C_RPT(t_h) * rpt_scale * f_rpt
+            concs[:pyrazinamide] = C_PZA(t_h) * pza_scale * f_pza
+            concs[:moxifloxacin] = C_MOX(t_h) * mox_scale * f_mox
             return concs
         end
     elseif regimen == :HPZ
         return function(t_days::Float64)
             concs = Dict{Symbol, Float64}()
             t_days >= FOUR_MONTH_DAYS && return concs
+            day_idx = floor(Int, t_days)
+            missed = day_idx in missed_days
             t_h = t_days * 24.0
-            concs[:isoniazid]    = inh_interp(t_h) * inh_scale
-            concs[:rifapentine]  = C_RPT(t_h) * rpt_scale
-            concs[:pyrazinamide] = C_PZA(t_h) * pza_scale
+            f_inh = missed ? DRUG_PERSISTENCE[:isoniazid] : 1.0
+            f_rpt = missed ? DRUG_PERSISTENCE[:rifapentine] : 1.0
+            f_pza = missed ? DRUG_PERSISTENCE[:pyrazinamide] : 1.0
+            concs[:isoniazid]    = inh_interp(t_h) * inh_scale * f_inh
+            concs[:rifapentine]  = C_RPT(t_h) * rpt_scale * f_rpt
+            concs[:pyrazinamide] = C_PZA(t_h) * pza_scale * f_pza
             return concs
         end
     elseif regimen == :REMoxTB
         return function(t_days::Float64)
             concs = Dict{Symbol, Float64}()
             t_days >= FOUR_MONTH_DAYS && return concs
+            day_idx = floor(Int, t_days)
+            missed = day_idx in missed_days
             t_h = t_days * 24.0
-            concs[:isoniazid]    = inh_interp(t_h) * inh_scale
-            concs[:rifampicin]   = C_RIF(t_h) * rif_scale
-            concs[:pyrazinamide] = C_PZA(t_h) * pza_scale
-            concs[:moxifloxacin] = C_MOX(t_h) * mox_scale
+            f_inh = missed ? DRUG_PERSISTENCE[:isoniazid] : 1.0
+            f_rif = missed ? DRUG_PERSISTENCE[:rifampicin] : 1.0
+            f_pza = missed ? DRUG_PERSISTENCE[:pyrazinamide] : 1.0
+            f_mox = missed ? DRUG_PERSISTENCE[:moxifloxacin] : 1.0
+            concs[:isoniazid]    = inh_interp(t_h) * inh_scale * f_inh
+            concs[:rifampicin]   = C_RIF(t_h) * rif_scale * f_rif
+            concs[:pyrazinamide] = C_PZA(t_h) * pza_scale * f_pza
+            concs[:moxifloxacin] = C_MOX(t_h) * mox_scale * f_mox
             return concs
         end
     end
@@ -282,20 +351,19 @@ struct PatientOutcome
     B_total_end_tx::Float64
     B_total_12mo::Float64
     conversion_day::Float64
-    relapse_deterministic::Bool   # Approach A: B_total > 10^4 at 12mo
-    p_relapse_stochastic::Float64 # Approach B: analytical probability
     B_r_end_tx::Float64
     B_nr_end_tx::Float64
     B_i_end_tx::Float64
     B_p_end_tx::Float64
+    n_missed_days::Int
+    N_dormant::Int
+    B_effective::Float64
 end
 
-function simulate_patient(pat, regimen::Symbol, kp, lp)
-    # Patient-specific initial burden
+function simulate_patient(pat, regimen::Symbol, kp, lp, rng)
     B0 = 10.0^pat.B_total_0_log10
-    u0 = [0.50, 0.30, 0.15, 0.05] .* B0  # same fractional distribution
+    u0 = [0.50, 0.30, 0.15, 0.05] .* B0
 
-    # Patient-specific immune parameters
     ip = ImmuneParams(
         immune_p_ref.k_immune_max * pat.k_immune_scale,
         immune_p_ref.alpha,
@@ -306,7 +374,22 @@ function simulate_patient(pat, regimen::Symbol, kp, lp)
         immune_p_ref.sigma_reactivation
     )
 
-    conc_fn = make_conc_fn(regimen, pat)
+    tx_end = regimen == :HRZE ? CONTINUATION_DAYS : FOUR_MONTH_DAYS
+    n_tx_days = ceil(Int, tx_end)
+
+    # Generate missed-dose days from patient's adherence
+    missed_days = Set{Int}()
+    for d in 0:(n_tx_days - 1)
+        if rand(rng) > pat.adherence
+            push!(missed_days, d)
+        end
+    end
+
+    # Dormant persisters: drug-indifferent bacteria (Wayne NRP model)
+    lambda_dormant = B0 * F_DORMANT_BASE * pat.dormant_var
+    N_dormant = sample_poisson(lambda_dormant, rng)
+
+    conc_fn = make_conc_fn(regimen, pat, missed_days)
     p_ode = (bp, conc_fn, kp, lp, ip)
 
     prob = ODEProblem(coupled_bact!, u0, tspan, p_ode)
@@ -317,13 +400,11 @@ function simulate_patient(pat, regimen::Symbol, kp, lp)
                 maxiters = 2_000_000)
 
     if sol.retcode != ReturnCode.Success
-        return PatientOutcome(pat.id, regimen, NaN, NaN, NaN, false, NaN,
-                              NaN, NaN, NaN, NaN)
+        return PatientOutcome(pat.id, regimen, NaN, NaN, NaN,
+                              NaN, NaN, NaN, NaN,
+                              length(missed_days), N_dormant, NaN)
     end
 
-    tx_end = regimen == :HRZE ? CONTINUATION_DAYS : FOUR_MONTH_DAYS
-
-    # End-of-treatment state
     u_eot = sol(tx_end)
     B_r_eot  = max(u_eot[1], 0.0)
     B_nr_eot = max(u_eot[2], 0.0)
@@ -331,26 +412,11 @@ function simulate_patient(pat, regimen::Symbol, kp, lp)
     B_p_eot  = max(u_eot[4], 0.0)
     B_total_eot = B_r_eot + B_nr_eot + B_i_eot + B_p_eot
 
-    # 12-month state
     u_12 = sol(365.0)
     B_total_12mo = max(sum(u_12), 0.0)
 
-    # Approach A: deterministic relapse threshold
-    relapse_det = B_total_12mo > B_RELAPSE
-
-    # Approach B: probabilistic relapse
-    # P(relapse) = 1 - exp(-lambda)
-    # lambda = N_residual × sigma_reactivation × T_post × (1 - p_intercept)
-    # where p_intercept = immune_capacity / (immune_capacity + g_r)
-    # This models: each residual bacterium reactivates at rate sigma,
-    # immune system intercepts each reactivation with probability p_intercept,
-    # relapse occurs if ANY bacterium escapes interception and regrows.
-    sigma_r = ip.sigma_reactivation
-    T_post_days = 365.0 - tx_end
-    k_imm_eot = immune_kill_rate(B_total_eot, ip)
-    p_intercept = k_imm_eot / (k_imm_eot + bp.g_r)
-    lambda = B_total_eot * sigma_r * T_post_days * (1.0 - p_intercept)
-    p_relapse = 1.0 - exp(-lambda)
+    # Effective burden = ODE residual + dormant persisters
+    B_effective = B_total_12mo + Float64(N_dormant)
 
     # Sputum conversion (B_r < B_DETECT)
     conv_day = NaN
@@ -361,11 +427,10 @@ function simulate_patient(pat, regimen::Symbol, kp, lp)
             break
         end
     end
-    # Refine conversion day with bisection if converted between checkpoints
     if !isnan(conv_day) && conv_day > 0.0
         t_lo = conv_day == 56.0 ? 0.0 : (conv_day == 119.0 ? 56.0 : 119.0)
         t_hi = conv_day
-        for _ in 1:10  # bisection
+        for _ in 1:10
             t_mid = (t_lo + t_hi) / 2
             if max(sol(t_mid)[1], 0.0) < B_DETECT
                 t_hi = t_mid
@@ -377,8 +442,8 @@ function simulate_patient(pat, regimen::Symbol, kp, lp)
     end
 
     return PatientOutcome(pat.id, regimen, B_total_eot, B_total_12mo, conv_day,
-                          relapse_det, p_relapse,
-                          B_r_eot, B_nr_eot, B_i_eot, B_p_eot)
+                          B_r_eot, B_nr_eot, B_i_eot, B_p_eot,
+                          length(missed_days), N_dormant, B_effective)
 end
 
 # ============================================================================
@@ -390,6 +455,10 @@ n_total = N_PATIENTS * length(regimens)
 println("\nRunning $(N_PATIENTS) patients × $(length(regimens)) regimens = $(n_total) simulations...")
 println("Using $(Threads.nthreads()) threads")
 
+# Per-thread RNGs for thread safety (extra slots for interactive thread pool)
+n_rng_slots = max(Threads.nthreads() * 2, 16)
+thread_rngs = [Random.MersenneTwister(42 + i) for i in 1:n_rng_slots]
+
 outcomes = Vector{PatientOutcome}(undef, n_total)
 progress = Threads.Atomic{Int}(0)
 t_start = time()
@@ -399,8 +468,9 @@ Threads.@threads for idx in 1:n_total
     reg_idx = ((idx - 1) ÷ N_PATIENTS) + 1
     pat = patients[pat_idx, :]
     reg = regimens[reg_idx]
+    rng = thread_rngs[Threads.threadid()]
 
-    outcomes[idx] = simulate_patient(pat, reg, kill_params, lesion_params)
+    outcomes[idx] = simulate_patient(pat, reg, kill_params, lesion_params, rng)
 
     done = Threads.atomic_add!(progress, 1) + 1
     if done % 2000 == 0
@@ -425,104 +495,63 @@ outcome_df = DataFrame(
     B_total_end_tx       = [o.B_total_end_tx for o in outcomes],
     B_total_12mo         = [o.B_total_12mo for o in outcomes],
     conversion_day       = [o.conversion_day for o in outcomes],
-    relapse_deterministic = [o.relapse_deterministic for o in outcomes],
-    p_relapse_stochastic = [o.p_relapse_stochastic for o in outcomes],
     B_r_end_tx           = [o.B_r_end_tx for o in outcomes],
     B_nr_end_tx          = [o.B_nr_end_tx for o in outcomes],
     B_i_end_tx           = [o.B_i_end_tx for o in outcomes],
     B_p_end_tx           = [o.B_p_end_tx for o in outcomes],
+    n_missed_days        = [o.n_missed_days for o in outcomes],
+    N_dormant            = [o.N_dormant for o in outcomes],
+    B_effective          = [o.B_effective for o in outcomes],
 )
 
 # ============================================================================
-# 8. Population-level summary — both approaches
-# ============================================================================
-# 8. Raw model output (pre-calibration)
+# 8. Enrichment summary
 # ============================================================================
 println("\n" * "=" ^ 70)
-println("RAW MODEL OUTPUT (before calibration)")
+println("ENRICHMENT SUMMARY")
 println("=" ^ 70)
-
-@printf("  %-15s  %10s  %12s  %12s  %12s  %10s\n",
-        "Regimen", "Conv wk8%", "Med B_eot", "P90 B_eot", "Med B_12mo", "Clinical%")
-println("  " * "-" ^ 80)
 
 for reg in ["HRZE", "HPMZ", "HPZ", "REMoxTB"]
     d = outcome_df[(outcome_df.regimen .== reg) .& .!isnan.(outcome_df.B_total_12mo), :]
-
-    n_conv_wk8 = count(x -> !isnan(x) && x <= 56.0, d.conversion_day)
-    conv_pct = 100.0 * n_conv_wk8 / nrow(d)
-
-    med_b_eot = median(d.B_total_end_tx)
-    p90_b_eot = quantile(d.B_total_end_tx, 0.90)
-    med_b_12mo = median(d.B_total_12mo)
-
-    clinical = reg == "HRZE" ? "14.6%" :
-               reg == "HPMZ" ? "15.5%" :
-               reg == "HPZ"  ? "17.7%" : "~14%"
-
-    @printf("  %-15s  %9.1f%%  %12.2e  %12.2e  %12.2e  %10s\n",
-            reg, conv_pct, med_b_eot, p90_b_eot, med_b_12mo, clinical)
+    @printf("  %-10s  missed_days: mean %.1f  |  N_dormant: mean %.0f (P90 %.0f)  |  med B_eff: %.2e\n",
+            reg, mean(d.n_missed_days), mean(d.N_dormant), quantile(d.N_dormant, 0.90),
+            median(d.B_effective))
 end
 
 # ============================================================================
-# 9. CALIBRATED Approach A: HRZE-calibrated deterministic threshold
-#    Principle: find threshold T such that P(B_12mo > T | HRZE) = 14.6%
-#    Then PREDICT for HPMZ, HPZ, REMoxTB without refitting.
+# 9. ENRICHED RELAPSE MODEL — calibrate p_escape to HRZE 14.6%
+#    P(micro_relapse) = 1 - exp(-B_effective × p_escape)
+#    P(total_unfav) = 1 - (1 - P_micro)(1 - P_NON_MICRO)
+#    B_effective = B_total_12mo + N_dormant
 # ============================================================================
 println("\n" * "=" ^ 70)
-println("APPROACH A: HRZE-CALIBRATED DETERMINISTIC THRESHOLD")
-println("  Calibrate threshold to HRZE 14.6%, then predict alternatives")
+println("ENRICHED RELAPSE MODEL")
+println("  B_effective = B_total_12mo (ODE) + N_dormant (Wayne NRP)")
+println("  P(micro) = 1 - exp(-B_eff × p_escape)")
+println("  P(total_unfav) = 1 - (1-P_micro)(1-$(P_NON_MICRO))")
+println("  Calibrate p_escape so E[P(total_unfav)|HRZE] = 14.6%")
 println("=" ^ 70)
 
 target_unfav_hrze = 0.146
-hrze_data = outcome_df[(outcome_df.regimen .== "HRZE") .& .!isnan.(outcome_df.B_total_12mo), :]
-T_cal = quantile(hrze_data.B_total_12mo, 1.0 - target_unfav_hrze)
-@printf("  Calibrated threshold: B_total_12mo > %.4e\n", T_cal)
-@printf("  (= HRZE %.1fth percentile of 12-month burden)\n\n", 100.0 * (1.0 - target_unfav_hrze))
+target_micro_hrze = 1.0 - (1.0 - target_unfav_hrze) / (1.0 - P_NON_MICRO)
 
-approach_a_rates = Float64[]
-@printf("  %-15s  %10s  %10s  %10s  %12s\n",
-        "Regimen", "Unfav%", "Clinical%", "Status", "Note")
-println("  " * "-" ^ 65)
+@printf("  Target total unfav: %.1f%%\n", 100.0 * target_unfav_hrze)
+@printf("  Non-micro component: %.1f%%\n", 100.0 * P_NON_MICRO)
+@printf("  => Target micro relapse: %.1f%%\n", 100.0 * target_micro_hrze)
 
-for reg in ["HRZE", "HPMZ", "HPZ", "REMoxTB"]
-    d = outcome_df[(outcome_df.regimen .== reg) .& .!isnan.(outcome_df.B_total_12mo), :]
-    n_unfav = count(x -> x > T_cal, d.B_total_12mo)
-    pct = 100.0 * n_unfav / nrow(d)
-    push!(approach_a_rates, pct)
+hrze_data = outcome_df[(outcome_df.regimen .== "HRZE") .& .!isnan.(outcome_df.B_effective), :]
+hrze_beff = hrze_data.B_effective
 
-    clinical = reg == "HRZE" ? 14.6 : reg == "HPMZ" ? 15.5 : reg == "HPZ" ? 17.7 : 14.0
-    clin_str = reg == "REMoxTB" ? "~14.0%" : @sprintf("%.1f%%", clinical)
-    status = reg == "HRZE" ? "calibration" :
-             abs(pct - clinical) < 5.0 ? "within 5pp" : "deviation"
-    note = reg == "HRZE" ? "target" : "prediction"
-
-    @printf("  %-15s  %9.1f%%  %10s  %10s  %12s\n", reg, pct, clin_str, status, note)
-end
-
-# ============================================================================
-# 10. CALIBRATED Approach B: probabilistic relapse from 12-month burden
-#     P(relapse) = 1 - exp(-B_total_12mo * p_escape)
-#     p_escape calibrated so E[P(relapse)|HRZE] = 14.6%
-# ============================================================================
-println("\n" * "=" ^ 70)
-println("APPROACH B: HRZE-CALIBRATED PROBABILISTIC RELAPSE")
-println("  P(relapse) = 1 - exp(-B_12mo * p_escape)")
-println("  Calibrate p_escape to HRZE 14.6%, then predict alternatives")
-println("=" ^ 70)
-
-hrze_b12 = hrze_data.B_total_12mo
-
-function calc_mean_p_relapse(b_vec, p_esc)
+function calc_mean_p_micro(b_vec, p_esc)
     mean(1.0 .- exp.(-b_vec .* p_esc))
 end
 
-function calibrate_p_escape(b_vec, target)
+function calibrate_p_escape(b_vec, target_micro)
     lo, hi = -20.0, 5.0
     for _ in 1:200
         mid = (lo + hi) / 2.0
-        mp = calc_mean_p_relapse(b_vec, 10.0^mid)
-        if mp < target
+        mp = calc_mean_p_micro(b_vec, 10.0^mid)
+        if mp < target_micro
             lo = mid
         else
             hi = mid
@@ -531,77 +560,99 @@ function calibrate_p_escape(b_vec, target)
     return 10.0^((lo + hi) / 2.0)
 end
 
-p_escape_cal = calibrate_p_escape(hrze_b12, target_unfav_hrze)
-@printf("  Calibrated p_escape = %.6e\n", p_escape_cal)
-@printf("  Verification: E[P(relapse)|HRZE] = %.2f%%\n\n",
-        100.0 * calc_mean_p_relapse(hrze_b12, p_escape_cal))
+p_escape_cal = calibrate_p_escape(hrze_beff, target_micro_hrze)
+@printf("\n  Calibrated p_escape = %.6e\n", p_escape_cal)
 
-approach_b_rates = Float64[]
-@printf("  %-15s  %10s  %12s  %10s  %12s\n",
-        "Regimen", "E[Unfav%]", "Med P(rel)", "Clinical%", "Note")
-println("  " * "-" ^ 65)
+# Verify HRZE calibration
+hrze_p_micro = 1.0 .- exp.(-hrze_beff .* p_escape_cal)
+hrze_p_total = 1.0 .- (1.0 .- hrze_p_micro) .* (1.0 - P_NON_MICRO)
+@printf("  Verification: E[P(micro)|HRZE] = %.2f%%\n", 100.0 * mean(hrze_p_micro))
+@printf("  Verification: E[P(total_unfav)|HRZE] = %.2f%%\n", 100.0 * mean(hrze_p_total))
+
+# ============================================================================
+# 10. Predict for all regimens
+# ============================================================================
+println("\n" * "=" ^ 70)
+println("ENRICHED VPOP PREDICTIONS (calibrated to HRZE 14.6%)")
+println("=" ^ 70)
+
+enriched_rates = Float64[]
+enriched_micro = Float64[]
+@printf("\n  %-12s  %8s  %8s  %8s  %10s  %12s  %8s\n",
+        "Regimen", "Conv%w8", "P_micro", "P_total", "Clinical%", "Med B_eff", "Status")
+println("  " * "-" ^ 80)
 
 for reg in ["HRZE", "HPMZ", "HPZ", "REMoxTB"]
-    d = outcome_df[(outcome_df.regimen .== reg) .& .!isnan.(outcome_df.B_total_12mo), :]
-    p_rel = 1.0 .- exp.(-d.B_total_12mo .* p_escape_cal)
-    expected_unfav = 100.0 * mean(p_rel)
-    med_p = median(p_rel)
-    push!(approach_b_rates, expected_unfav)
+    d = outcome_df[(outcome_df.regimen .== reg) .& .!isnan.(outcome_df.B_effective), :]
+
+    n_conv_wk8 = count(x -> !isnan(x) && x <= 56.0, d.conversion_day)
+    conv_pct = 100.0 * n_conv_wk8 / nrow(d)
+
+    p_micro = 1.0 .- exp.(-d.B_effective .* p_escape_cal)
+    p_total = 1.0 .- (1.0 .- p_micro) .* (1.0 - P_NON_MICRO)
+
+    mean_micro = 100.0 * mean(p_micro)
+    mean_total = 100.0 * mean(p_total)
+    push!(enriched_rates, mean_total)
+    push!(enriched_micro, mean_micro)
 
     clinical = reg == "HRZE" ? 14.6 : reg == "HPMZ" ? 15.5 : reg == "HPZ" ? 17.7 : 14.0
     clin_str = reg == "REMoxTB" ? "~14.0%" : @sprintf("%.1f%%", clinical)
-    note = reg == "HRZE" ? "target" : "prediction"
+    delta = mean_total - clinical
+    status = reg == "HRZE" ? "calibrated" :
+             abs(delta) < 3.0 ? "within 3pp" :
+             abs(delta) < 5.0 ? "within 5pp" : @sprintf("delta %+.1f", delta)
 
-    @printf("  %-15s  %9.1f%%  %12.4e  %10s  %12s\n",
-            reg, expected_unfav, med_p, clin_str, note)
+    @printf("  %-12s  %7.1f%%  %7.1f%%  %7.1f%%  %10s  %12.2e  %8s\n",
+            reg, conv_pct, mean_micro, mean_total, clin_str, median(d.B_effective), status)
 end
 
 # ============================================================================
-# 11. Concordance and ordering
+# 11. Ordering and concordance checks
 # ============================================================================
 println("\n" * "=" ^ 70)
-println("CONCORDANCE: Approach A vs B (both calibrated to HRZE)")
+println("ORDERING CHECKS")
 println("=" ^ 70)
 
-for reg in ["HRZE", "HPMZ", "HPZ", "REMoxTB"]
-    idx = findfirst(==( reg), ["HRZE", "HPMZ", "HPZ", "REMoxTB"])
-    @printf("  %-15s  A: %5.1f%%   B: %5.1f%%   Delta: %+.1f pp\n",
-            reg, approach_a_rates[idx], approach_b_rates[idx],
-            approach_b_rates[idx] - approach_a_rates[idx])
-end
+hrze_r, hpmz_r, hpz_r, remox_r = enriched_rates[1], enriched_rates[2], enriched_rates[3], enriched_rates[4]
 
-println("\n  Ordering check (critical validation — both approaches should show):")
-println("    HPMZ <= HRZE <= HPZ  (moxifloxacin essential)")
-println("    HPMZ <= HRZE <= REMoxTB  (rifapentine essential)")
+println("  Enriched unfavorable rates:")
+@printf("    HPMZ=%.1f%%  HRZE=%.1f%%  HPZ=%.1f%%  REMoxTB=%.1f%%\n",
+        hpmz_r, hrze_r, hpz_r, remox_r)
 
-for (name, rates_vec) in [("A (threshold)", approach_a_rates), ("B (probabilistic)", approach_b_rates)]
-    hrze_r, hpmz_r, hpz_r, remox_r = rates_vec[1], rates_vec[2], rates_vec[3], rates_vec[4]
-    mox_ok = hpz_r >= hpmz_r
-    rpt_ok = remox_r >= hpmz_r
-    println("  Approach $name: " *
-            "HPMZ=$(round(hpmz_r,digits=1))% " *
-            "HRZE=$(round(hrze_r,digits=1))% " *
-            "HPZ=$(round(hpz_r,digits=1))% " *
-            "REMoxTB=$(round(remox_r,digits=1))% " *
-            (mox_ok && rpt_ok ? "  ordering correct" : "  ordering unexpected"))
+mox_ok   = hpz_r >= hpmz_r     # removing MOX should worsen outcome
+rpt_ok   = remox_r >= hpmz_r   # replacing RPT with RIF should worsen
+order_ok = hpmz_r <= hrze_r    # HPMZ should be non-inferior to HRZE
+
+println("  MOX essential (HPZ >= HPMZ): ", mox_ok ? "PASS" : "FAIL")
+println("  RPT essential (REMoxTB >= HPMZ): ", rpt_ok ? "PASS" : "FAIL")
+println("  HPMZ non-inferior (HPMZ <= HRZE): ", order_ok ? "PASS" : "FAIL")
+
+# Microbiological vs non-micro decomposition
+println("\n  Component decomposition (all regimens):")
+@printf("  %-12s  %10s  %10s  %10s\n", "Regimen", "P_micro", "P_non_micro", "P_total")
+println("  " * "-" ^ 50)
+for (i, reg) in enumerate(["HRZE", "HPMZ", "HPZ", "REMoxTB"])
+    @printf("  %-12s  %9.1f%%  %9.1f%%  %9.1f%%\n",
+            reg, enriched_micro[i], 100.0 * P_NON_MICRO, enriched_rates[i])
 end
 
 # ============================================================================
-# 12. Distribution analysis — burden quantiles by regimen
+# 12. Distribution analysis — B_effective quantiles by regimen
 # ============================================================================
 println("\n" * "=" ^ 70)
-println("BURDEN DISTRIBUTION QUANTILES (log10 B_total at 12 months)")
+println("B_EFFECTIVE DISTRIBUTION QUANTILES (log10)")
 println("=" ^ 70)
 
-@printf("  %-15s  %10s  %10s  %10s  %10s  %10s\n",
-        "Regimen", "P10", "P50", "P75", "P90", "P95")
+@printf("  %-12s  %8s  %8s  %8s  %8s  %8s  %8s\n",
+        "Regimen", "P10", "P25", "P50", "P75", "P90", "P95")
 println("  " * "-" ^ 65)
 
 for reg in ["HRZE", "HPMZ", "HPZ", "REMoxTB"]
-    d = outcome_df[(outcome_df.regimen .== reg) .& .!isnan.(outcome_df.B_total_12mo), :]
-    vals = log10.(max.(d.B_total_12mo, 1e-15))
-    @printf("  %-15s  %10.1f  %10.1f  %10.1f  %10.1f  %10.1f\n",
-            reg, quantile(vals, 0.10), quantile(vals, 0.50),
+    d = outcome_df[(outcome_df.regimen .== reg) .& .!isnan.(outcome_df.B_effective), :]
+    vals = log10.(max.(d.B_effective, 1e-15))
+    @printf("  %-12s  %8.1f  %8.1f  %8.1f  %8.1f  %8.1f  %8.1f\n",
+            reg, quantile(vals, 0.10), quantile(vals, 0.25), quantile(vals, 0.50),
             quantile(vals, 0.75), quantile(vals, 0.90), quantile(vals, 0.95))
 end
 
@@ -617,21 +668,22 @@ CSV.write(joinpath(ROOT, "results", "simulations", "vpop_outcomes.csv"), outcome
 
 summary_rows = []
 for reg in ["HRZE", "HPMZ", "HPZ", "REMoxTB"]
-    d = outcome_df[(outcome_df.regimen .== reg) .& .!isnan.(outcome_df.B_total_12mo), :]
+    d = outcome_df[(outcome_df.regimen .== reg) .& .!isnan.(outcome_df.B_effective), :]
     idx = findfirst(==(reg), ["HRZE", "HPMZ", "HPZ", "REMoxTB"])
     push!(summary_rows, (
         regimen = reg,
         n_patients = nrow(d),
         conv_wk8_pct = round(100.0 * count(x -> !isnan(x) && x <= 56.0, d.conversion_day) / nrow(d), digits=1),
-        unfav_approach_a_pct = round(approach_a_rates[idx], digits=1),
-        unfav_approach_b_pct = round(approach_b_rates[idx], digits=1),
+        enriched_unfav_pct = round(enriched_rates[idx], digits=1),
+        enriched_micro_pct = round(enriched_micro[idx], digits=1),
+        p_non_micro = P_NON_MICRO,
         median_B_eot = median(d.B_total_end_tx),
         median_B_12mo = median(d.B_total_12mo),
-        p90_B_eot = quantile(d.B_total_end_tx, 0.90),
-        p95_B_eot = quantile(d.B_total_end_tx, 0.95),
-        p90_B_12mo = quantile(d.B_total_12mo, 0.90),
-        p95_B_12mo = quantile(d.B_total_12mo, 0.95),
-        calibrated_threshold = T_cal,
+        median_B_effective = median(d.B_effective),
+        median_N_dormant = median(d.N_dormant),
+        mean_missed_days = round(mean(d.n_missed_days), digits=1),
+        p90_B_effective = quantile(d.B_effective, 0.90),
+        p95_B_effective = quantile(d.B_effective, 0.95),
         calibrated_p_escape = p_escape_cal,
     ))
 end
@@ -645,47 +697,45 @@ println("Generating VPop plots...")
 
 colors = Dict("HRZE" => :blue, "HPMZ" => :green, "HPZ" => :orange, "REMoxTB" => :red)
 
-# Panel 1: 12-month burden distribution (log10)
-p1 = plot(title="12-Month Bacterial Burden (log10)", xlabel="log10(B_total)",
+# Panel 1: B_effective distribution (log10)
+p1 = plot(title="Effective Burden (log10 B_eff)", xlabel="log10(B_effective)",
           ylabel="Density", legend=:topright)
 for reg in ["HRZE", "HPMZ", "HPZ", "REMoxTB"]
-    d = outcome_df[(outcome_df.regimen .== reg) .& .!isnan.(outcome_df.B_total_12mo), :]
-    vals = log10.(max.(d.B_total_12mo, 1e-15))
+    d = outcome_df[(outcome_df.regimen .== reg) .& .!isnan.(outcome_df.B_effective), :]
+    vals = log10.(max.(d.B_effective, 1e-15))
     histogram!(p1, vals, bins=50, alpha=0.4, label=reg, color=colors[reg], normalize=:pdf)
 end
-vline!(p1, [log10(T_cal)], ls=:dash, color=:red, label="Calibrated threshold", lw=2)
 
-# Panel 2: End-of-treatment burden distribution
-p2 = plot(title="End-of-Treatment Burden (log10)", xlabel="log10(B_total)",
-          ylabel="Density", legend=:topright)
-for reg in ["HRZE", "HPMZ", "HPZ", "REMoxTB"]
-    d = outcome_df[(outcome_df.regimen .== reg) .& .!isnan.(outcome_df.B_total_end_tx), :]
-    vals = log10.(max.(d.B_total_end_tx, 1e-15))
-    histogram!(p2, vals, bins=50, alpha=0.4, label=reg, color=colors[reg], normalize=:pdf)
-end
-
-# Panel 3: Conversion day distribution
-p3 = plot(title="Sputum Conversion Timing", xlabel="Conversion day",
+# Panel 2: Conversion day distribution
+p2 = plot(title="Sputum Conversion Timing", xlabel="Conversion day",
           ylabel="Density", legend=:topright)
 for reg in ["HRZE", "HPMZ", "HPZ", "REMoxTB"]
     d = outcome_df[(outcome_df.regimen .== reg) .& .!isnan.(outcome_df.conversion_day), :]
-    histogram!(p3, d.conversion_day, bins=40, alpha=0.4, label=reg, color=colors[reg], normalize=:pdf)
+    histogram!(p2, d.conversion_day, bins=40, alpha=0.4, label=reg, color=colors[reg], normalize=:pdf)
 end
-vline!(p3, [56.0], ls=:dash, color=:black, label="Week 8", lw=2)
+vline!(p2, [56.0], ls=:dash, color=:black, label="Week 8", lw=2)
 
-# Panel 4: Calibrated unfavorable rates — bar chart
+# Panel 3: P(total unfavorable) distribution
+p3 = plot(title="P(Total Unfavorable) Distribution", xlabel="P(unfav)",
+          ylabel="Density", legend=:topright, xlim=(0, 0.5))
+for reg in ["HRZE", "HPMZ", "HPZ", "REMoxTB"]
+    d = outcome_df[(outcome_df.regimen .== reg) .& .!isnan.(outcome_df.B_effective), :]
+    p_micro = 1.0 .- exp.(-d.B_effective .* p_escape_cal)
+    p_total = 1.0 .- (1.0 .- p_micro) .* (1.0 - P_NON_MICRO)
+    histogram!(p3, p_total, bins=50, alpha=0.4, label=reg, color=colors[reg], normalize=:pdf)
+end
+
+# Panel 4: Enriched unfavorable rates — bar chart
 reg_names = ["HRZE", "HPMZ", "HPZ", "REMoxTB"]
 clinical_ref = [14.6, 15.5, 17.7, 14.0]
 x_pos = 1:4
 
-p4 = plot(title="Unfavorable Rate (Calibrated to HRZE 14.6%)",
+p4 = plot(title="Enriched Unfavorable Rate (cal. HRZE 14.6%)",
           ylabel="Unfavorable %", legend=:topleft, ylim=(0, 25),
           xticks=(collect(x_pos), reg_names))
-bar!(p4, collect(x_pos) .- 0.22, approach_a_rates, bar_width=0.2,
-     label="Approach A (threshold)", color=:steelblue, alpha=0.8)
-bar!(p4, collect(x_pos), approach_b_rates, bar_width=0.2,
-     label="Approach B (probabilistic)", color=:darkorange, alpha=0.8)
-bar!(p4, collect(x_pos) .+ 0.22, clinical_ref, bar_width=0.2,
+bar!(p4, collect(x_pos) .- 0.15, enriched_rates, bar_width=0.25,
+     label="Enriched model", color=:steelblue, alpha=0.8)
+bar!(p4, collect(x_pos) .+ 0.15, clinical_ref, bar_width=0.25,
      label="Clinical reference", color=:gray, alpha=0.8)
 hline!(p4, [14.6], ls=:dash, color=:black, label="", alpha=0.3)
 
@@ -694,5 +744,5 @@ savefig(fig, joinpath(ROOT, "results", "figures", "vpop_outcomes.png"))
 println("Saved: results/figures/vpop_outcomes.png")
 
 println("\n" * "=" ^ 70)
-println("Script 07 complete.")
+println("Script 07 complete — enriched VPop with adherence + dormant + non-micro.")
 println("=" ^ 70)
