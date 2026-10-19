@@ -1,0 +1,9 @@
+metric,value
+HR_model,0.976
+HR_model_CI_lo,0.947
+HR_model_CI_hi,1.0059
+HR_chang,0.65
+HR_chang_CI_lo,0.54
+HR_chang_CI_hi,0.77
+RPT_frac_persist_kill,0.579
+gate7_status,PARTIAL

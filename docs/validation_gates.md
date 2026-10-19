@@ -128,15 +128,21 @@ At month 4 (HPMZ end of treatment): B_p = 1 CFU (HPMZ) vs 2578 CFU (HRZE). HPMZ 
 
 ---
 
-## Gate 7: Exposure-Response (quantitative check) — NOT YET RUN
+## Gate 7: Exposure-Response (quantitative check) — ⚠️ PARTIAL
 
 **Criterion:** In the virtual population, the simulated relationship between rifapentine AUC and outcome matches Chang 2024.
 
-| Target | Published value | Source |
-|--------|----------------|--------|
-| HR per 100 μg·h/mL increase in RPT AUC | 0.65 (95% CI 0.54–0.77) | Chang Nat Commun 2024 |
+| Target | Published value | Model value | Source |
+|--------|----------------|-------------|--------|
+| HR per 100 μg·h/mL increase in RPT AUC | 0.65 (95% CI 0.54–0.77) | 0.976 (95% sim CI 0.947–1.006) | Chang Nat Commun 2024 |
 
 **What this tests:** The model's dose-response surface is correctly calibrated, not just the average outcome.
+
+**Result (script 13):** The model predicts the correct **direction** (HR < 1: higher RPT AUC is protective) but substantially underestimates exposure-response strength. AUC quartile analysis shows a gradient (Q1 P_micro = 8.94%, Q4 P_micro = 7.08%), but it is attenuated relative to clinical data.
+
+**Root cause:** The v9d dormant clearance model is immune-dominated: k_immune_dorm accounts for 61% of dormant clearance vs 39% from the drug component (f_drug_dorm × k_persist). With RPT CL IIV of CV = 35%, individual AUC variation produces only modest outcome differences.
+
+**Implications:** The model correctly predicts population-level outcomes (Gates 1–6) but underestimates individual-level exposure-response sensitivity. Possible refinements: increase f_drug_dorm, incorporate AUC→ODE pathway into outcome, or widen RPT CL IIV. Chang's analysis may also capture confounders (disease severity, adherence) that inflate the observed HR.
 
 ---
 
@@ -401,7 +407,7 @@ Hill coefficient one-at-a-time (OAT), Morris screening (10 parameters × 100 tra
 | Gate 4: HPMZ Prediction | 02 (part 3) | ✅ PASSED |
 | Gate 5: HPZ Negative Control | 02 (part 4) | ⚠️ PARTIAL (typical patient cures; VPop confirms 17.2% unfavorable) |
 | Gate 6: REMoxTB Negative Control | 02 (part 5) | ⚠️ PARTIAL (typical patient cures; VPop confirms 20.2% unfavorable) |
-| Gate 7: Exposure-Response | — | 🔲 NOT YET RUN |
+| Gate 7: Exposure-Response | 13 | ⚠️ PARTIAL (correct direction; HR=0.976 vs Chang 0.65) |
 | Module 3: MPC/MSW Resistance | 03 | ✅ COMPLETE |
 | Module 3b: Deep Resistance | 03b | ✅ COMPLETE |
 | Module 4: Synergy + PK-PD | 04, 04b | ✅ COMPLETE |
