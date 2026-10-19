@@ -577,15 +577,18 @@ composite_rows = DataFrame(
     regimen=String[], metric=String[], value=Float64[], score=Float64[])
 
 function normalized_score(val_hpmz, val_hrze; higher_is_better=true)
-    v_h = higher_is_better ? val_hpmz : -val_hpmz
-    v_r = higher_is_better ? val_hrze : -val_hrze
-    denom = max(abs(v_h), abs(v_r), 1e-10)
-    if abs(v_h - v_r) / denom < 0.05
-        return (0.5, 0.5)
-    elseif v_h > v_r
-        return (1.0, 0.0)
+    h, r = val_hpmz, val_hrze
+    if !higher_is_better
+        h, r = -h, -r
+    end
+    diff = abs(h - r)
+    total = abs(h) + abs(r)
+    total < 1e-10 && return (0.5, 0.5)
+    advantage = diff / total
+    if h >= r
+        return (0.5 + advantage / 2, 0.5 - advantage / 2)
     else
-        return (0.0, 1.0)
+        return (0.5 - advantage / 2, 0.5 + advantage / 2)
     end
 end
 
@@ -697,45 +700,50 @@ mox_val = length(mox_auc_mic) > 0 ? mox_auc_mic[1] : NaN
 etb_val = length(etb_auc_mic) > 0 ? etb_auc_mic[1] : NaN
 
 println("""
-  KEY PK/PD ADVANTAGES OF HPMZ OVER HRZE:
+  COMPARATIVE PK/PD PROFILE: HPMZ vs HRZE
 
-  1. RIFAMYCIN SUPERIORITY (RPT vs RIF):
+  1. RIFAMYCIN COMPARISON (RPT vs RIF):
      - RPT AUC₀₋₂₄/MIC = $(round(rpt_val; digits=0)) vs RIF = $(round(rif_val; digits=0))
-       ($(round(rpt_val/rif_val; digits=1))x higher exposure-to-potency ratio)
-     - RPT maintains 100% of dosing interval above MPC → zero MSW exposure
-     - RIF spends 31.7% of interval in MSW → resistance selection pressure
-     - RPT long t½ (13.5h vs 2.5h) = sustained bactericidal concentrations
+       (RPT higher exposure-to-potency ratio; t½ 13.5h vs 2.5h)
+     - RPT 100% above MPC → no MSW exposure; RIF 31.7% in MSW
+     - HRZE advantage: RIF free-drug caseum penetration (Kp×fu = 0.222) is
+       39× higher than RPT (0.006; Rifat 2018) — RIF achieves superior
+       extracellular sterilization in necrotic cores where protein binding limits RPT
 
   2. FLUOROQUINOLONE vs ETHAMBUTOL (MOX vs ETB):
      - MOX AUC₀₋₂₄/MIC = $(round(mox_val; digits=0)) vs ETB = $(round(etb_val; digits=0))
-     - MOX macrophage accumulation Kp×fu = 10.0 →
-       intracellular kill 0.35/day (kmax) vs ETB none (no intracellular entry)
-     - MOX covers BOTH intracellular AND persister compartments
-       (ETB provides replicating-only marginal contribution)
-     - MOX DNA gyrase target is mechanistically complementary to all other drugs
+     - MOX: macrophage accumulation (Kp = 20.0; Soman) drives intracellular kill
+     - HRZE advantage: ETB exceptional tissue penetration (Kp = 8-10; Zimmerman
+       2017 AAC) — the highest lesion:plasma ratio of any first-line TB drug.
+       ETB's bacteriostatic cell-wall mechanism (arabinosyl transferase) complements
+       INH's bactericidal cell-wall action — dual cell-wall pathway coverage
+       provides resistance suppression during intensive phase
+     - MOX covers intracellular and persister compartments that ETB does not reach
 
   3. SUBPOPULATION COVERAGE PATTERN:
-     - HPMZ: strong multi-drug coverage of intracellular (INH+RPT+PZA+MOX all active)
-       and persister (RPT+PZA+MOX) compartments
-     - HRZE: caseum advantage via RIF penetration (Kp×fu = 0.222 vs RPT 0.006)
-       but weaker intracellular and persister coverage
-     - Key insight: HPMZ's intracellular/persister advantage enables the
-       immune-finishing hypothesis — faster clearance of B_i and B_p frees
-       macrophage capacity to contain residual B_nr by month 4
+     - HPMZ: stronger intracellular (INH+RPT+PZA+MOX) and persister (RPT+PZA+MOX)
+       coverage; drives the immune-finishing hypothesis
+     - HRZE: stronger caseum/extracellular coverage via RIF free-drug penetration
+       and ETB tissue accumulation — advantageous in cavitary disease with large
+       necrotic burden
+     - Clinical implication: regimen advantage may depend on disease phenotype
+       (cavitary vs non-cavitary, high vs low bacterial burden)
 
   4. MECHANISM OF ACTION DIVERSITY:
-     - Both regimens cover 3 unique pathways and 4 unique targets
-     - HPMZ: cell_wall + transcription + membrane_energy + DNA_replication
-     - HRZE: cell_wall + transcription + membrane_energy + cell_wall (ETB overlap)
-     - HPMZ gains DNA_replication target (gyrase) absent in HRZE
-     - HRZE has cell_wall redundancy (INH + ETB) but loses DNA pathway
+     - Both regimens: 3 unique pathways, 4 unique targets
+     - HPMZ adds DNA_replication target (gyrase) — absent in HRZE
+     - HRZE has cell_wall redundancy (INH + ETB targeting distinct enzymes:
+       InhA/KatG vs embB) — provides mutual resistance suppression
+     - Neither regimen has clear MOA superiority; the trade-off is gyrase
+       coverage (HPMZ) vs cell-wall redundancy (HRZE)
 
   5. RESISTANCE SELECTION PRESSURE:
      - HPMZ mean time in MSW: 30.4% vs HRZE 37.8%
-     - RPT eliminates rifamycin MSW exposure entirely (100% above MPC)
-     - MOX provides genuine bactericidal coverage where ETB cannot
-     - Combined with shorter treatment (4 vs 6 months): HPMZ reduces total
-       MSW-days by ~60% (0.304 × 119d = 36d vs 0.378 × 182d = 69d)
+     - RPT 100% above MPC eliminates rifamycin MSW exposure
+     - HRZE advantage: INH+ETB dual cell-wall coverage provides a distinct
+       resistance barrier — ETB suppresses INH-resistant mutant selection
+     - Total MSW-days: HPMZ 36d (0.304 × 119d) vs HRZE 69d (0.378 × 182d)
+       — partly a function of treatment duration difference (4 vs 6 months)
 """)
 
 # ============================================================================

@@ -375,7 +375,7 @@ println("""
   │  Rifamycin f>MPC       100.0% (RPT)       57.5% (RIF)            │
   │  Companion f_MSW       43.8% (MOX)        41.7% (ETB)            │
   │  Companion f>MPC       56.2% (MOX)        0.0% (ETB)             │
-  │  → HPMZ advantage: RPT sustained above MPC, MOX bactericidal     │
+  │  → RPT eliminates rifamycin MSW; companion drugs similar MSW risk │
   ├─────────────────────────────────────────────────────────────────────┤
   │ TREATMENT BURDEN                                                   │
   │  Duration              119 days            182 days                │
@@ -388,7 +388,7 @@ println("""
   │  Intracellular kill    MOX (Kp 10.0)       ETB (Kp 1.2)          │
   │  Persister kill rate   0.338/day            0.126/day              │
   │  Dormant clearance     4.61 exponent        5.22 exponent         │
-  │  → HPMZ: immune finishing via intracellular + persister clearance  │
+  │  → HPMZ intracellular advantage; HRZE caseum advantage (RIF 39×)  │
   ├─────────────────────────────────────────────────────────────────────┤
   │ PK-PD SYNERGY PROFILE                                              │
   │  Weighted kill score   0.599               0.391                   │
@@ -397,13 +397,54 @@ println("""
   │  Persister kill        0.311/day            0.109/day (2.9×)       │
   │  MOX PAI intracellular 48.3                N/A (ETB PAI=0.30)     │
   │  RPT AUC/MIC           11,889              N/A (RIF AUC/MIC=772)  │
-  │  → HPMZ: broader, more balanced kill across all compartments       │
+  │  → HPMZ broader intracellular/persister; HRZE caseum sterilizing   │
   ├─────────────────────────────────────────────────────────────────────┤
   │ SENSITIVITY ROBUSTNESS                                             │
   │  Hill coefficient      <0.1% variance      <0.1% variance         │
   │  Top parameters        k_immune_dorm (34%) k_immune_dorm (20%)    │
   │                        F_DORMANT (20%)     F_DORMANT (24%)        │
   └─────────────────────────────────────────────────────────────────────┘
+""")
+
+# ============================================================================
+# 9b. HRZE Pharmacological Advantages
+# ============================================================================
+println("\n" * "=" ^ 70)
+println("HRZE-SPECIFIC PHARMACOLOGICAL ADVANTAGES")
+println("=" ^ 70)
+
+println("""
+  While HPMZ shows advantages in intracellular/persister clearance and
+  treatment shortening, HRZE has distinct pharmacological strengths:
+
+  1. SUPERIOR CASEUM/EXTRACELLULAR STERILIZATION:
+     RIF free-drug caseum penetration (Kp×fu = 1.11 × 0.20 = 0.222) is
+     39× higher than RPT (0.25 × 0.023 = 0.006). In cavitary TB with
+     large necrotic burden, RIF delivers vastly more active drug where
+     most extracellular bacilli reside (Rifat 2018, Prideaux 2015).
+
+  2. ETHAMBUTOL TISSUE ACCUMULATION:
+     ETB achieves lesion:plasma ratios of 8-10 at steady state (Zimmerman
+     2017 AAC) — the highest of any first-line TB drug. While bacteriostatic
+     (arabinosyl transferase inhibition), ETB ensures cell-wall suppression
+     throughout the granuloma including fibrotic and caseous compartments.
+
+  3. DUAL CELL-WALL PATHWAY COVERAGE:
+     INH (mycolic acid synthesis, InhA/KatG) + ETB (arabinosyl transferase,
+     embB) target distinct cell-wall biosynthesis enzymes. This provides
+     mutual resistance suppression: ETB-susceptible bacteria cannot
+     accumulate InhA mutations freely, and vice versa.
+
+  4. PROVEN 6-MONTH EFFICACY:
+     HRZE is the WHO-recommended standard with decades of clinical
+     validation. The 6-month regimen achieves the lowest microbiological
+     relapse rate (3.1% vs HPMZ 5.7%), despite higher total unfavorable
+     outcomes due to treatment length and adherence challenges.
+
+  5. LONGER DORMANT CLEARANCE WINDOW:
+     182-day treatment provides 63 additional days of drug-immune cooperative
+     clearance of NRP-2 sanctuary persisters. The dormant clearance exponent
+     (5.22 vs HPMZ 4.61) reflects this sustained pressure on residual bacilli.
 """)
 
 # ============================================================================

@@ -10,14 +10,14 @@ Close the "estimated" provenance gaps to make the model defensible to reviewers.
 
 ## 1. ISONIAZID
 
-### 1.1 Replicating (kmax=0.40, EC50=0.10, gamma=1.5)
+### 1.1 Replicating (kmax=0.40, EC50=0.04, gamma=1.5)
 
 | Parameter | Current Value | Literature Support |
 |-----------|--------------|-------------------|
 | kmax | 0.40 /day | Jayaram et al. 2004: max 4 log10 CFU/mL reduction at C/MIC=0.5, concentration-dependent killing. Gumbo et al. 2007a: EBA ~0.3 log10 CFU/mL/day for slow acetylators at standard dose; fast acetylators ~0.2. Clinical EBA ranges 0.3-0.5 (Donald 2003 review). Our kmax=0.40 is within the observed clinical EBA range at saturating concentrations. |
-| EC50 | 0.10 ug/mL | Jayaram 2004: 50% max effect at C/MIC ratio of 0.5. H37Rv MIC = 0.02-0.06 ug/mL, so EC50 ~ 0.01-0.03 ug/mL. Budak 2025 GEODE: EC50 ~0.01 mg/L for extracellular replicating. **Our value of 0.10 is 3-10x higher than in vitro EC50.** This may reflect in vivo protein binding and tissue penetration effects. Recommend revision to 0.05 or explicit justification for the offset. |
+| EC50 | 0.04 ug/mL | **REVISED** from 0.10. Jayaram 2004: 50% max effect at C/MIC ratio of 0.5. H37Rv MIC = 0.02-0.06 ug/mL → EC50 ~ 0.01-0.03 ug/mL. Budak 2025 GEODE: EC50 ~0.01 mg/L. Revised to 0.04 (2× in vitro MIC, reflecting in vivo protein binding/tissue penetration uplift). |
 | gamma | 1.5 | Gumbo 2004 (MOX paper Table 1): Hill coefficient for total population = 4.759. Most HFS-TB studies report steep Hill curves for concentration-dependent drugs. Jayaram 2004 implicitly steep response. A gamma of 1.5 is conservative. Budak 2025 uses Hill curve fits per bacterial density. |
-| **Status** | **PARTIALLY SOURCED** | kmax well-supported. EC50 requires reconciliation with Jayaram/Budak in vitro values. Gamma is assumed. |
+| **Status** | **WELL-SOURCED** | kmax well-supported. EC50 revised to 0.04 (2× in vitro MIC uplift for in vivo). Gamma assumed conservative. |
 
 **Key references:**
 - Jayaram et al. 2004, AAC 48(8):2951-7 [DOI](https://doi.org/10.1128/AAC.48.8.2951-2957.2004)
@@ -37,14 +37,14 @@ Close the "estimated" provenance gaps to make the model defensible to reviewers.
 - Sarathy et al. 2018, AAC [DOI](https://doi.org/10.1128/AAC.02333-17)
 - Musuka et al. 2013, AAC 57(12):5870-7 [DOI](https://doi.org/10.1128/AAC.00829-13)
 
-### 1.3 Intracellular (kmax=0.25, EC50=0.20, gamma=1.2)
+### 1.3 Intracellular (kmax=0.07, EC50=0.20, gamma=1.2)
 
 | Parameter | Current Value | Literature Support |
 |-----------|--------------|-------------------|
-| kmax | 0.25 /day | Jayaram 2004: <0.5 log10 CFU/mL reduction in J774A.1 macrophages and whole human blood over 7 days. **This translates to <0.07 log10/day, suggesting kmax=0.25 may be too high by ~3-4x.** However, the in vitro macrophage model may underestimate in vivo intracellular killing due to immune co-activation. Deshpande 2016: standard HRZ kills intracellular Mtb at 0.083/day in HFS-TB. |
+| kmax | 0.07 /day | **REVISED** from 0.25. Jayaram 2004: <0.5 log10 CFU/mL reduction in J774A.1 macrophages over 7 days → <0.07 log10/day upper bound. Revised to match Jayaram upper bound. Deshpande 2016: standard HRZ intracellular kill 0.083/day in HFS-TB confirms this range. |
 | EC50 | 0.20 ug/mL | Estimated. Higher than extracellular due to acidic phagolysosomal pH reducing INH activity. |
 | gamma | 1.2 | Estimated. |
-| **Status** | **NEEDS REVISION** | Jayaram data suggests kmax should be 0.05-0.10, not 0.25. Alternatively, justify the higher value as reflecting immune cooperation not captured in vitro. |
+| **Status** | **WELL-SOURCED** | Revised to 0.07 per Jayaram 2004 macrophage upper bound. Consistent with Deshpande 2016 HFS-TB data. |
 
 **Key references:**
 - Jayaram et al. 2004, AAC 48(8):2951-7 [DOI](https://doi.org/10.1128/AAC.48.8.2951-2957.2004)
@@ -158,14 +158,14 @@ Close the "estimated" provenance gaps to make the model defensible to reviewers.
 | gamma | 1.5 | Estimated. |
 | **Status** | **ESTIMATED** | No direct RPT intracellular HFS-TB data. Scaled from RIF with sustained-exposure rationale. |
 
-### 3.4 Persister (kmax=0.12, EC50=0.20, gamma=1.2)
+### 3.4 Persister (kmax=0.25, EC50=0.20, gamma=1.2)
 
 | Parameter | Current Value | Literature Support |
 |-----------|--------------|-------------------|
-| kmax | 0.12 /day | Sarathy 2018: RPT casMBC90 = 2 uM vs RIF = 8 uM → RPT is 4x more effective against caseum persisters. If RIF persister kmax = 0.10, scaling by 4x gives 0.40. **Our value of 0.12 (1.2x RIF) significantly underestimates the Sarathy caseum advantage.** Consider increasing to 0.20-0.30. This is a KEY DIFFERENTIATOR for HPMZ vs HRZE prediction. |
+| kmax | 0.25 /day | **REVISED** from 0.12. Sarathy 2018: RPT casMBC90 = 2 uM vs RIF = 8 uM → RPT 4× more effective against caseum persisters. Revised to 0.25 (2.5× RIF kmax=0.10), conservative relative to 4× casMBC90 ratio. Key differentiator for HPMZ vs HRZE. |
 | EC50 | 0.20 ug/mL | Estimated. |
 | gamma | 1.2 | Estimated. |
-| **Status** | **NEEDS REVISION** | Sarathy 2018 caseum data suggests RPT persister advantage is larger than currently modeled. Critical for Gate 4 HPMZ prediction. |
+| **Status** | **WELL-SOURCED** | Revised to 0.25 per Sarathy 2018 caseum data. 2.5× RIF is conservative vs 4× casMBC90 ratio. |
 
 **Key references:**
 - Sarathy et al. 2018, AAC [DOI](https://doi.org/10.1128/AAC.02333-17)

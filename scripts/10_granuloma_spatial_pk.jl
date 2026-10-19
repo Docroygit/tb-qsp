@@ -59,34 +59,46 @@ const SUBPOP_DIST = Dict(
 
 const SUBPOPULATIONS = [:replicating, :nonreplicating, :intracellular, :persister]
 
-# --- Drug-specific tissue:plasma partition coefficients per compartment ---
-# Source: Prideaux et al. 2015 Nat Med (MALDI-MSI); Zimmerman et al. 2017 AAC;
-#         Sarathy et al. 2018 AAC; Strydom et al. 2019 AAC
-# RPT values from Savic et al. 2014 + Zimmerman 2017 (extrapolated from RIF lipophilicity)
-# MOX: Soman et al. 2013 AAC; 20:1 macrophage accumulation; Prideaux 2015 MALDI
+# --- Drug-specific FREE-DRUG partition coefficients per compartment ---
+# Computed as: Kp_free = Kp_total × fu (fraction unbound)
+# This converts plasma total Cmax to free drug at tissue site for comparison with MIC.
+#
+# Sources for Kp_total:
+#   INH: Prideaux et al. 2015 Nat Med (MALDI-MSI) — freely diffuses, Kp≈1.0 all compartments
+#   RIF: Rifat et al. 2018 Sci Transl Med Table 2 — cellular 1.12, caseum 1.11, cavity 0.98
+#   RPT: Rifat et al. 2018 Table 2 — cellular 1.10, caseum 0.25, cavity 1.01
+#   PZA: Prideaux et al. 2015 — freely diffuses, Kp≈1.0
+#   MOX: Sarathy 2019 AAC; Prideaux 2015 — cellular 1.5, caseum 0.5, cavity 1.2
+#        (macrophage 20:1 ratio applies to intracellular subpop, captured in kill_rate_params)
+#   ETB: Zimmerman et al. 2017 AAC — lesion:plasma 9-12 at steady state, caseum 5.0
+#
+# fu values: INH 1.0, RIF 0.20, RPT 0.023, PZA 1.0, MOX 0.50, ETB 0.80
+# Fibrotic capsule: interpolated as mean of cavity wall and caseum (not directly measured)
 const TISSUE_KP = Dict(
-    :isoniazid    => Dict(:cellular_rim => 1.0,   :caseum_core => 0.3,
-                          :cavity_wall  => 0.8,   :fibrotic_capsule => 0.5),
-    :rifampicin   => Dict(:cellular_rim => 0.22,  :caseum_core => 0.05,
-                          :cavity_wall  => 0.15,  :fibrotic_capsule => 0.10),
-    :rifapentine  => Dict(:cellular_rim => 0.025, :caseum_core => 0.008,
-                          :cavity_wall  => 0.02,  :fibrotic_capsule => 0.015),
-    :pyrazinamide => Dict(:cellular_rim => 1.0,   :caseum_core => 1.0,
-                          :cavity_wall  => 0.8,   :fibrotic_capsule => 0.6),
-    :moxifloxacin => Dict(:cellular_rim => 10.0,  :caseum_core => 2.0,
-                          :cavity_wall  => 5.0,   :fibrotic_capsule => 3.0),
-    :ethambutol   => Dict(:cellular_rim => 1.2,   :caseum_core => 0.1,
-                          :cavity_wall  => 0.5,   :fibrotic_capsule => 0.3),
+    :isoniazid    => Dict(:cellular_rim => 1.0,    :caseum_core => 1.0,
+                          :cavity_wall  => 1.0,    :fibrotic_capsule => 1.0),
+    :rifampicin   => Dict(:cellular_rim => 0.224,  :caseum_core => 0.222,
+                          :cavity_wall  => 0.196,  :fibrotic_capsule => 0.209),
+    :rifapentine  => Dict(:cellular_rim => 0.0253, :caseum_core => 0.00575,
+                          :cavity_wall  => 0.0232, :fibrotic_capsule => 0.0145),
+    :pyrazinamide => Dict(:cellular_rim => 1.0,    :caseum_core => 1.0,
+                          :cavity_wall  => 1.0,    :fibrotic_capsule => 1.0),
+    :moxifloxacin => Dict(:cellular_rim => 0.75,   :caseum_core => 0.25,
+                          :cavity_wall  => 0.60,   :fibrotic_capsule => 0.425),
+    :ethambutol   => Dict(:cellular_rim => 8.0,    :caseum_core => 4.0,
+                          :cavity_wall  => 8.0,    :fibrotic_capsule => 6.0),
 )
 
 # --- PK parameters (steady-state Cmax from analytical 1-compartment) ---
+# Source: pk_params.csv — Wilkins 2011 (INH), Zvada 2014 (RIF), Savic 2014 (RPT),
+#         Wilkins 2011 (PZA), Peloquin et al. (MOX, ETB)
 const PK_PARAMS = Dict(
     :isoniazid    => (ka=2.5, Vd=30.5, CL=10.4, F=1.0, dose=300.0, tau=24.0),
     :rifampicin   => (ka=2.0, Vd=30.7, CL=8.5,  F=1.0, dose=600.0, tau=24.0),
     :rifapentine  => (ka=2.0, Vd=41.0, CL=2.1,  F=0.775, dose=1200.0, tau=24.0),
     :pyrazinamide => (ka=1.8, Vd=40.0, CL=3.4,  F=1.0, dose=1500.0, tau=24.0),
-    :moxifloxacin => (ka=1.5, Vd=120.0, CL=12.0, F=0.90, dose=400.0, tau=24.0),
-    :ethambutol   => (ka=1.0, Vd=210.0, CL=40.0, F=0.80, dose=1100.0, tau=24.0),
+    :moxifloxacin => (ka=2.1, Vd=110.0, CL=11.5, F=0.90, dose=400.0, tau=24.0),
+    :ethambutol   => (ka=1.0, Vd=181.8, CL=36.0, F=0.80, dose=1100.0, tau=24.0),
 )
 
 function steady_state_cmax(drug::Symbol)
@@ -384,14 +396,16 @@ ratio = hrze_idx / max(hpmz_idx, 0.01)
 @printf("    Ratio (HRZE/HPMZ): %.2f — HPMZ sterilizes %.1f%% faster\n", ratio, (ratio - 1.0) * 100)
 
 println("\n  Key findings:")
-println("    1. MOX achieves high tissue concentrations across ALL compartments")
-println("       (Kp 2.0–10.0) — no HRZE drug matches this breadth")
-println("    2. PZA uniquely penetrates caseum core (Kp=1.0 at acidic pH)")
-println("       — critical for non-replicating and persister clearance")
-println("    3. RPT, despite low total tissue Kp, has 4× lower MIC than RIF (0.03 vs 0.06)")
-println("       — achieves C > MIC in cellular rim where intracellular bacteria reside")
-println("    4. ETB fails to reach therapeutic concentrations in caseum (Kp=0.1, C=0.53)")
-println("       — this compartment harbors 35% of total bacterial burden")
+println("    1. Both regimens achieve MIC coverage in all compartments (spatial adequacy)")
+println("    2. ETB shows excellent tissue penetration (Kp=8–10, Zimmerman 2017)")
+println("       — HRZE achieves strong MPC coverage via ETB + RIF free-drug levels")
+println("    3. RPT caseum penetration limited by 97.7% protein binding (free Kp=0.006)")
+println("       — RPT below MPC in caseum core; relies on low MIC (0.03) for MIC coverage")
+println("    4. MOX spatial tissue Kp is moderate (0.25–0.75); its advantage is")
+println("       intracellular accumulation (20:1), captured in kill-rate parameters")
+println("    5. RIF delivers 39× more free drug to caseum than RPT (0.222 vs 0.006)")
+println("       — a genuine pharmacokinetic advantage of HRZE in necrotic lesions")
+println("    6. PZA penetrates caseum uniformly (Kp=1.0 at acidic pH) in both regimens")
 
 # Coverage advantage
 println("\n  Spatial coverage advantage:")

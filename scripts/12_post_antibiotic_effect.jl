@@ -45,6 +45,7 @@ end
 
 const DRUGS = [
     DrugPK("isoniazid",    :HPMZ, 5.79,  1.5, 24.0, 0.05, 0.5,  2.0, 1.5),
+    # RPT PAE=8.0h: extrapolated from rifamycin class (RIF PAE=3.0h measured, Gumbo 2007)
     DrugPK("rifapentine",  :HPMZ, 21.32, 13.5, 24.0, 0.03, 0.25, 8.0, 3.0),
     DrugPK("pyrazinamide", :HPMZ, 32.23, 9.0, 24.0, 16.0, 64.0, 1.0, 0.5),
     DrugPK("moxifloxacin", :HPMZ, 2.71,  12.0, 24.0, 0.25, 1.0,  4.0, 2.0),
@@ -447,6 +448,87 @@ t_eff_etb = min(etb.tau, time_above_threshold(etb, etb.MIC) + etb.PAE + etb.SME)
 @printf("     MOX: T_eff=%.1fh (PAE=%.1fh, SME=%.1fh)\n", t_eff_mox, mox.PAE, mox.SME)
 @printf("     ETB: T_eff=%.1fh (PAE=%.1fh, SME=%.1fh)\n", t_eff_etb, etb.PAE, etb.SME)
 @printf("     → MOX provides %.1f× more effective time than ETB\n", t_eff_mox / t_eff_etb)
+
+# ============================================================================
+# 9. Section 7: SENSITIVITY ANALYSIS — RPT PAE Assumption
+# ============================================================================
+println("\n" * "=" ^ 70)
+println("SECTION 7: SENSITIVITY ANALYSIS — RPT PAE Assumption")
+println("=" ^ 70)
+
+println("""
+  NOTE: RPT PAE = 8.0h is EXTRAPOLATED from rifamycin class data.
+  Measured value is for RIF (PAE = 3.0h; Gumbo et al. AAC 2007).
+  No direct hollow-fiber or in vivo PAE measurement exists for RPT.
+  The extrapolation rationale (longer t½ → longer PAE) is plausible
+  but unvalidated. Testing conservative assumption RPT PAE = 3.0h below.
+""")
+
+rpt_conservative = DrugPK("rifapentine", :HPMZ, 21.32, 13.5, 24.0, 0.03, 0.25, 3.0, 1.0)
+hpmz_drugs_cons = [
+    DrugPK("isoniazid",    :HPMZ, 5.79,  1.5, 24.0, 0.05, 0.5,  2.0, 1.5),
+    rpt_conservative,
+    DrugPK("pyrazinamide", :HPMZ, 32.23, 9.0, 24.0, 16.0, 64.0, 1.0, 0.5),
+    DrugPK("moxifloxacin", :HPMZ, 2.71,  12.0, 24.0, 0.25, 1.0,  4.0, 2.0),
+]
+
+println("  Comparison: baseline RPT PAE=8.0h vs conservative RPT PAE=3.0h\n")
+@printf("  %-26s  %12s  %12s  %8s\n", "Parameter", "Baseline", "Conservative", "Change")
+println("  " * "-" ^ 62)
+
+t_mic_rpt_base = time_above_threshold(rpt, rpt.MIC)
+t_eff_rpt_base = min(rpt.tau, t_mic_rpt_base + rpt.PAE + rpt.SME)
+t_mic_rpt_cons = time_above_threshold(rpt_conservative, rpt_conservative.MIC)
+t_eff_rpt_cons = min(rpt_conservative.tau, t_mic_rpt_cons + rpt_conservative.PAE + rpt_conservative.SME)
+
+@printf("  %-26s  %10.1fh    %10.1fh    %+6.1fh\n",
+        "RPT T_effective", t_eff_rpt_base, t_eff_rpt_cons, t_eff_rpt_cons - t_eff_rpt_base)
+
+daily_base = sum(min(d.tau, time_above_threshold(d, d.MIC) + d.PAE + d.SME)
+                 for d in hpmz_drugs)
+daily_cons = sum(min(d.tau, time_above_threshold(d, d.MIC) + d.PAE + d.SME)
+                 for d in hpmz_drugs_cons)
+@printf("  %-26s  %10.1fh    %10.1fh    %+6.1fh\n",
+        "HPMZ daily eff hours", daily_base, daily_cons, daily_cons - daily_base)
+
+pdi_cons = daily_cons
+hrze_pdi = pdi_values[:HRZE]
+pdi_ratio_base = pdi_values[:HPMZ] / hrze_pdi
+pdi_ratio_cons = pdi_cons / hrze_pdi
+@printf("  %-26s  %10.3f     %10.3f     %+6.3f\n",
+        "HPMZ/HRZE PDI ratio", pdi_ratio_base, pdi_ratio_cons, pdi_ratio_cons - pdi_ratio_base)
+
+cumul_cons = daily_cons * TREATMENT_DAYS[:HPMZ]
+cumul_ratio_base = cumul_values[:HPMZ] / cumul_values[:HRZE]
+cumul_ratio_cons = cumul_cons / cumul_values[:HRZE]
+@printf("  %-26s  %10.2f     %10.2f     %+6.2f\n",
+        "HPMZ/HRZE cumul ratio", cumul_ratio_base, cumul_ratio_cons,
+        cumul_ratio_cons - cumul_ratio_base)
+
+still_higher = pdi_cons > hrze_pdi
+println("\n  Conclusion:")
+if still_higher
+    @printf("  Even with conservative RPT PAE = 3.0h, HPMZ daily PDI (%.1fh) remains\n", pdi_cons)
+    @printf("  above HRZE (%.1fh), a +%.1f%% advantage (vs +%.1f%% at baseline).\n",
+            hrze_pdi, (pdi_cons/hrze_pdi - 1)*100, (pdi_values[:HPMZ]/hrze_pdi - 1)*100)
+    println("  The PDI advantage is primarily driven by RPT's long T>MIC (t½=13.5h),")
+    println("  not the extrapolated PAE. Result is robust to PAE assumption.")
+else
+    @printf("  With conservative RPT PAE = 3.0h, HPMZ daily PDI (%.1fh) falls below\n", pdi_cons)
+    @printf("  HRZE (%.1fh). The RPT PAE extrapolation is a critical assumption.\n", hrze_pdi)
+    println("  Experimental PAE measurement for RPT is needed to confirm this advantage.")
+end
+
+sens_pae_df = DataFrame(
+    parameter=["RPT_PAE_h", "RPT_PAE_h"],
+    assumption=["baseline_extrapolated_8h", "conservative_RIF_parity_3h"],
+    RPT_T_eff_h=[t_eff_rpt_base, t_eff_rpt_cons],
+    HPMZ_daily_eff_h=[daily_base, daily_cons],
+    HPMZ_HRZE_PDI_ratio=[pdi_ratio_base, pdi_ratio_cons],
+    HPMZ_HRZE_cumul_ratio=[cumul_ratio_base, cumul_ratio_cons],
+)
+CSV.write(joinpath(RESULTS_DIR, "pae_sensitivity_rpt.csv"), sens_pae_df)
+println("\n  Saved: pae_sensitivity_rpt.csv")
 
 println("\n" * "=" ^ 70)
 println("Script 12 complete. Outputs saved to results/simulations/pae_*.csv")
