@@ -182,6 +182,6 @@ p_final <- (p_dynamics | p_heatmap) / (p_escape | p_gap) +
     )
   )
 
-ggsave(file.path(FIGURES, "fig5_metabolic_states.pdf"), p_final, width = 16, height = 12)
-ggsave(file.path(FIGURES, "fig5_metabolic_states.png"), p_final, width = 16, height = 12, dpi = 300)
-cat("Saved: results/figures/fig5_metabolic_states.pdf/.png\n")
+ggsave(file.path(FIGURES, "fig5b_metabolic_states.pdf"), p_final, width = 16, height = 12)
+ggsave(file.path(FIGURES, "fig5b_metabolic_states.png"), p_final, width = 16, height = 12, dpi = 300)
+cat("Saved: results/figures/fig5b_metabolic_states.pdf/.png\n")

@@ -119,6 +119,6 @@ p_final <- (p_conc | p_cov) / (p_steril | p_composite) +
     )
   )
 
-ggsave(file.path(FIGURES, "fig5_granuloma_spatial.pdf"), p_final, width = 16, height = 12)
-ggsave(file.path(FIGURES, "fig5_granuloma_spatial.png"), p_final, width = 16, height = 12, dpi = 300)
-cat("Saved: results/figures/fig5_granuloma_spatial.pdf/.png\n")
+ggsave(file.path(FIGURES, "fig5a_granuloma_spatial.pdf"), p_final, width = 16, height = 12)
+ggsave(file.path(FIGURES, "fig5a_granuloma_spatial.png"), p_final, width = 16, height = 12, dpi = 300)
+cat("Saved: results/figures/fig5a_granuloma_spatial.pdf/.png\n")

@@ -62,7 +62,7 @@ p_timesyn <- ggplot(time_syn, aes(x = time_h, y = SI, color = regimen)) +
   scale_color_manual(values = c("HPMZ" = "#E64B35", "HRZE" = "#4DBBD5")) +
   labs(
     title = "B. Time-Varying Bliss Synergy Index (0–24h dosing interval)",
-    subtitle = "HPMZ less antagonistic across all subpopulations (SI closer to 0)",
+    subtitle = "HPMZ closer to additive across all subpopulations (SI closer to 0)",
     x = "Time (hours post-dose)", y = "Bliss SI", color = "Regimen"
   ) +
   theme_tb
