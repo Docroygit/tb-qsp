@@ -29,7 +29,7 @@ Protocol: `TB_QSP_Protocol_v1.0.docx` + `docs/protocol_amendment_v1.1.md`. Sourc
 - **Synergy defensibility audit:** Reframed Chou-Talalay CI labels from "antagonism" to "sub-additive (Emax ceiling)" — CI >1 in 4-drug regimens reflects Emax saturation, not true pharmacological antagonism. PK/PD indices, dispensability, drug contributions all defensible.
 - **R analysis scripts COMPLETE** — 7 publication-quality figure scripts: pk_comparison, resistance_analysis, synergy_heatmaps (Fig 3), resistance_deep (Fig 2b), granuloma_spatial (Fig 5a), metabolic_states (Fig 5b), post_antibiotic_effect (Fig 6). All figures generated.
 - **Composite advantage expanded:** 12 metrics across all modules with source provenance (was 6 metrics).
-- **Next:** Update docs/validation_gates.md with completed module status.
+- **docs/validation_gates.md updated** with all completed module results, 12-metric composite, figure inventory, and overall status table.
 
 ### Completed work
 - Project assessment report (comprehensive gap analysis, methodological review)
@@ -58,7 +58,7 @@ Protocol: `TB_QSP_Protocol_v1.0.docx` + `docs/protocol_amendment_v1.1.md`. Sourc
 - **R analysis scripts (7 total)** — pk_comparison, resistance_analysis, synergy_pkpd (Fig 3b), resistance_deep (Fig 2b), granuloma_spatial (Fig 5a), metabolic_states (Fig 5b), post_antibiotic_effect (Fig 6). All figures generated as PDF+PNG.
 
 ### Remaining action items
-1. **Update docs/validation_gates.md** with completed module status
+1. **Gate 7 (exposure-response)** — Validate RPT AUC vs outcome relationship against Chang 2024 HR
 2. **Composite scoring refinement** — Consider continuous scoring (0-1 range) instead of binary 0/1
 
 ### Known technical debt
