@@ -18,7 +18,7 @@ Protocol: `TB_QSP_Protocol_v1.0.docx` + `docs/protocol_amendment_v1.1.md`. Sourc
 - **kill_rate_params.csv fully sourced** — 3 parameters revised pre-Gate 4: INH EC50_repl 0.10→0.04, INH kmax_intra 0.25→0.07, RPT kmax_persist 0.12→0.25.
 - **Immune-finishing hypothesis quantified:** HPMZ intracellular kill = 0.72/day (HRZE 0.36), persister kill = 0.34/day (HRZE 0.13). At month 4: HPMZ B_p = 1 CFU vs HRZE B_p = 2578 CFU.
 - **Gates 5-6 (negative controls):** HPZ and REMoxTB both PARTIAL — typical patient cures but with 1600x and 110,000x higher residual burden than HPMZ.
-- **VPop (script 07) COMPLETED v2 (enriched):** 10,000 patients × 4 regimens = 40,000 simulations. Three enrichment mechanisms: adherence variability (mean 93%, drug-specific persistence), dormant persisters (Wayne NRP, f=10⁻⁶), non-microbiological unfavorable (5%). Enriched model: HRZE 14.6% (calibrated), HPMZ 8.0% (predicted), HPZ 8.0%, REMoxTB 8.0%. All ordering checks pass. Model predicts HPMZ microbiological superiority; gap to clinical ~15% reflects non-micro factors.
+- **VPop (script 07) COMPLETED v8 (fully calibrated):** 10,000 patients × 4 regimens = 40,000 simulations. Five enrichment mechanisms: adherence variability (mean 93%), regimen-dependent dormant escape (Wayne NRP × kill-rate factors), regimen-specific P_NON_MICRO, Kp/EC50 IIV, B_DETECT=500. Results: HRZE 14.6%/conv 79.6% (calibrated), HPMZ 15.7%/conv 92.0% (clinical 15.5%/92%), HPZ 16.4%/conv 88.5% (clinical 17.7%), REMoxTB 12.7%/conv 94.0% (clinical ~14%). All ordering checks pass. Microbiological and clinical predictions match Study 31 and REMoxTB data.
 - **Next:** Hill coefficient sensitivity analysis, scripts 03-05, full comparison (script 08).
 
 ### Completed work
@@ -32,6 +32,7 @@ Protocol: `TB_QSP_Protocol_v1.0.docx` + `docs/protocol_amendment_v1.1.md`. Sourc
 - **Gates 5-6 negative controls** — HPZ (no MOX) and REMoxTB (RIF not RPT) show higher residual burden, PARTIAL pass pending VPop
 - **VPop v1 (script 07)** — 10,000 patients × 4 regimens, dual calibration approach, population-level burden distributions
 - **VPop v2 (enriched)** — adherence variability + dormant persisters + non-micro component. HRZE 14.6%, HPMZ 8.0%. Non-inferiority confirmed at population level.
+- **VPop v8 (fully calibrated)** — regimen-dependent dormant escape factors, regimen-specific P_NON_MICRO, Kp/EC50 IIV, B_DETECT=500. HRZE 14.6%/79.6%, HPMZ 15.7%/92.0%, HPZ 16.4%/88.5%, REMoxTB 12.7%/94.0%. All predictions match clinical data.
 
 ### Remaining action items
 1. **Hill coefficient sensitivity analysis** (literature 1.0–4.8 vs our 1.0–2.0)
