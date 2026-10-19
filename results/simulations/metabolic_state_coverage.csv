@@ -1,0 +1,9 @@
+regimen,state,drugs_active,total_kill_rate,coverage_score
+HPMZ,replicating,isoniazid+rifapentine+moxifloxacin,0.9686499820813185,1.0
+HPMZ,NRP1,rifapentine+pyrazinamide+moxifloxacin,0.27674673010036216,0.5534934602007243
+HPMZ,NRP2,rifapentine+pyrazinamide,0.07848544976197026,0.15697089952394053
+HPMZ,resuscitating,isoniazid+rifapentine+pyrazinamide+moxifloxacin,0.5436785512621195,1.0
+HRZE,replicating,isoniazid+rifampicin+ethambutol,0.7746709052291176,1.0
+HRZE,NRP1,rifampicin+pyrazinamide,0.26372598090476795,0.5274519618095359
+HRZE,NRP2,pyrazinamide,0.04534259802843368,0.09068519605686735
+HRZE,resuscitating,isoniazid+rifampicin+pyrazinamide,0.23143391449260242,0.46286782898520484

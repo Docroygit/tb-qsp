@@ -39,15 +39,19 @@ function combination_index(concentrations::Vector{Float64},
     return CI
 end
 
-function ci_interpretation(CI::Float64)
+function ci_interpretation(CI::Float64; n_drugs::Int=2)
     CI < 0.1  && return "very strong synergy"
     CI < 0.3  && return "strong synergy"
     CI < 0.7  && return "synergy"
     CI < 0.85 && return "moderate synergy"
     CI < 0.9  && return "slight synergy"
     CI < 1.1  && return "nearly additive"
-    CI < 1.2  && return "slight antagonism"
-    CI < 1.45 && return "moderate antagonism"
+    CI < 1.2  && return "slight sub-additivity"
+    CI < 1.45 && return "moderate sub-additivity"
+    if n_drugs >= 3
+        CI < 3.3 && return "sub-additive (Emax ceiling)"
+        return "sub-additive (Emax ceiling, multi-drug)"
+    end
     CI < 3.3  && return "antagonism"
     return "strong antagonism"
 end

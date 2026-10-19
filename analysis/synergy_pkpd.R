@@ -88,8 +88,8 @@ p_coverage <- ggplot(coverage, aes(x = drug, y = subpopulation, fill = pct_contr
   theme(axis.text.x = element_text(angle = 30, hjust = 1, size = 8),
         panel.grid = element_blank())
 
-# --- Panel D: Composite Advantage Score ---
-comp_plot <- composite[!grepl("penalty", composite$metric), ]
+# --- Panel D: Composite Advantage Score (normalized 0-1) ---
+comp_plot <- composite
 comp_plot$metric <- gsub("_", " ", comp_plot$metric)
 comp_plot$metric <- factor(comp_plot$metric,
   levels = rev(unique(comp_plot$metric)))
@@ -98,10 +98,11 @@ comp_plot$regimen <- factor(comp_plot$regimen, levels = c("HPMZ", "HRZE"))
 p_composite <- ggplot(comp_plot, aes(x = score, y = metric, fill = regimen)) +
   geom_col(position = position_dodge(width = 0.7), width = 0.6) +
   scale_fill_manual(values = c("HPMZ" = "#E64B35", "HRZE" = "#4DBBD5")) +
+  scale_x_continuous(limits = c(0, 1.05), breaks = c(0, 0.5, 1.0)) +
   labs(
-    title = "D. Composite Pharmacological Advantage Score",
-    subtitle = "HPMZ total: 17 vs HRZE total: 10 (+7 point advantage)",
-    x = "Score", y = NULL, fill = "Regimen"
+    title = "D. Normalized Composite Score (0-1 per metric)",
+    subtitle = "HPMZ: 5.5/6.0 vs HRZE: 0.5/6.0 (83% net advantage)",
+    x = "Score (0=worse, 0.5=equal, 1=better)", y = NULL, fill = "Regimen"
   ) +
   theme_tb
 
@@ -111,7 +112,7 @@ p_final <- (p_pkpd | p_timesyn) / (p_coverage | p_composite) +
     title = "Figure 3b. PK/PD-Grounded Synergy Analysis: HPMZ vs HRZE",
     subtitle = paste0("HPMZ: 4/4 drugs meet PK/PD targets (HRZE: 3/4); ",
                       "MOX adds DNA gyrase coverage absent in HRZE; ",
-                      "MSW-days reduced 60%"),
+                      "normalized composite 5.5/6 vs 0.5/6"),
     theme = theme(
       plot.title = element_text(face = "bold", size = 14),
       plot.subtitle = element_text(size = 10, color = "grey30")

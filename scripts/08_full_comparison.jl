@@ -5,7 +5,7 @@ Aggregates results from all modules into a comprehensive comparison:
 - VPop outcomes (v9d): P_micro, P_total, conversion, dormant clearance
 - Resistance (script 03): f_MSW, f>MPC for each drug
 - Synergy (script 04): Bliss SI, Chou-Talalay CI per subpopulation
-- DILI (script 05): peak ALT, fraction ALT>3×ULN
+- Granuloma spatial PK (script 10), metabolic state (script 11), PAE (script 12)
 - Sensitivity (script 09): parameter importance, Hill robustness
 - Negative controls: HPZ, REMoxTB predictions vs clinical data
 """
@@ -57,14 +57,7 @@ catch e
     println("  WARNING: Synergy results not found — run script 04 first")
 end
 
-# DILI
-dili_summary_df = nothing
-try
-    global dili_summary_df = CSV.read(joinpath(RESULTS, "dili_summary.csv"), DataFrame)
-    println("  DILI summary: $(nrow(dili_summary_df)) metrics loaded")
-catch e
-    println("  WARNING: DILI results not found — run script 05 first")
-end
+# (DILI module removed — replaced by granuloma spatial PK, metabolic state, and PAE analyses)
 
 # Sensitivity
 hill_results = nothing
@@ -248,30 +241,8 @@ if portfolio_results !== nothing
 end
 
 # ============================================================================
-# 6. DILI Risk
+# 6. (DILI module removed — replaced by novel mechanistic hypotheses)
 # ============================================================================
-println("\n\n" * "=" ^ 70)
-println("MODULE 4: DILI Risk Assessment")
-println("=" ^ 70)
-
-if dili_summary_df !== nothing
-    println("\n  Hepatotoxicity comparison (1000-patient simulation):")
-    println("  " * "-"^70)
-    @printf("  %-10s  %-12s  %-12s  %-12s  %-12s\n",
-            "Metric", "HRZE", "HPMZ", "", "")
-    println("  " * "-"^70)
-
-    for row in eachrow(dili_summary_df)
-        @printf("  %-20s  %10.3f  %10.3f\n", row.metric, row.HRZE, row.HPMZ)
-    end
-
-    println("\n  Mechanism: RPT induces CYP2E1 less than RIF (2.0× vs 3.5×)")
-    println("    → fewer reactive INH metabolites → less oxidative stress")
-    println("    RPT also inhibits BSEP less (IC50 25µM vs 12µM)")
-    println("    → less cholestatic injury component")
-else
-    println("  [DILI results not available — run script 05]")
-end
 
 # ============================================================================
 # 7. Sensitivity Analysis Summary

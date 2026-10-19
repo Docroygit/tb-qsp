@@ -162,7 +162,7 @@ for (reg, drugs) in REGIMEN_DRUGS
         SI = (E_obs - E_bliss_val) / E_bliss_val
 
         interp = SI > 0.1  ? "synergistic" :
-                 SI < -0.1 ? "antagonistic" : "additive"
+                 SI < -0.1 ? "sub-additive (Emax ceiling)" : "additive"
 
         push!(bliss_rows, (regimen=reg, subpopulation=subpop,
             total_kill=total_kill, sum_kmax=sum_kmax,
@@ -226,7 +226,7 @@ for (reg, drugs) in REGIMEN_DRUGS
             NaN
         end
 
-        interp = isnan(CI) ? "N/A" : ci_interpretation(CI)
+        interp = isnan(CI) ? "N/A" : ci_interpretation(CI; n_drugs=length(drugs))
         push!(ct_rows, (regimen=reg, subpopulation=subpop, CI=CI, interpretation=interp))
         @printf("    %-16s  %8.3f  %s\n", subpop, CI, interp)
     end

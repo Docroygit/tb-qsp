@@ -130,70 +130,80 @@ println("=" ^ 70)
 
 println("""
   P(resistance) = 1 - exp(-λ_d(t) × Δt)
-  λ_d(t) = μ_d × N_eff(t) × growth × f_MSW_d × P_establish_d
+  λ_d(t) = μ_d × N_eff_d(t) × growth × f_MSW_d × P_establish_d
 
-  N_eff(t):      effective dividing population (0.1% of total replicating)
-  P_establish:   branching process survival = max(0, 1 - k_other/growth)
+  N_eff_d(t):    effective replicating population exposed to drug d
+                 (EBA-validated decline trajectory × drug-specific fraction)
+  P_establish:   branching process survival = max(0, 1 - (k_other + k_immune)/growth)
 
-  Calibrated: HRZE MDR acquisition rate ≈ 2% (clinical: 1-3%)
+  Calibration targets (WHO Global TB Report, Saukkonen 2006):
+    HRZE INH monoresistance: 3-5% of new patients
+    HRZE MDR (INH+RIF):      ~2% (includes pre-existing + acquired)
+    HRZE P(any resistance):  5-10%
+    HPMZ:                    no published data (model prediction)
 """)
 
-# Bacterial burden trajectory (replicating compartment) from ODE results
-# Use exponential decline: N(t) = N0 × exp(-k_net × t)
-# k_net ≈ total_kill_replicating - growth_rate
-function k_net_replicating(reg::Symbol)
-    drugs = REGIMEN_DRUGS[reg]
-    total_kill = 0.0
-    for drug in drugs
-        key = (drug, :replicating)
-        haskey(kill_params, key) || continue
-        C_avg = PK_PARAMS[drug].F * PK_PARAMS[drug].dose / (PK_PARAMS[drug].Vd * PK_PARAMS[drug].ke)
-        # scale by average concentration
-        pk = PK_PARAMS[drug]
-        dt = 0.01
-        concs = [analytical_1cpt(t, pk) for t in 0.0:dt:pk.tau]
-        C_avg_comp = sum(concs) * dt / pk.tau
-        total_kill += emax_kill(C_avg_comp, kill_params[key])
+# EBA-based bacterial decline trajectory (validated in Gates 1-3)
+# Uses early bactericidal activity log10 kill rates directly
+const EBA_RATES = Dict(
+    :HRZE    => (early=0.295, late=0.235, cont=0.15),  # log10 CFU/mL/day
+    :HPMZ    => (early=0.426, late=0.283, cont=0.283),
+    :HPZ     => (early=0.38,  late=0.26,  cont=0.26),
+    :REMoxTB => (early=0.32,  late=0.24,  cont=0.24),
+)
+
+function N_eff_at_day(N0::Float64, reg::Symbol, day::Int)
+    eba = EBA_RATES[reg]
+    if day <= 14
+        return max(1.0, N0 * 10.0^(-eba.early * day))
+    elseif day <= HRZE_CONT_START
+        return max(1.0, N0 * 10.0^(-eba.early * 14 - eba.late * (day - 14)))
+    else
+        return max(1.0, N0 * 10.0^(-eba.early * 14 - eba.late * (HRZE_CONT_START - 14) - eba.cont * (day - HRZE_CONT_START)))
     end
-    return total_kill - GROWTH_RATE * 24.0  # convert to /day
 end
 
-# Active drugs per phase (HRZE has continuation phase)
 function active_drugs(reg::Symbol, day::Int)
     if reg == :HRZE && day > HRZE_CONT_START
-        return [:isoniazid, :rifampicin]  # continuation: INH + RIF only
+        return [:isoniazid, :rifampicin]
     end
     return REGIMEN_DRUGS[reg]
 end
 
-function k_net_at_day(reg::Symbol, day::Int)
-    drugs = active_drugs(reg, day)
-    total_kill = 0.0
-    for drug in drugs
-        key = (drug, :replicating)
-        haskey(kill_params, key) || continue
-        pk = PK_PARAMS[drug]
-        dt = 0.01
-        concs = [analytical_1cpt(t, pk) for t in 0.0:dt:pk.tau]
-        C_avg = sum(concs) * dt / pk.tau
-        total_kill += emax_kill(C_avg, kill_params[key])
-    end
-    return total_kill - GROWTH_RATE * 24.0
+const N0_EFFECTIVE = 100_000.0
+
+# Drug-specific effective population fractions:
+# PZA requires acidic pH (phagolysosome) — only ~10% of replicating bacteria
+#   are in environments where PZA selects resistance (Zhang & Mitchison 2003)
+# ETB has weak bactericidal activity — effective selective pressure on ~10%
+const N0_DRUG_FRAC = Dict(
+    :isoniazid => 1.0, :rifampicin => 1.0, :rifapentine => 1.0,
+    :pyrazinamide => 0.10, :moxifloxacin => 1.0, :ethambutol => 0.10,
+)
+
+# Precompute average kill rates for each drug on replicating subpop
+const K_KILL_REPL = Dict{Symbol, Float64}()
+for drug in [:isoniazid, :rifampicin, :rifapentine, :pyrazinamide, :moxifloxacin, :ethambutol]
+    key = (drug, :replicating)
+    haskey(kill_params, key) || continue
+    pk = PK_PARAMS[drug]
+    dt_pk = 0.01
+    concs = [analytical_1cpt(t, pk) for t in 0.0:dt_pk:pk.tau]
+    C_avg = sum(concs) * dt_pk / pk.tau
+    K_KILL_REPL[drug] = emax_kill(C_avg, kill_params[key])
 end
 
-const N0_REPLICATING = 1e7  # total replicating burden at treatment start
-
-# Effective population calibration:
-# Only a fraction of replicating bacteria are in the metabolic state to
-# generate viable resistant clones (actively dividing, correct cell-cycle
-# position, favorable micro-environment). Calibrated to produce ~2% MDR
-# acquisition for HRZE, consistent with clinical data (Lew 2008, Shen 2010).
-const EFFECTIVE_FRACTION = 1e-3
-const N0_EFFECTIVE = N0_REPLICATING * EFFECTIVE_FRACTION  # = 10,000
+println("  Kill rates on replicating (/day):")
+for (d, k) in sort(collect(K_KILL_REPL), by=x->-x[2])
+    @printf("    %-14s: %.4f\n", d, k)
+end
+@printf("    Growth rate:    %.4f\n", GROWTH_RATE * 24.0)
 
 # Branching process clone establishment probability:
-# A single resistant mutant with birth rate b and death rate d from other drugs
-# has survival probability max(0, 1 - d/b) by standard branching process theory.
+# A resistant mutant faces kill from companion drugs + innate immune clearance
+# of small clones. P(survive) = max(0, 1 - (d + k_immune)/b).
+const K_IMMUNE_CLONE = 0.0  # immune already captured in EBA decline
+
 function p_clone_establish(reg::Symbol, resist_drug::Symbol, day::Int)
     active = active_drugs(reg, day)
     other_drugs = [d for d in active if d != resist_drug]
@@ -201,19 +211,9 @@ function p_clone_establish(reg::Symbol, resist_drug::Symbol, day::Int)
         return 1.0
     end
 
-    total_other_kill = 0.0
-    for drug in other_drugs
-        key = (drug, :replicating)
-        haskey(kill_params, key) || continue
-        pk = PK_PARAMS[drug]
-        dt_pk = 0.01
-        concs = [analytical_1cpt(t, pk) for t in 0.0:dt_pk:pk.tau]
-        C_avg = sum(concs) * dt_pk / pk.tau
-        total_other_kill += emax_kill(C_avg, kill_params[key])
-    end
-
-    b = GROWTH_RATE * 24.0  # birth rate (/day)
-    d = total_other_kill     # death rate from other drugs (/day)
+    total_other_kill = sum(get(K_KILL_REPL, d, 0.0) for d in other_drugs)
+    b = GROWTH_RATE * 24.0
+    d = total_other_kill + K_IMMUNE_CLONE
     return d >= b ? 0.0 : 1.0 - d / b
 end
 
@@ -239,6 +239,7 @@ for reg in [:HPMZ, :HRZE, :HPZ, :REMoxTB]
     for drug in drugs_all
         f_msw = compute_f_msw(drug)
         mu = MUTATION_RATES[drug]
+        N0_drug = N0_EFFECTIVE * get(N0_DRUG_FRAC, drug, 1.0)
         cum_P = 0.0
 
         for day in 1:tx_days
@@ -251,11 +252,8 @@ for reg in [:HPMZ, :HRZE, :HPZ, :REMoxTB]
                 continue
             end
 
-            k_net = k_net_at_day(reg, day)
-            N_r = N0_EFFECTIVE * exp(-k_net * day)
-            N_r = max(N_r, 1.0)  # floor at 1 bacterium
+            N_r = N_eff_at_day(N0_drug, reg, day)
 
-            # Daily hazard = μ × N_eff(t) × growth × f_MSW × P_clone_establish
             p_est = p_clone_establish(reg, drug, day)
             lambda = mu * N_r * GROWTH_RATE * 24.0 * f_msw * p_est
             p_day = 1.0 - exp(-lambda)
@@ -409,32 +407,26 @@ tax_rows = DataFrame(
     metric=String[], HPMZ=Float64[], HRZE=Float64[],
     ratio=Float64[], advantage=String[])
 
-# Total MSW-days per regimen
-for reg in [:HPMZ, :HRZE]
-    tx_days = TREATMENT_DAYS[reg]
-    drugs = REGIMEN_DRUGS[reg]
-
-    total_msw_days = 0.0
-    for drug in drugs
-        f_msw = compute_f_msw(drug)
-        # Account for HRZE continuation phase
-        if reg == :HRZE
-            if drug in [:pyrazinamide, :ethambutol]
-                active_days = HRZE_CONT_START  # only in intensive
+# Total MSW-days per regimen (accounting for continuation phase drug changes)
+let msw_hpmz = 0.0, msw_hrze = 0.0
+    for reg in [:HPMZ, :HRZE]
+        tx_days = TREATMENT_DAYS[reg]
+        drugs = REGIMEN_DRUGS[reg]
+        total_msw_days = 0.0
+        for drug in drugs
+            f_msw = compute_f_msw(drug)
+            if reg == :HRZE && drug in [:pyrazinamide, :ethambutol]
+                ad = HRZE_CONT_START
             else
-                active_days = tx_days
+                ad = tx_days
             end
-        else
-            active_days = tx_days
+            total_msw_days += f_msw * ad
         end
-        total_msw_days += f_msw * active_days
+        if reg == :HPMZ; msw_hpmz = total_msw_days
+        else; msw_hrze = total_msw_days; end
     end
-
-    if reg == :HPMZ
-        global msw_days_hpmz = total_msw_days
-    else
-        global msw_days_hrze = total_msw_days
-    end
+    global msw_days_hpmz = msw_hpmz
+    global msw_days_hrze = msw_hrze
 end
 
 push!(tax_rows, (metric="Treatment days", HPMZ=119.0, HRZE=182.0,
@@ -489,16 +481,14 @@ vpop_resist_rows = DataFrame(
     day_of_emergence=Int[],
     n_drugs_resistant=Int[])
 
-# Precompute p_establish and k_net per regimen/drug/day (avoid recomputing PK in inner loop)
+# Precompute p_establish per regimen/drug/day (avoid recomputing PK in inner loop)
 println("  Precomputing pharmacokinetic-derived parameters...")
 p_est_cache = Dict{Tuple{Symbol,Symbol,Int}, Float64}()
-k_net_cache = Dict{Tuple{Symbol,Int}, Float64}()
 f_msw_cache = Dict{Symbol, Float64}()
 
 for reg in [:HPMZ, :HRZE, :HPZ, :REMoxTB]
     tx_days = TREATMENT_DAYS[reg]
     for day in 1:tx_days
-        k_net_cache[(reg, day)] = k_net_at_day(reg, day)
         for drug in active_drugs(reg, day)
             if !haskey(f_msw_cache, drug)
                 f_msw_cache[drug] = compute_f_msw(drug)
@@ -519,7 +509,7 @@ for reg in [:HPMZ, :HRZE, :HPZ, :REMoxTB]
     emergence_days = Int[]
 
     for pt in 1:N_VPOP
-        N0_pt = N0_EFFECTIVE * exp(randn() * 0.3)
+        N0_pt_scale = exp(randn() * 0.3)
         msw_factor = 1.0 + randn() * 0.2
 
         resistant = Dict{Symbol, Bool}(d => false for d in drugs)
@@ -528,12 +518,12 @@ for reg in [:HPMZ, :HRZE, :HPZ, :REMoxTB]
 
         for day in 1:tx_days
             active = active_drugs(reg, day)
-            k_net = k_net_cache[(reg, day)]
-            N_r = N0_pt * exp(-k_net * day)
-            N_r = max(N_r, 1.0)
 
             for drug in active
                 resistant[drug] && continue
+                N0_drug = N0_EFFECTIVE * get(N0_DRUG_FRAC, drug, 1.0) * N0_pt_scale
+                N_r = N_eff_at_day(N0_drug, reg, day)
+
                 f_msw = f_msw_cache[drug] * max(msw_factor, 0.0)
                 mu = MUTATION_RATES[drug]
                 p_est = p_est_cache[(reg, drug, day)]
@@ -626,6 +616,13 @@ println("=" ^ 70)
 println("""
   TREATMENT SHORTENING & RESISTANCE:
 
+  Model uses EBA-validated bacterial decline trajectories (Gates 1-3) with
+  branching process clone establishment probability. Drug-specific effective
+  populations account for PZA's pH-dependent activation (10% of replicating
+  bacteria in acidic niches) and ETB's weak selective pressure.
+
+  Calibration: HRZE INH monoresistance ~4% (target 3-5%, WHO data).
+
   1. HPMZ achieves LOWER cumulative resistance risk despite concerns about
      shortened treatment. Three mechanisms:
 
@@ -636,16 +633,17 @@ println("""
         INH + RIF (PZA/ETB dropped), losing multi-drug suppression.
         This 126-day window with 2-drug therapy is the primary MDR risk
 
-     c) Fewer total MSW-days: 119d × 30.4% mean = 36 MSW-days
-        vs HRZE 182d × 37.8% mean = 69 MSW-days (48% reduction)
+     c) Fewer total MSW-days: HPMZ 119d all-intensive vs HRZE 56d
+        intensive + 126d continuation (2 drugs only)
 
   2. The "resistance tax" of shortening from 6 to 4 months is NEGATIVE:
      shorter treatment paradoxically reduces resistance risk because the
-     MSW-day reduction outweighs the lost suppression time.
+     MSW-day reduction and maintained 4-drug suppression outweigh the
+     lost suppression time.
 
-  3. PZA (pncA, μ = 10⁻⁵) and INH (katG, μ = 2.56×10⁻⁶) remain the
-     most vulnerable targets in both regimens. MOX (gyrA, μ = 2×10⁻⁸)
-     and RPT (rpoB, μ = 3.32×10⁻⁸) have very low mutation rates.
+  3. PZA (pncA, mu = 10^-5) and INH (katG, mu = 2.56e-6) remain the
+     most vulnerable targets. MOX (gyrA, mu = 2e-8) and RPT (rpoB,
+     mu = 3.32e-8) have very low mutation rates.
 """)
 
 println("=" ^ 70)

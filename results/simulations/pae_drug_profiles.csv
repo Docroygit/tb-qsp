@@ -1,0 +1,9 @@
+regimen,drug,T_above_MIC_h,T_above_MPC_h,PAE_h,SME_h,T_effective_h,pct_of_interval
+HPMZ,isoniazid,10.9,5.8,2.0,1.5,14.4,59.8
+HPMZ,rifapentine,24.0,24.0,8.0,3.0,24.0,100.0
+HPMZ,pyrazinamide,9.2,0.0,1.0,0.5,10.7,44.8
+HPMZ,moxifloxacin,24.0,17.6,4.0,2.0,24.0,100.0
+HRZE,isoniazid,10.9,5.8,2.0,1.5,14.4,59.8
+HRZE,rifampicin,20.3,12.6,3.0,1.0,24.0,100.0
+HRZE,pyrazinamide,9.2,0.0,1.0,0.5,10.7,44.8
+HRZE,ethambutol,7.5,0.0,0.5,0.5,8.5,35.4

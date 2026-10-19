@@ -1,0 +1,9 @@
+compartment,regimen,n_drugs_above_MIC,n_drugs_above_MPC,drugs_above_MIC,drugs_above_MPC
+Cellular rim,HPMZ,4,3,"isoniazid, rifapentine, pyrazinamide, moxifloxacin","isoniazid, rifapentine, moxifloxacin"
+Cellular rim,HRZE,4,2,"isoniazid, rifampicin, pyrazinamide, ethambutol","isoniazid, rifampicin"
+Caseum core,HPMZ,4,2,"isoniazid, rifapentine, pyrazinamide, moxifloxacin","isoniazid, moxifloxacin"
+Caseum core,HRZE,3,2,"isoniazid, rifampicin, pyrazinamide","isoniazid, rifampicin"
+Cavity wall,HPMZ,4,3,"isoniazid, rifapentine, pyrazinamide, moxifloxacin","isoniazid, rifapentine, moxifloxacin"
+Cavity wall,HRZE,4,2,"isoniazid, rifampicin, pyrazinamide, ethambutol","isoniazid, rifampicin"
+Fibrotic capsule,HPMZ,4,3,"isoniazid, rifapentine, pyrazinamide, moxifloxacin","isoniazid, rifapentine, moxifloxacin"
+Fibrotic capsule,HRZE,3,2,"isoniazid, rifampicin, pyrazinamide","isoniazid, rifampicin"

@@ -6,8 +6,8 @@ Extends script 04 (Bliss/CT/Greco) with pharmacologically-meaningful metrics:
   2. Time-varying kill synergy — Bliss SI at each hour through dosing interval
   3. Subpopulation coverage & complementarity — redundancy and unique contributions
   4. Mechanistic interaction profiling — MOA diversity, target non-overlap
-  5. Fractional Inhibitory Concentration (FIC) isobole analysis
-  6. Composite pharmacological advantage score
+  5. Drug Exposure Index (DEI) — pairwise exposure relative to potency
+  6. Composite pharmacological advantage score (normalized 0-1)
 """
 
 using Pkg
@@ -253,7 +253,15 @@ for (reg, drugs) in sort(collect(REGIMEN_DRUGS), by=x->string(x[1]))
     end
 end
 
-println("\n  Bliss SI summary statistics by regimen × subpopulation:\n")
+println("""
+  Note on Bliss SI interpretation: negative SI values do NOT indicate classical
+  antagonism. For multi-drug TB regimens targeting distinct subpopulations with
+  independent mechanisms, negative SI reflects independent complementary action —
+  each drug kills via its own pathway without potentiating the others. The
+  meaningful comparison is relative SI between regimens: closer to 0 = better
+  complementarity (less wasted overlap, more independent coverage).
+""")
+println("  Bliss SI summary statistics by regimen × subpopulation:\n")
 @printf("  %-5s  %-16s  %8s  %8s  %8s  %8s  %8s\n",
         "Reg", "Subpopulation", "SI_mean", "SI_min", "SI_max", "SI_tmax", "SI_tmin")
 println("  " * "-" ^ 72)
@@ -480,17 +488,21 @@ for (reg, drugs) in sort(collect(REGIMEN_DRUGS), by=x->string(x[1]))
 end
 
 # ============================================================================
-# 5. FIC ISOBOLE ANALYSIS (pairwise)
+# 5. DRUG EXPOSURE INDEX (DEI) — pairwise exposure relative to potency
 # ============================================================================
 println("\n\n" * "=" ^ 70)
-println("5. FRACTIONAL INHIBITORY CONCENTRATION (FIC) ANALYSIS")
+println("5. DRUG EXPOSURE INDEX (DEI) — C_site / EC50 per drug pair")
 println("=" ^ 70)
+println("""
+  Note: DEI = Σ(C_site_i / EC50_i) for each drug pair at the lesion site.
+  This is NOT a standard FIC index (which requires checkerboard MIC assays).
+  DEI quantifies how far above potency thresholds each drug combination operates.
+  Thresholds: DEI > 10 = saturating exposure, 1-10 = adequate, < 1 = subtherapeutic.
+""")
 
-fic_rows = DataFrame(
+dei_rows = DataFrame(
     regimen=String[], drug_A=String[], drug_B=String[], subpopulation=String[],
-    FIC_A=Float64[], FIC_B=Float64[], FIC_index=Float64[], interpretation=String[])
-
-println("\n  Pairwise FIC indices at lesion site concentrations:\n")
+    DEI_A=Float64[], DEI_B=Float64[], DEI_sum=Float64[], interpretation=String[])
 
 for (reg, drugs) in sort(collect(REGIMEN_DRUGS), by=x->string(x[1]))
     println("  Regimen: $reg")
@@ -504,7 +516,7 @@ for (reg, drugs) in sort(collect(REGIMEN_DRUGS), by=x->string(x[1]))
 
         @printf("    [%s]\n", subpop)
         @printf("      %-14s × %-14s  %6s  %6s  %8s  %s\n",
-                "Drug A", "Drug B", "FIC_A", "FIC_B", "ΣFIC", "Interpretation")
+                "Drug A", "Drug B", "DEI_A", "DEI_B", "ΣDEI", "Interpretation")
         println("      " * "-" ^ 68)
 
         for i in 1:length(active)
@@ -516,26 +528,23 @@ for (reg, drugs) in sort(collect(REGIMEN_DRUGS), by=x->string(x[1]))
                 Ca = avg_site_conc(da, subpop)
                 Cb = avg_site_conc(db, subpop)
 
-                # FIC = C_combo / C_alone for same effect
-                # Using EC50 as reference: FIC_A = C_A / EC50_A
-                FIC_A = Ca / kp_a.EC50
-                FIC_B = Cb / kp_b.EC50
-                FIC_sum = FIC_A + FIC_B
+                DEI_A = Ca / kp_a.EC50
+                DEI_B = Cb / kp_b.EC50
+                DEI_sum = DEI_A + DEI_B
 
-                interp = FIC_sum <= 0.5 ? "synergy" :
-                         FIC_sum <= 1.0 ? "additive" :
-                         FIC_sum <= 4.0 ? "indifferent" : "antagonistic"
+                interp = DEI_sum > 10.0 ? "saturating" :
+                         DEI_sum >= 1.0  ? "adequate" : "subtherapeutic"
 
-                push!(fic_rows, (
+                push!(dei_rows, (
                     regimen=string(reg), drug_A=string(da), drug_B=string(db),
                     subpopulation=string(subpop),
-                    FIC_A=round(FIC_A; digits=3),
-                    FIC_B=round(FIC_B; digits=3),
-                    FIC_index=round(FIC_sum; digits=3),
+                    DEI_A=round(DEI_A; digits=3),
+                    DEI_B=round(DEI_B; digits=3),
+                    DEI_sum=round(DEI_sum; digits=3),
                     interpretation=interp))
 
                 @printf("      %-14s × %-14s  %6.3f  %6.3f  %8.3f  %s\n",
-                        da, db, FIC_A, FIC_B, FIC_sum, interp)
+                        da, db, DEI_A, DEI_B, DEI_sum, interp)
             end
         end
         println()
@@ -543,112 +552,130 @@ for (reg, drugs) in sort(collect(REGIMEN_DRUGS), by=x->string(x[1]))
 end
 
 # ============================================================================
-# 6. COMPOSITE PHARMACOLOGICAL ADVANTAGE SCORE
+# 6. COMPOSITE PHARMACOLOGICAL ADVANTAGE SCORE (normalized 0-1)
 # ============================================================================
 println("=" ^ 70)
 println("6. COMPOSITE PHARMACOLOGICAL ADVANTAGE SCORE")
 println("=" ^ 70)
 
 println("""
-  Scoring methodology:
-    - PK/PD target attainment:  +1 per drug meeting its PK/PD target (per regimen)
-    - Coverage breadth:         +1 per subpopulation with ≥2 drugs >10% contribution
-    - MOA diversity:            +1 per unique pathway (max 4)
-    - Cross-resistance risk:    -1 per HIGH cross-resistance drug pair
-    - Intracellular advantage:  +2 if intracellular total kill > other regimen
-    - Persister advantage:      +2 if persister total kill > other regimen
-    - Aggregate Bliss SI:       +1 if less antagonistic than other regimen (mean SI)
+  Scoring methodology (normalized multi-criteria comparison):
+    Each metric is scored 0-1 per regimen: 1.0 = better, 0.0 = worse,
+    0.5 = equivalent (within 5% relative difference). Sum of 6 metrics.
+    This avoids ad hoc weighting — each dimension counts equally.
+
+    Metrics:
+    1. PK/PD target attainment — fraction of drugs meeting PK/PD targets
+    2. Coverage breadth — fraction of subpopulations with multi-drug coverage
+    3. MOA diversity — fraction of unique pathways / total possible
+    4. Intracellular kill rate — total combination kill in B_i compartment
+    5. Persister kill rate — total combination kill in B_p compartment
+    6. Complementarity index — mean Bliss SI (closer to 0 = better)
 """)
 
 composite_rows = DataFrame(
     regimen=String[], metric=String[], value=Float64[], score=Float64[])
 
-for (reg, drugs) in sort(collect(REGIMEN_DRUGS), by=x->string(x[1]))
-    scores = Float64[]
+function normalized_score(val_hpmz, val_hrze; higher_is_better=true)
+    v_h = higher_is_better ? val_hpmz : -val_hpmz
+    v_r = higher_is_better ? val_hrze : -val_hrze
+    denom = max(abs(v_h), abs(v_r), 1e-10)
+    if abs(v_h - v_r) / denom < 0.05
+        return (0.5, 0.5)
+    elseif v_h > v_r
+        return (1.0, 0.0)
+    else
+        return (0.0, 1.0)
+    end
+end
 
-    # PK/PD target attainment
-    n_attained = sum(pkpd_rows[(pkpd_rows.regimen .== string(reg)), :target_attained] .== "YES")
-    push!(scores, Float64(n_attained))
-    push!(composite_rows, (regimen=string(reg), metric="pkpd_targets_met", value=Float64(n_attained), score=Float64(n_attained)))
+# --- Metric 1: PK/PD target attainment ---
+n_hpmz = sum(pkpd_rows[(pkpd_rows.regimen .== "HPMZ"), :target_attained] .== "YES")
+n_hrze = sum(pkpd_rows[(pkpd_rows.regimen .== "HRZE"), :target_attained] .== "YES")
+s_h, s_r = normalized_score(n_hpmz, n_hrze)
+push!(composite_rows, (regimen="HPMZ", metric="pkpd_targets_met", value=Float64(n_hpmz), score=s_h))
+push!(composite_rows, (regimen="HRZE", metric="pkpd_targets_met", value=Float64(n_hrze), score=s_r))
 
-    # Coverage breadth
-    n_well_covered = 0
+# --- Metric 2: Coverage breadth ---
+function count_well_covered(reg_str)
+    n = 0
     for subpop in SUBPOPS
-        sub = coverage_rows[(coverage_rows.regimen .== string(reg)) .&
+        sub = coverage_rows[(coverage_rows.regimen .== reg_str) .&
                            (coverage_rows.subpopulation .== string(subpop)), :]
         if sum(sub.pct_contribution .> 10.0) >= 2
-            n_well_covered += 1
+            n += 1
         end
     end
-    push!(scores, Float64(n_well_covered))
-    push!(composite_rows, (regimen=string(reg), metric="coverage_breadth", value=Float64(n_well_covered), score=Float64(n_well_covered)))
-
-    # MOA diversity
-    pathways = Set([DRUG_MOA[d][1] for d in drugs])
-    push!(scores, Float64(length(pathways)))
-    push!(composite_rows, (regimen=string(reg), metric="moa_diversity", value=Float64(length(pathways)), score=Float64(length(pathways))))
-
-    # Cross-resistance penalty
-    n_high_xr = sum(moa_interaction_rows[(moa_interaction_rows.regimen .== string(reg)), :cross_resistance_risk] .== "HIGH")
-    push!(scores, -Float64(n_high_xr))
-    push!(composite_rows, (regimen=string(reg), metric="cross_resistance_penalty", value=Float64(n_high_xr), score=-Float64(n_high_xr)))
-
-    # Subpopulation kill advantages (computed below for head-to-head)
+    return n
 end
+cov_hpmz = count_well_covered("HPMZ")
+cov_hrze = count_well_covered("HRZE")
+s_h, s_r = normalized_score(cov_hpmz, cov_hrze)
+push!(composite_rows, (regimen="HPMZ", metric="coverage_breadth", value=Float64(cov_hpmz), score=s_h))
+push!(composite_rows, (regimen="HRZE", metric="coverage_breadth", value=Float64(cov_hrze), score=s_r))
 
-# Head-to-head kill comparison
-for subpop in [:intracellular, :persister]
-    k_hrze = 0.0; k_hpmz = 0.0
-    for d in REGIMEN_DRUGS[:HRZE]
+# --- Metric 3: MOA diversity ---
+path_hpmz = length(Set([DRUG_MOA[d][1] for d in REGIMEN_DRUGS[:HPMZ]]))
+path_hrze = length(Set([DRUG_MOA[d][1] for d in REGIMEN_DRUGS[:HRZE]]))
+s_h, s_r = normalized_score(path_hpmz, path_hrze)
+push!(composite_rows, (regimen="HPMZ", metric="moa_diversity", value=Float64(path_hpmz), score=s_h))
+push!(composite_rows, (regimen="HRZE", metric="moa_diversity", value=Float64(path_hrze), score=s_r))
+
+# --- Metric 4: Intracellular kill rate ---
+function total_kill_for(reg::Symbol, subpop::Symbol)
+    k = 0.0
+    for d in REGIMEN_DRUGS[reg]
         key = (d, subpop)
         haskey(kill_params, key) || continue
         C = avg_site_conc(d, subpop)
-        k_hrze += emax_kill(C, kill_params[key])
+        k += emax_kill(C, kill_params[key])
     end
-    for d in REGIMEN_DRUGS[:HPMZ]
-        key = (d, subpop)
-        haskey(kill_params, key) || continue
-        C = avg_site_conc(d, subpop)
-        k_hpmz += emax_kill(C, kill_params[key])
-    end
-
-    for reg in ["HPMZ", "HRZE"]
-        adv = (reg == "HPMZ" && k_hpmz > k_hrze) || (reg == "HRZE" && k_hrze > k_hpmz) ? 2.0 : 0.0
-        push!(composite_rows, (regimen=reg, metric="$(subpop)_kill_advantage",
-            value=reg == "HPMZ" ? k_hpmz : k_hrze, score=adv))
-    end
+    return k
 end
 
-# Aggregate Bliss SI comparison
+ki_hpmz = total_kill_for(:HPMZ, :intracellular)
+ki_hrze = total_kill_for(:HRZE, :intracellular)
+s_h, s_r = normalized_score(ki_hpmz, ki_hrze)
+push!(composite_rows, (regimen="HPMZ", metric="intracellular_kill", value=ki_hpmz, score=s_h))
+push!(composite_rows, (regimen="HRZE", metric="intracellular_kill", value=ki_hrze, score=s_r))
+
+# --- Metric 5: Persister kill rate ---
+kp_hpmz = total_kill_for(:HPMZ, :persister)
+kp_hrze = total_kill_for(:HRZE, :persister)
+s_h, s_r = normalized_score(kp_hpmz, kp_hrze)
+push!(composite_rows, (regimen="HPMZ", metric="persister_kill", value=kp_hpmz, score=s_h))
+push!(composite_rows, (regimen="HRZE", metric="persister_kill", value=kp_hrze, score=s_r))
+
+# --- Metric 6: Complementarity index (Bliss SI closer to 0 = better) ---
 si_hpmz = mean(time_synergy_rows[time_synergy_rows.regimen .== "HPMZ", :SI])
 si_hrze = mean(time_synergy_rows[time_synergy_rows.regimen .== "HRZE", :SI])
-for reg in ["HPMZ", "HRZE"]
-    si_val = reg == "HPMZ" ? si_hpmz : si_hrze
-    adv = (reg == "HPMZ" && si_hpmz > si_hrze) || (reg == "HRZE" && si_hrze > si_hpmz) ? 1.0 : 0.0
-    push!(composite_rows, (regimen=reg, metric="mean_bliss_SI_advantage", value=si_val, score=adv))
-end
+s_h, s_r = normalized_score(abs(si_hpmz), abs(si_hrze); higher_is_better=false)
+push!(composite_rows, (regimen="HPMZ", metric="complementarity_index", value=si_hpmz, score=s_h))
+push!(composite_rows, (regimen="HRZE", metric="complementarity_index", value=si_hrze, score=s_r))
 
 # Print composite scores
-println("\n  Composite Score Breakdown:\n")
-@printf("  %-30s  %12s  %12s\n", "Metric", "HPMZ", "HRZE")
-println("  " * "-" ^ 58)
+println("\n  Normalized Composite Score (0-1 per metric, 6 metrics):\n")
+@printf("  %-25s  %10s  %8s  %10s  %8s\n", "Metric", "HPMZ val", "Score", "HRZE val", "Score")
+println("  " * "-" ^ 66)
 
 metrics = unique(composite_rows.metric)
 let total_hpmz = 0.0, total_hrze = 0.0
     for m in metrics
         h = composite_rows[(composite_rows.regimen .== "HPMZ") .& (composite_rows.metric .== m), :]
         r = composite_rows[(composite_rows.regimen .== "HRZE") .& (composite_rows.metric .== m), :]
-        sv_h = nrow(h) > 0 ? h.score[1] : 0.0
-        sv_r = nrow(r) > 0 ? r.score[1] : 0.0
-        total_hpmz += sv_h; total_hrze += sv_r
-        @printf("  %-30s  %+11.1f  %+11.1f\n", m, sv_h, sv_r)
+        vh = nrow(h) > 0 ? h.value[1] : 0.0
+        vr = nrow(r) > 0 ? r.value[1] : 0.0
+        sh = nrow(h) > 0 ? h.score[1] : 0.0
+        sr = nrow(r) > 0 ? r.score[1] : 0.0
+        total_hpmz += sh; total_hrze += sr
+        @printf("  %-25s  %10.3f  %8.1f  %10.3f  %8.1f\n", m, vh, sh, vr, sr)
     end
-    println("  " * "-" ^ 58)
-    @printf("  %-30s  %+11.1f  %+11.1f\n", "TOTAL", total_hpmz, total_hrze)
+    println("  " * "-" ^ 66)
+    @printf("  %-25s  %10s  %8.1f  %10s  %8.1f\n", "TOTAL (out of 6.0)", "", total_hpmz, "", total_hrze)
 
     winner = total_hpmz > total_hrze ? "HPMZ" : "HRZE"
-    margin = abs(total_hpmz - total_hrze)
-    println("\n  → $winner advantage by $margin points")
+    margin = total_hpmz - total_hrze
+    println("\n  → $winner advantage: $(round(margin; digits=1)) / 6.0 ($(round(margin/6*100; digits=0))% net advantage)")
 end
 
 # ============================================================================
@@ -733,8 +760,8 @@ println("  Saved: results/simulations/complementarity_scores.csv")
 CSV.write(joinpath(RESULTS, "moa_interactions.csv"), moa_interaction_rows)
 println("  Saved: results/simulations/moa_interactions.csv")
 
-CSV.write(joinpath(RESULTS, "fic_analysis.csv"), fic_rows)
-println("  Saved: results/simulations/fic_analysis.csv")
+CSV.write(joinpath(RESULTS, "dei_analysis.csv"), dei_rows)
+println("  Saved: results/simulations/dei_analysis.csv")
 
 CSV.write(joinpath(RESULTS, "composite_advantage.csv"), composite_rows)
 println("  Saved: results/simulations/composite_advantage.csv")

@@ -4,7 +4,7 @@ Quantitative systems pharmacology model: PK -> lesion penetration -> Emax kill -
 Protocol: `TB_QSP_Protocol_v1.0.docx` + `docs/protocol_amendment_v1.1.md`. Source papers: `Literature/`.
 
 ## Layout
-- `src/` Julia modules (pk, bacterial_dynamics, resistance, synergy, dili, hiv_tb, vpop, utils)
+- `src/` Julia modules (pk, bacterial_dynamics, resistance, synergy, hiv_tb, vpop, utils)
 - `scripts/` numbered pipeline (run in order 01 -> 06 -> 02, then 07-09)
 - `tests/` per-module Julia tests; `analysis/` R scripts for stats/figures; `data/` parameter CSVs; `results/` outputs
 - `docs/validation_gates.md` is the source of truth for gate status; `docs/parameter_audit.md` lists parameter provenance
@@ -20,9 +20,9 @@ Protocol: `TB_QSP_Protocol_v1.0.docx` + `docs/protocol_amendment_v1.1.md`. Sourc
 - **Gates 5-6 (negative controls):** HPZ and REMoxTB both PARTIAL — typical patient cures but with 1600x and 110,000x higher residual burden than HPMZ.
 - **VPop (script 07) COMPLETED v8 (fully calibrated):** 10,000 patients × 4 regimens = 40,000 simulations. Five enrichment mechanisms: adherence variability (mean 93%), regimen-dependent dormant escape (Wayne NRP × kill-rate factors), regimen-specific P_NON_MICRO, Kp/EC50 IIV, B_DETECT=500. Results: HRZE 14.6%/conv 79.6% (calibrated), HPMZ 15.7%/conv 92.0% (clinical 15.5%/92%), HPZ 16.4%/conv 88.5% (clinical 17.7%), REMoxTB 12.7%/conv 94.0% (clinical ~14%). All ordering checks pass. v8 NOTE: P_NON_MICRO decomposition was inverted — corrected in v9.
 - **VPop v9d (mechanistic relapse model):** Replaced v8's hand-tuned DORMANT_ESCAPE factors with 2-parameter NRP-2 sanctuary clearance model (Dartois & Barry 2007). k_immune_dorm=0.02269/day, f_drug_dorm=0.04739, calibrated analytically from Chang et al. 2024 micro ratios. Data-derived P_NON_MICRO (Chang 2024): HRZE=11.5%, HPMZ=9.8%, HPZ=8.2%. B_effective = dormant only (ODE bacteria at 12mo are immune-contained latent equilibrium, not relapse). Results: HPMZ P_micro=6.2% (target 5.7%, +0.5pp), P_total=15.4% (target 15.5%); HPZ P_micro=9.8% (target 9.6%, +0.2pp), P_total=17.2% (target 17.7%); REMoxTB (free prediction) P_micro=11.3% (target 8%, +3.3pp). Overall deviation 11.2pp (v8 was ~24pp inverted). Iterations: v9 (A vs B, 38/25pp) → v9b (engage+dormant, 34.6pp) → v9c (standard+dormant, 34.8pp) → v9d (dormant-only, 11.2pp).
-- **Scripts 03-05, 08-09 COMPLETE.** Resistance (MPC/MSW), synergy (Bliss/CT/Greco), DILI (9-state ODE, 1000 patients), full comparison, and sensitivity (Hill OAT/Morris/Sobol) all run and saved.
-- **R analysis scripts COMPLETE** — 4 publication-quality figure scripts (pk_comparison, resistance_analysis, synergy_heatmaps, dili_forestplot). Fig 3 enhanced to 6-panel synergy+PK-PD layout.
-- **Next:** DILI redesign (DILIsym-like PBPK), deep resistance analysis (stochastic emergence), validation_gates.md update.
+- **Scripts 03-04, 08-09 COMPLETE.** Resistance (MPC/MSW), synergy (Bliss/CT/Greco), full comparison, and sensitivity (Hill OAT/Morris/Sobol) all run and saved. DILI module removed (user decision).
+- **R analysis scripts COMPLETE** — 3 publication-quality figure scripts (pk_comparison, resistance_analysis, synergy_heatmaps). Fig 3 enhanced to 6-panel synergy+PK-PD layout.
+- **Next:** Three novel mechanistic hypotheses (granuloma spatial PK, metabolic state-switching, post-antibiotic effect), deep resistance R visualization, validation_gates.md update.
 
 ### Completed work
 - Project assessment report (comprehensive gap analysis, methodological review)
@@ -41,20 +41,21 @@ Protocol: `TB_QSP_Protocol_v1.0.docx` + `docs/protocol_amendment_v1.1.md`. Sourc
 - **Script 09 (sensitivity)** — Hill coefficient OAT, Morris screening, Sobol first-order indices. Hill coefficients explain <0.1% of P_micro variance. k_immune_dorm (20-34%) and F_DORMANT_BASE (20-31%) dominate. Regimen ordering preserved across full literature gamma range.
 - **Script 03 (resistance)** — MPC/MSW analysis. RPT 100% above MPC (f_MSW=0%) vs RIF 31.7% in MSW. MOX 56.2% above MPC vs ETB 0%. HPMZ avg f_MSW=30.4% vs HRZE 37.8%.
 - **Script 04 (synergy, enhanced)** — Bliss Independence SI, Chou-Talalay CI, Greco multi-drug model + 6 new PK-PD analyses: drug contribution decomposition, PK-PD linkage indices (AUC/MIC, Cmax/MIC, T>MIC, PAI), time-varying combination kill rate, drug dispensability (leave-one-out), cross-compartment portfolio coverage, isobolographic analysis. HPMZ weighted kill score 0.599 vs HRZE 0.391 (+53%). MOX PAI=48.3 intracellularly (ETB 0.30). RPT AUC/MIC=11,889 (RIF 772). MOX critical for intracellular kill (50.2%); ETB dispensable everywhere (<3%). Kill distribution more balanced for HPMZ (effective N=3.2 vs 2.8). 10 output CSVs.
-- **Script 05 (DILI)** — 9-state ODE hepatotoxicity model, 1000 patients × 2 regimens. HPMZ peak ALT 27.7 vs HRZE 36.2 U/L, 0% >3×ULN for both. RPT CYP2E1 induction 2.0× vs RIF 3.5×. Bile acid accumulation: HPMZ 27.6 vs HRZE 273.0 (relative).
-- **Script 08 (full comparison)** — Comprehensive head-to-head table aggregating VPop, resistance, synergy, DILI, and sensitivity modules with clinical reference data.
+- **Script 05 (DILI) REMOVED** — User decision to drop DILI hypothesis; replaced by three novel mechanistic hypotheses.
+- **Script 08 (full comparison)** — Comprehensive head-to-head table aggregating VPop, resistance, synergy, and sensitivity modules with clinical reference data.
 
 ### Remaining action items
-1. **DILI redesign** — DILIsym-like PBPK-enabled prediction (script 05, in progress)
-2. **Deep resistance analysis** — Stochastic emergence, time-to-resistance, resistance tax (script 03, in progress)
-3. **Update docs/validation_gates.md** with v9d results and completed script status
-4. **Update R scripts** for new DILI and resistance CSVs once those scripts complete
+1. **Granuloma spatial PK** (script 10) — Drug distribution across granuloma layers, spatial kill rates, compartment sterilization
+2. **Metabolic state-switching** (script 11) — Wayne NRP model, phenotypic escape probability, MSCI
+3. **Post-antibiotic effect** (script 12) — PAE/SME optimization, pharmacodynamic efficiency index
+4. **Deep resistance R visualization** — Time-to-resistance curves, VPop forest plot, resistance tax figure
+5. **Update docs/validation_gates.md** with v9d results and completed script status
 
 ### Known technical debt
 - `::Float64` → `::Real`: 123 occurrences across 20 src files block Rodas5P stiff solver
 - Broken module exports: `subpopulation_ode.jl` calls nonexistent `sum_drug_kills()`; `greco_multi_drug.jl`, `stochastic_mutation.jl`, `pbpk_liver.jl`, `reactive_metabolites.jl` export undefined functions
 - `update_immune_state!()` defined in immune_interaction.jl but never called by script 02
-- R analysis scripts for DILI and resistance need updating after script redesigns complete
+- R analysis scripts for resistance need updating after deep resistance script completes
 - Gate 3 is single-patient; population-level rates need vpop (script 07)
 - INH, PZA, MOX, ETB have NaN for fu/Cmax_free in pk_steady_state_summary.csv
 
