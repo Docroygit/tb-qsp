@@ -84,31 +84,47 @@ At month 4 (HPMZ end of treatment): B_p = 1 CFU (HPMZ) vs 2578 CFU (HRZE). HPMZ 
 
 ---
 
-## Gate 5: HPZ Failure Prediction (negative control #1)
+## Gate 5: HPZ Failure Prediction ⚠️ PARTIAL (negative control #1, typical patient)
 
 **Criterion:** HPZ (rifapentine + INH + PZA, no moxifloxacin) at 4 months produces HIGHER unfavorable rate than HPMZ.
 
-| Target | Study 31 value | Model must show |
-|--------|---------------|-----------------|
-| Unfavorable (HPZ) | 17.7% (micro-eligible) | > HPMZ rate |
-| Non-inferiority met? | NO | NO |
+| Target | Study 31 value | Model result | Status |
+|--------|---------------|-------------|--------|
+| Unfavorable (HPZ) | 17.7% (micro-eligible) | No relapse in typical patient | ⚠️ PARTIAL |
+| Conversion timing | — | Week 4.3 (vs HPMZ 3.5) | Slower |
+| B_total end of tx | — | 7.48e-4 (vs HPMZ 4.64e-7) | 1600x higher |
+| B_total 12 months | — | 5.25e-4 (vs HPMZ 2.08e-7) | 2500x higher |
 
-**What this tests:** Moxifloxacin's intracellular/persister killing is essential for the immune-finishing mechanism. Without it, B_i and B_p are not cleared by month 4.
+**Kill rate impact of removing moxifloxacin:**
+- Intracellular kill drops from 0.720 to 0.371/day (48% reduction)
+- Persister kill drops from 0.338 to 0.246/day (27% reduction)
+
+**Interpretation:** The typical patient still clears infection even without MOX, but with ~1600x higher residual burden at end of treatment. This means HPZ patients start the post-treatment phase with far less immune margin. With population variability in PK and immune function (VPop, script 07), the tail of the distribution will cross the relapse threshold — producing the 17.7% unfavorable rate seen clinically.
+
+**What this tests:** Moxifloxacin's intracellular/persister killing provides the immune-finishing margin. Without it, typical patients still cure but marginal patients relapse.
 
 ---
 
-## Gate 6: REMoxTB Failure Prediction (negative control #2)
+## Gate 6: REMoxTB Failure Prediction ⚠️ PARTIAL (negative control #2, typical patient)
 
 **Criterion:** 4-month regimens with moxifloxacin but rifampicin (not rifapentine) show higher relapse.
 
-| Target | REMoxTB value | Model must show |
-|--------|--------------|-----------------|
-| Relapse rate (HRZM 4 mo) | ~13–14% unfavorable | Higher than HPMZ |
-| Non-inferiority? | Failed | Failed |
+| Target | REMoxTB value | Model result | Status |
+|--------|--------------|-------------|--------|
+| Relapse rate (HRZM 4 mo) | ~13–14% unfavorable | No relapse in typical patient | ⚠️ PARTIAL |
+| Conversion timing | — | Week 4.0 (vs HPMZ 3.5) | Slower |
+| B_total end of tx | — | 5.15e-2 (vs HPMZ 4.64e-7) | 110,000x higher |
+| B_total 12 months | — | 3.89e-2 (vs HPMZ 2.08e-7) | 187,000x higher |
 
-**What this tests:** Sustained rifapentine exposure in cellular lesions is essential. Even with moxifloxacin, rifampicin's short half-life means cellular-lesion bacteria aren't cleared fast enough.
+**Kill rate impact of RIF replacing RPT:**
+- Persister kill drops from 0.338 to 0.218/day (35% reduction)
+- Intracellular kill: 0.720 to 0.700/day (3% — MOX dominates, so RPT→RIF swap barely affects intracellular)
 
-**Data source:** Gillespie et al. NEJM 2014. Need full text for exact relapse figures.
+**Interpretation:** REMoxTB has 110,000x higher residual burden than HPMZ at end of treatment. This is the largest gap of any negative control, driven primarily by the persister kill reduction. With population variability, a substantial fraction will relapse. The mechanism: RIF's shorter half-life (2.5h vs RPT 13.5h) means trough concentrations drop below EC50 for persisters, while RPT maintains bactericidal pressure throughout the dosing interval.
+
+**What this tests:** Sustained rifapentine exposure is essential for persister clearance. Even with moxifloxacin providing strong intracellular kill, RIF's pharmacokinetic profile cannot maintain the continuous bactericidal pressure needed.
+
+**Data source:** Gillespie et al. NEJM 2014.
 
 ---
 

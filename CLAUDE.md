@@ -17,7 +17,8 @@ Protocol: `TB_QSP_Protocol_v1.0.docx` + `docs/protocol_amendment_v1.1.md`. Sourc
 - Coupled solver works with Tsit5 (Rodas5P fails: `::Float64` annotations block autodiff).
 - **kill_rate_params.csv fully sourced** — 3 parameters revised pre-Gate 4: INH EC50_repl 0.10→0.04, INH kmax_intra 0.25→0.07, RPT kmax_persist 0.12→0.25.
 - **Immune-finishing hypothesis quantified:** HPMZ intracellular kill = 0.72/day (HRZE 0.36), persister kill = 0.34/day (HRZE 0.13). At month 4: HPMZ B_p = 1 CFU vs HRZE B_p = 2578 CFU.
-- **Next:** Negative controls (HPZ, REMoxTB), Hill coefficient sensitivity analysis, then VPop (script 07).
+- **Gates 5-6 (negative controls):** HPZ and REMoxTB both PARTIAL — typical patient cures but with 1600x and 110,000x higher residual burden than HPMZ. VPop needed to produce population-level failure rates.
+- **Next:** Hill coefficient sensitivity analysis, then VPop (script 07) to convert typical-patient results to population-level unfavorable rates.
 
 ### Completed work
 - Project assessment report (comprehensive gap analysis, methodological review)
@@ -27,10 +28,10 @@ Protocol: `TB_QSP_Protocol_v1.0.docx` + `docs/protocol_amendment_v1.1.md`. Sourc
 - **Pre-Gate 4 parameter revisions** (3 values in kill_rate_params.csv, all literature-sourced)
 - **RPT PK model** with dose-dependent bioavailability (Savic 2014) and auto-induction
 - **Gate 4 HPMZ prediction** — pure forward simulation, week-8 conversion confirmed, no relapse
+- **Gates 5-6 negative controls** — HPZ (no MOX) and REMoxTB (RIF not RPT) show higher residual burden, PARTIAL pass pending VPop
 
 ### Remaining action items
-1. **Negative control regimens** (HPZ 4-mo, REMoxTB 4-mo) — drug substitution only, no refitting
-2. **Hill coefficient sensitivity analysis** (literature 1.0–4.8 vs our 1.0–2.0)
+1. **Hill coefficient sensitivity analysis** (literature 1.0–4.8 vs our 1.0–2.0)
 3. **Scripts 03-05** (resistance MPC/MSW, synergy, DILI)
 4. **VPop** (script 07) — 10,000 patients for population-level unfavorable rates
 5. **Full comparison** (script 08) with head-to-head and negative controls

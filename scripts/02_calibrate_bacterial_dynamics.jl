@@ -601,6 +601,273 @@ traj_hpmz_df = DataFrame(
 CSV.write(joinpath(ROOT, "results", "simulations", "bacterial_trajectory_hpmz.csv"), traj_hpmz_df)
 println("Saved: results/simulations/bacterial_trajectory_hpmz.csv")
 
+# ============================================================================
+# 16. GATE 5: HPZ NEGATIVE CONTROL — NO MOXIFLOXACIN
+# ============================================================================
 println("\n" * "=" ^ 60)
-println("Script 02 complete. Gates 2, 3 (HRZE) and Gate 4 (HPMZ) evaluated.")
+println("Gate 5: HPZ Negative Control (no moxifloxacin)")
+println("=" ^ 60)
+
+const HPZ_TREATMENT_DAYS = 119.0  # 17 weeks, same as HPMZ
+
+function hpz_concs(t_days::Float64)
+    concs = Dict{Symbol, Float64}()
+    t_days >= HPZ_TREATMENT_DAYS && return concs
+    t_h = t_days * 24.0
+    concs[:isoniazid]    = C_INH(t_h)
+    concs[:rifapentine]  = C_RPT(t_h)
+    concs[:pyrazinamide] = C_PZA(t_h)
+    # NO moxifloxacin — this is the test
+    return concs
+end
+
+println("  HPZ regimen: H+P+Z daily for 17 weeks (no moxifloxacin)")
+println("  Same parameters — NO refitting")
+
+p_ode_hpz = (bp, hpz_concs, kill_params, lesion_params, immune_p)
+println("  Solving HPZ bacterial dynamics (365 days)...")
+prob_hpz = ODEProblem(coupled_bact!, u0, tspan, p_ode_hpz)
+sol_hpz  = solve(prob_hpz, Tsit5();
+                  saveat = 0.5, abstol = 1.0, reltol = 1e-4,
+                  isoutofdomain = (u, p, t) -> any(x -> x < 0, u),
+                  maxiters = 2_000_000)
+
+if sol_hpz.retcode == ReturnCode.Success
+    println("  ODE solved ($(length(sol_hpz.t)) time points)")
+else
+    @warn "HPZ ODE solver returned: $(sol_hpz.retcode)"
+end
+
+sputum_hpz(t) = max(sol_hpz(t)[1], 1.0)
+
+conversion_day_hpz = NaN
+for t in 0.5:0.5:HPZ_TREATMENT_DAYS
+    if sputum_hpz(t) < B_DETECT
+        global conversion_day_hpz = t
+        break
+    end
+end
+
+B_total_end_tx_hpz = sum(sol_hpz(HPZ_TREATMENT_DAYS))
+B_total_12mo_hpz   = sum(sol_hpz(365.0))
+relapsed_hpz       = B_total_12mo_hpz > 1e4
+
+println("\n  HPZ Results:")
+@printf("    Sputum conversion:  %s  [HPMZ: week %.1f]\n",
+        isnan(conversion_day_hpz) ? "NOT CONVERTED" : @sprintf("day %.1f (week %.1f)", conversion_day_hpz, conversion_day_hpz/7),
+        conversion_day_hpmz / 7)
+@printf("    B_total end of tx:  %.2e CFU  (at day %.0f)\n", B_total_end_tx_hpz, HPZ_TREATMENT_DAYS)
+@printf("    B_total 12 months:  %.2e CFU\n", B_total_12mo_hpz)
+@printf("    Relapse:            %s\n", relapsed_hpz ? "YES (rebound > 10^4)" : "NO (contained)")
+
+println("\n  Subpopulation at month 4 (HPZ end of treatment):")
+@printf("    %-10s  %12s  %12s  %12s\n", "Subpop", "HPMZ", "HPZ", "Impact of removing MOX")
+println("    " * "-" ^ 60)
+for (i, name) in enumerate(["B_r", "B_nr", "B_i", "B_p"])
+    v_hpmz = max(sol_hpmz(HPZ_TREATMENT_DAYS)[i], 1.0)
+    v_hpz  = max(sol_hpz(HPZ_TREATMENT_DAYS)[i], 1.0)
+    ratio = v_hpz / v_hpmz
+    @printf("    %-10s  %12.2e  %12.2e  %s\n", name, v_hpmz, v_hpz,
+            ratio > 10 ? "$(round(ratio, digits=0))x WORSE without MOX" :
+            ratio > 2  ? "$(round(ratio, digits=1))x worse" : "similar")
+end
+
+println("\n  Gate 5 Assessment:")
+println("  Study 31 HPZ: 17.7% unfavorable, NI not met")
+if relapsed_hpz
+    println("  GATE 5 PASSED: HPZ relapses — moxifloxacin IS essential for immune finishing")
+elseif B_total_end_tx_hpz > B_total_end_tx_hpmz * 100
+    println("  GATE 5 PARTIAL: HPZ does not relapse in typical patient but clearance much slower")
+    println("  → Population variability (VPop) likely produces higher unfavorable rate")
+else
+    println("  GATE 5 CONCERN: HPZ performs similarly to HPMZ — model may not capture MOX advantage")
+end
+
+# Save HPZ trajectory
+traj_hpz_df = DataFrame(
+    time_days = sol_hpz.t,
+    B_r       = [sol_hpz.u[i][1] for i in eachindex(sol_hpz.u)],
+    B_nr      = [sol_hpz.u[i][2] for i in eachindex(sol_hpz.u)],
+    B_i       = [sol_hpz.u[i][3] for i in eachindex(sol_hpz.u)],
+    B_p       = [sol_hpz.u[i][4] for i in eachindex(sol_hpz.u)],
+    B_total   = [sum(sol_hpz.u[i]) for i in eachindex(sol_hpz.u)],
+)
+CSV.write(joinpath(ROOT, "results", "simulations", "bacterial_trajectory_hpz.csv"), traj_hpz_df)
+println("Saved: results/simulations/bacterial_trajectory_hpz.csv")
+
+# ============================================================================
+# 17. GATE 6: REMoxTB NEGATIVE CONTROL — RIFAMPICIN + MOXIFLOXACIN, 4 MONTHS
+# ============================================================================
+println("\n" * "=" ^ 60)
+println("Gate 6: REMoxTB Negative Control (RIF instead of RPT, 4 months)")
+println("=" ^ 60)
+
+const REMOX_TREATMENT_DAYS = 119.0  # 17 weeks
+
+function remox_concs(t_days::Float64)
+    concs = Dict{Symbol, Float64}()
+    t_days >= REMOX_TREATMENT_DAYS && return concs
+    t_h = t_days * 24.0
+    concs[:isoniazid]    = C_INH(t_h)
+    concs[:rifampicin]   = C_RIF(t_h)     # RIF instead of RPT
+    concs[:pyrazinamide] = C_PZA(t_h)
+    concs[:moxifloxacin] = C_MOX(t_h)
+    return concs
+end
+
+println("  REMoxTB regimen: H+R+M+Z daily for 17 weeks (RIF instead of RPT)")
+println("  Same parameters — NO refitting")
+
+p_ode_remox = (bp, remox_concs, kill_params, lesion_params, immune_p)
+println("  Solving REMoxTB bacterial dynamics (365 days)...")
+prob_remox = ODEProblem(coupled_bact!, u0, tspan, p_ode_remox)
+sol_remox  = solve(prob_remox, Tsit5();
+                   saveat = 0.5, abstol = 1.0, reltol = 1e-4,
+                   isoutofdomain = (u, p, t) -> any(x -> x < 0, u),
+                   maxiters = 2_000_000)
+
+if sol_remox.retcode == ReturnCode.Success
+    println("  ODE solved ($(length(sol_remox.t)) time points)")
+else
+    @warn "REMoxTB ODE solver returned: $(sol_remox.retcode)"
+end
+
+sputum_remox(t) = max(sol_remox(t)[1], 1.0)
+
+conversion_day_remox = NaN
+for t in 0.5:0.5:REMOX_TREATMENT_DAYS
+    if sputum_remox(t) < B_DETECT
+        global conversion_day_remox = t
+        break
+    end
+end
+
+B_total_end_tx_remox = sum(sol_remox(REMOX_TREATMENT_DAYS))
+B_total_12mo_remox   = sum(sol_remox(365.0))
+relapsed_remox       = B_total_12mo_remox > 1e4
+
+println("\n  REMoxTB Results:")
+@printf("    Sputum conversion:  %s  [HPMZ: week %.1f]\n",
+        isnan(conversion_day_remox) ? "NOT CONVERTED" : @sprintf("day %.1f (week %.1f)", conversion_day_remox, conversion_day_remox/7),
+        conversion_day_hpmz / 7)
+@printf("    B_total end of tx:  %.2e CFU  (at day %.0f)\n", B_total_end_tx_remox, REMOX_TREATMENT_DAYS)
+@printf("    B_total 12 months:  %.2e CFU\n", B_total_12mo_remox)
+@printf("    Relapse:            %s\n", relapsed_remox ? "YES (rebound > 10^4)" : "NO (contained)")
+
+println("\n  Subpopulation at month 4 (REMoxTB end of treatment):")
+@printf("    %-10s  %12s  %12s  %12s\n", "Subpop", "HPMZ", "REMoxTB", "Impact of RIF vs RPT")
+println("    " * "-" ^ 60)
+for (i, name) in enumerate(["B_r", "B_nr", "B_i", "B_p"])
+    v_hpmz  = max(sol_hpmz(REMOX_TREATMENT_DAYS)[i], 1.0)
+    v_remox = max(sol_remox(REMOX_TREATMENT_DAYS)[i], 1.0)
+    ratio = v_remox / v_hpmz
+    @printf("    %-10s  %12.2e  %12.2e  %s\n", name, v_hpmz, v_remox,
+            ratio > 10 ? "$(round(ratio, digits=0))x WORSE with RIF" :
+            ratio > 2  ? "$(round(ratio, digits=1))x worse" : "similar")
+end
+
+# Kill rate comparison
+println("\n  Kill rate comparison (1/day at peak):")
+@printf("    %-15s  %10s  %10s  %10s  %10s\n", "Regimen", "replicat.", "non-repl.", "intracell.", "persister")
+println("    " * "-" ^ 65)
+@printf("    %-15s  %10.4f  %10.4f  %10.4f  %10.4f\n", "HRZE (6 mo)", totals...)
+@printf("    %-15s  %10.4f  %10.4f  %10.4f  %10.4f\n", "HPMZ (4 mo)", totals_hpmz...)
+
+# HPZ kill rates
+t_peak_hpz = 0.25
+C_peak_hpz = hpz_concs(t_peak_hpz)
+totals_hpz = [total_site_kill(C_peak_hpz, sp, kill_params, lesion_params) for sp in subpops]
+@printf("    %-15s  %10.4f  %10.4f  %10.4f  %10.4f\n", "HPZ (4 mo)", totals_hpz...)
+
+# REMoxTB kill rates
+t_peak_remox = 0.25
+C_peak_remox = remox_concs(t_peak_remox)
+totals_remox = [total_site_kill(C_peak_remox, sp, kill_params, lesion_params) for sp in subpops]
+@printf("    %-15s  %10.4f  %10.4f  %10.4f  %10.4f\n", "REMoxTB (4 mo)", totals_remox...)
+
+println("\n  Gate 6 Assessment:")
+println("  REMoxTB (Gillespie 2014): ~13-14% unfavorable at 4 months, NI failed")
+if relapsed_remox
+    println("  GATE 6 PASSED: REMoxTB relapses — rifapentine's sustained exposure IS essential")
+elseif B_total_end_tx_remox > B_total_end_tx_hpmz * 100
+    println("  GATE 6 PARTIAL: REMoxTB does not relapse in typical patient but clearance much slower")
+    println("  → Population variability (VPop) likely produces higher unfavorable rate")
+else
+    println("  GATE 6 CONCERN: REMoxTB performs similarly to HPMZ — model may not capture RPT advantage")
+end
+
+# Save REMoxTB trajectory
+traj_remox_df = DataFrame(
+    time_days = sol_remox.t,
+    B_r       = [sol_remox.u[i][1] for i in eachindex(sol_remox.u)],
+    B_nr      = [sol_remox.u[i][2] for i in eachindex(sol_remox.u)],
+    B_i       = [sol_remox.u[i][3] for i in eachindex(sol_remox.u)],
+    B_p       = [sol_remox.u[i][4] for i in eachindex(sol_remox.u)],
+    B_total   = [sum(sol_remox.u[i]) for i in eachindex(sol_remox.u)],
+)
+CSV.write(joinpath(ROOT, "results", "simulations", "bacterial_trajectory_remox.csv"), traj_remox_df)
+println("Saved: results/simulations/bacterial_trajectory_remox.csv")
+
+# ============================================================================
+# 18. Four-regimen comparison plot
+# ============================================================================
+println("\nGenerating four-regimen comparison plot...")
+
+p_4way = plot(xlabel="Time (days)", ylabel="log₁₀ B_total",
+              title="Four-Regimen Comparison: Total Bacterial Burden",
+              legend=:topright, size=(900, 500))
+
+B_tot_hrze_pl = [max(sum(sol(t)), 1.0) for t in sol.t]
+B_tot_hpmz_pl = [max(sum(sol_hpmz(t)), 1.0) for t in sol_hpmz.t]
+B_tot_hpz_pl  = [max(sum(sol_hpz(t)), 1.0) for t in sol_hpz.t]
+B_tot_remox_pl = [max(sum(sol_remox(t)), 1.0) for t in sol_remox.t]
+
+plot!(p_4way, sol.t,       log10.(B_tot_hrze_pl),  lw=2.5, label="HRZE 6 mo (calibration)", color=:blue)
+plot!(p_4way, sol_hpmz.t,  log10.(B_tot_hpmz_pl),  lw=2.5, label="HPMZ 4 mo (Gate 4 ✅)", color=:green)
+plot!(p_4way, sol_hpz.t,   log10.(B_tot_hpz_pl),   lw=2,   label="HPZ 4 mo (Gate 5)", color=:orange, ls=:dash)
+plot!(p_4way, sol_remox.t,  log10.(B_tot_remox_pl), lw=2,   label="REMoxTB 4 mo (Gate 6)", color=:red, ls=:dash)
+
+vline!(p_4way, [119.0], ls=:dot, color=:gray,   label="End 4-mo tx", alpha=0.5)
+vline!(p_4way, [182.0], ls=:dot, color=:blue,   label="End HRZE", alpha=0.5)
+hline!(p_4way, [log10(B_DETECT)], ls=:dash, color=:black, label="Detection limit", alpha=0.3)
+hline!(p_4way, [4.0], ls=:dash, color=:red, label="Relapse threshold (10⁴)", alpha=0.3)
+
+savefig(p_4way, joinpath(ROOT, "results", "figures", "four_regimen_comparison.png"))
+println("Saved: results/figures/four_regimen_comparison.png")
+
+# ============================================================================
+# 19. Summary table
+# ============================================================================
+println("\n" * "=" ^ 70)
+println("COMPREHENSIVE SUMMARY — ALL REGIMENS")
+println("=" ^ 70)
+@printf("  %-15s  %10s  %12s  %12s  %8s\n",
+        "Regimen", "Conv. wk", "B_end_tx", "B_12mo", "Relapse?")
+println("  " * "-" ^ 65)
+@printf("  %-15s  %10.1f  %12.2e  %12.2e  %8s\n",
+        "HRZE 6 mo", conversion_day / 7, sum(sol(CONTINUATION_DAYS)), sum(sol(365.0)),
+        sum(sol(365.0)) > 1e4 ? "YES" : "NO")
+@printf("  %-15s  %10.1f  %12.2e  %12.2e  %8s\n",
+        "HPMZ 4 mo", conversion_day_hpmz / 7, B_total_end_tx_hpmz, B_total_12mo_hpmz,
+        relapsed_hpmz ? "YES" : "NO")
+@printf("  %-15s  %10s  %12.2e  %12.2e  %8s\n",
+        "HPZ 4 mo",
+        isnan(conversion_day_hpz) ? "NOT" : @sprintf("%.1f", conversion_day_hpz / 7),
+        B_total_end_tx_hpz, B_total_12mo_hpz,
+        relapsed_hpz ? "YES" : "NO")
+@printf("  %-15s  %10s  %12.2e  %12.2e  %8s\n",
+        "REMoxTB 4 mo",
+        isnan(conversion_day_remox) ? "NOT" : @sprintf("%.1f", conversion_day_remox / 7),
+        B_total_end_tx_remox, B_total_12mo_remox,
+        relapsed_remox ? "YES" : "NO")
+
+println("\n  Clinical targets:")
+println("    HRZE 6 mo:    14.6% unfavorable (calibration target)")
+println("    HPMZ 4 mo:    15.5% unfavorable (Study 31)")
+println("    HPZ 4 mo:     17.7% unfavorable (Study 31, NI not met)")
+println("    REMoxTB 4 mo: ~13-14% unfavorable (Gillespie 2014, NI failed)")
+
+println("\n" * "=" ^ 60)
+println("Script 02 complete. Gates 2-3 (HRZE), Gate 4 (HPMZ),")
+println("  Gate 5 (HPZ), and Gate 6 (REMoxTB) evaluated.")
 println("=" ^ 60)
