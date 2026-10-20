@@ -25,11 +25,11 @@
 3. Dropping this module tightens the project scope and removes the weakest evidentiary link.
 
 **Files affected:**
-- `src/hiv_tb/` — retained for reference but removed from active pipeline
-- `scripts/06_run_hiv_tb_analysis.jl` — replaced with new Module 6 (lesion PK)
-- `data/parameters/hiv_params.csv` — retained, no longer loaded
+- `src/hiv_tb/` — removed from repository
+- `scripts/06_run_hiv_tb_analysis.jl` — removed; replaced with Module 6 (lesion PK)
+- `data/parameters/hiv_params.csv` — removed
 - `data/clinical/vpop_demographics.csv` — remove HIV_status, CD4_if_HIV rows
-- `scripts/07_generate_vpop.jl` — remove n_hiv parameter (VPop = 10,000 general only)
+- `scripts/07c_vpop_v9d_dormant_only.jl` — final VPop model (2-parameter NRP-2 sanctuary clearance)
 - `scripts/08_full_comparison.jl` — remove HIV composite outcome
 
 ---
