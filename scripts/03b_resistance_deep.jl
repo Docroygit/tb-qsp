@@ -112,9 +112,9 @@ function compute_f_msw(drug::Symbol)
     dt = 0.01
     n_msw = 0; n_total = 0
     for t in 0.0:dt:pk.tau
-        c = analytical_1cpt(t, pk)
+        c_free = analytical_1cpt(t, pk) * pk.fu
         n_total += 1
-        if c >= mic && c < mpc
+        if c_free >= mic && c_free < mpc
             n_msw += 1
         end
     end
@@ -626,8 +626,9 @@ println("""
   1. HPMZ achieves LOWER cumulative resistance risk despite concerns about
      shortened treatment. Three mechanisms:
 
-     a) RPT eliminates rifamycin MSW exposure (100% above MPC, f_MSW = 0%)
-        vs RIF which spends 31.7% of the interval in MSW
+     a) RPT spends less time in the rifamycin MSW on a free-drug basis
+        (C_free = C_total × fu) than RIF, due to its longer half-life
+        maintaining more stable trough concentrations
 
      b) No continuation phase vulnerability — HRZE months 2-6 use only
         INH + RIF (PZA/ETB dropped), losing multi-drug suppression.
