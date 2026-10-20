@@ -1,0 +1,6 @@
+comparison,fraction_correct,n_samples
+HPMZ_Pmicro > HRZE_Pmicro,0.724,500
+HPZ_Pmicro > HPMZ_Pmicro,1.0,500
+REMoxTB_Pmicro < HPZ_Pmicro,0.45,500
+HRZE < HPMZ < HPZ (full order),0.724,500
+HPMZ_Ptotal noninferior to HRZE (4pp margin),0.536,500
