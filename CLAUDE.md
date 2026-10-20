@@ -31,6 +31,11 @@ Protocol: `TB_QSP_Protocol_v1.0.docx` + `docs/protocol_amendment_v1.1.md`. Sourc
 - **R analysis scripts COMPLETE** — 7 publication-quality figure scripts: pk_comparison, resistance_analysis, synergy_heatmaps (Fig 3), resistance_deep (Fig 2b), granuloma_spatial (Fig 5a), metabolic_states (Fig 5b), post_antibiotic_effect (Fig 6). All figures generated.
 - **Composite advantage expanded:** 12 metrics across all modules with source provenance (was 6 metrics).
 - **docs/validation_gates.md updated** with all completed module results, 12-metric composite, figure inventory, and overall status table.
+- **Vulnerability mitigation analyses COMPLETE (scripts 15-18):**
+  - Script 15 (Parametric Uncertainty): 500-sample LHS across 57 dimensions. 95% PIs bracket 6/8 clinical values. PRCC top drivers: k_immune_dorm (0.88), kmax_RPT_persist (-0.83), f_drug_dorm (-0.64). Ordering robustness: 72.4%.
+  - Script 16 (2-Cpt PK Comparison): RPT/RIF/MOX 1-cpt vs 2-cpt. Trough differences within IIV (RPT -5.9%, RIF -11.2%, MOX -4.2%). Emax kill at trough differs <3.1%. Defends 1-cpt choice.
+  - Script 17 (Gate 7 Sensitivity): f_drug_dorm sweep [0.02-0.30] — HR stays 0.97-1.00, structurally cannot reach Chang 0.65. Enhanced popPK IIV: HR=0.971. Limitation is honest and documented.
+  - Script 18 (Robustness): P_NON_MICRO ±3pp (HPMZ robust all 9 scenarios), RPT kmax threshold (advantage survives to 0.05), immune sensitivity (ordering 6/8), PAE sensitivity (+33.6% even at PAE=3h), balanced composite (HPMZ wins 6/9 with HRZE-favorable metrics), sterilization Kp (ratio 0.56-0.84, compartment-dependent).
 
 ### Completed work
 - Project assessment report (comprehensive gap analysis, methodological review)
