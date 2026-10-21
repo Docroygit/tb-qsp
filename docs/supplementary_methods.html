@@ -1,0 +1,700 @@
+<title>Supplementary Methods</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&family=Source+Sans+3:wght@400;500;600;700&family=Source+Code+Pro:wght@400;500&display=swap">
+
+<style>
+:root {
+  --bg: #faf9f7;
+  --fg: #1a1a1a;
+  --fg-secondary: #555;
+  --accent: #2d5a3d;
+  --accent-light: #e8f0eb;
+  --border: #d8d4cf;
+  --border-light: #eae7e2;
+  --surface: #f5f3f0;
+  --surface-alt: #eef1ec;
+  --highlight: #fffde7;
+  --serif: 'Source Serif 4', Georgia, 'Times New Roman', serif;
+  --sans: 'Source Sans 3', -apple-system, BlinkMacSystemFont, sans-serif;
+  --mono: 'Source Code Pro', 'Menlo', monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #1a1a1e;
+    --fg: #e0ddd8;
+    --fg-secondary: #9a9590;
+    --accent: #6db583;
+    --accent-light: #1e2e24;
+    --border: #3a3835;
+    --border-light: #2e2c2a;
+    --surface: #242428;
+    --surface-alt: #1e2e24;
+    --highlight: #2a2818;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #1a1a1e;
+  --fg: #e0ddd8;
+  --fg-secondary: #9a9590;
+  --accent: #6db583;
+  --accent-light: #1e2e24;
+  --border: #3a3835;
+  --border-light: #2e2c2a;
+  --surface: #242428;
+  --surface-alt: #1e2e24;
+  --highlight: #2a2818;
+  color-scheme: dark;
+}
+
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--serif);
+  font-size: 15px;
+  line-height: 1.72;
+  max-width: 780px;
+  margin: 0 auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 2rem 4rem;
+}
+
+.journal-header {
+  font-family: var(--sans);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--fg-secondary);
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 0.5rem;
+  margin-bottom: 2rem;
+}
+
+h1 {
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.3;
+  margin: 0 0 0.5rem 0;
+  text-wrap: balance;
+}
+
+.subtitle {
+  font-family: var(--sans);
+  font-size: 13px;
+  color: var(--fg-secondary);
+  margin-bottom: 2rem;
+}
+
+h2 {
+  font-size: 1.1rem;
+  font-weight: 700;
+  margin: 2.5rem 0 0.6rem 0;
+  color: var(--fg);
+  border-bottom: 1px solid var(--border-light);
+  padding-bottom: 0.3rem;
+}
+
+h3 {
+  font-size: 0.95rem;
+  font-weight: 600;
+  font-style: italic;
+  margin: 1.5rem 0 0.4rem 0;
+  color: var(--fg);
+}
+
+p { margin: 0 0 0.85rem 0; }
+
+.eq-block {
+  background: var(--surface);
+  border: 1px solid var(--border-light);
+  border-radius: 6px;
+  padding: 1rem 1.2rem;
+  margin: 1rem 0 1.2rem 0;
+  font-family: var(--sans);
+  font-size: 14px;
+  line-height: 1.85;
+  overflow-x: auto;
+}
+
+.eq-block .eq-label {
+  font-family: var(--sans);
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--accent);
+  margin-bottom: 0.4rem;
+}
+
+.eq-block .eq-line {
+  display: block;
+  margin: 0.15rem 0;
+  padding-left: 1.5rem;
+  text-indent: -1.5rem;
+}
+
+.param-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--sans);
+  font-size: 13px;
+  margin: 1rem 0 1.5rem 0;
+}
+
+.param-table caption {
+  font-family: var(--sans);
+  font-size: 12px;
+  font-weight: 600;
+  text-align: left;
+  margin-bottom: 0.4rem;
+  color: var(--fg);
+}
+
+.param-table th {
+  background: var(--surface);
+  font-weight: 600;
+  text-align: left;
+  padding: 5px 10px;
+  border-bottom: 2px solid var(--border);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.param-table td {
+  padding: 4px 10px;
+  border-bottom: 1px solid var(--border-light);
+  vertical-align: top;
+}
+
+.param-table td:first-child {
+  font-family: var(--mono);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.table-wrapper { overflow-x: auto; }
+
+.section-divider {
+  border: none;
+  border-top: 2px solid var(--accent);
+  margin: 3rem 0 2rem 0;
+  opacity: 0.3;
+}
+
+.fig-legend {
+  background: var(--surface);
+  border-left: 3px solid var(--accent);
+  padding: 0.8rem 1.2rem;
+  margin: 1rem 0;
+  border-radius: 0 4px 4px 0;
+}
+
+.fig-legend .fig-title {
+  font-family: var(--sans);
+  font-weight: 700;
+  font-size: 13px;
+  color: var(--accent);
+  margin-bottom: 0.3rem;
+}
+
+.fig-legend p {
+  font-size: 13.5px;
+  margin-bottom: 0.3rem;
+}
+
+.fig-legend p:last-child { margin-bottom: 0; }
+
+.note {
+  font-family: var(--sans);
+  font-size: 11px;
+  color: var(--fg-secondary);
+  border-top: 1px solid var(--border);
+  padding-top: 0.8rem;
+  margin-top: 2rem;
+}
+
+sup { font-size: 0.72em; }
+sub { font-size: 0.72em; }
+
+.toc {
+  background: var(--accent-light);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 1rem 1.4rem;
+  margin-bottom: 2rem;
+  font-family: var(--sans);
+  font-size: 13px;
+  line-height: 1.7;
+}
+.toc-title {
+  font-weight: 700;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin-bottom: 0.4rem;
+  color: var(--accent);
+}
+.toc ol { margin: 0; padding-left: 1.4rem; }
+.toc li { margin: 0.1rem 0; }
+.toc a { color: var(--fg); text-decoration: none; }
+.toc a:hover { color: var(--accent); text-decoration: underline; }
+</style>
+
+<div class="journal-header">Antimicrobial Agents and Chemotherapy &middot; Supplementary Methods</div>
+
+<h1>Supplementary Methods and Supplementary Figures</h1>
+<div class="subtitle">
+  Accompanying: <em>Sustained Rifapentine Exposure and Moxifloxacin Intracellular Accumulation Explain Four-Month Treatment Efficacy in Tuberculosis</em><br>
+  Roychowdhury S.
+</div>
+
+<div class="toc">
+  <div class="toc-title">Contents</div>
+  <ol>
+    <li><a href="#sm1">Bacterial Subpopulation ODE System</a></li>
+    <li><a href="#sm2">Sigmoid E<sub>max</sub> Kill Model</a></li>
+    <li><a href="#sm3">Dynamic Immune Clearance Model</a></li>
+    <li><a href="#sm4">Pharmacokinetic Models</a></li>
+    <li><a href="#sm5">Lesion Penetration Pharmacokinetics</a></li>
+    <li><a href="#sm6">Virtual Population Generation</a></li>
+    <li><a href="#sm7">Synergy Assessment Frameworks</a></li>
+    <li><a href="#sm8">Resistance Emergence Model</a></li>
+    <li><a href="#sm9">Global Sensitivity Analysis</a></li>
+    <li><a href="#sm10">Software Implementation</a></li>
+    <li><a href="#sf">Supplementary Figures S1&ndash;S6</a></li>
+  </ol>
+</div>
+
+<!-- ======================================== -->
+<!-- SM1: Bacterial Subpopulation ODE System  -->
+<!-- ======================================== -->
+<h2 id="sm1">SM1. Bacterial Subpopulation ODE System</h2>
+
+<p>The within-host <i>M. tuberculosis</i> population was modeled as four metabolically distinct subpopulations&mdash;replicating (B<sub>r</sub>), non-replicating (B<sub>nr</sub>), intracellular (B<sub>i</sub>), and persister (B<sub>p</sub>)&mdash;coupled through an ordinary differential equation (ODE) system with 12 kinetic parameters. Each subpopulation occupies a distinct microanatomical niche and exhibits different drug susceptibility profiles.</p>
+
+<div class="eq-block">
+  <div class="eq-label">Equation S1 &mdash; Four-state bacterial dynamics ODE</div>
+  <span class="eq-line">
+    dB<sub>r</sub>/dt = g<sub>r</sub> &middot; B<sub>r</sub> &middot; (1 &minus; B<sub>T</sub>/K) &minus; k<sub>kill,r</sub> &middot; B<sub>r</sub> &minus; &mu;<sub>rn</sub> &middot; B<sub>r</sub> + &mu;<sub>nr</sub> &middot; B<sub>nr</sub> &minus; &phi;<sub>i</sub> &middot; B<sub>r</sub> + &phi;<sub>e</sub> &middot; B<sub>i</sub> &minus; &sigma;<sub>rp</sub> &middot; B<sub>r</sub> + &sigma;<sub>pr</sub> &middot; B<sub>p</sub> &minus; k<sub>immune,r</sub> &middot; B<sub>r</sub>
+  </span>
+  <span class="eq-line">
+    dB<sub>nr</sub>/dt = &mu;<sub>rn</sub> &middot; B<sub>r</sub> &minus; &mu;<sub>nr</sub> &middot; B<sub>nr</sub> &minus; k<sub>kill,nr</sub> &middot; B<sub>nr</sub> &minus; &sigma;<sub>np</sub> &middot; B<sub>nr</sub> + &sigma;<sub>pn</sub> &middot; B<sub>p</sub>
+  </span>
+  <span class="eq-line">
+    dB<sub>i</sub>/dt = &phi;<sub>i</sub> &middot; B<sub>r</sub> &minus; &phi;<sub>e</sub> &middot; B<sub>i</sub> &minus; k<sub>kill,i</sub> &middot; B<sub>i</sub> &minus; k<sub>immune,i</sub> &middot; B<sub>i</sub>
+  </span>
+  <span class="eq-line">
+    dB<sub>p</sub>/dt = &sigma;<sub>rp</sub> &middot; B<sub>r</sub> + &sigma;<sub>np</sub> &middot; B<sub>nr</sub> &minus; &sigma;<sub>pr</sub> &middot; B<sub>p</sub> &minus; &sigma;<sub>pn</sub> &middot; B<sub>p</sub> &minus; k<sub>kill,p</sub> &middot; B<sub>p</sub>
+  </span>
+</div>
+
+<p>where B<sub>T</sub> = B<sub>r</sub> + B<sub>nr</sub> + B<sub>i</sub> + B<sub>p</sub> is the total bacterial burden; g<sub>r</sub> is the logistic growth rate for replicating bacteria with carrying capacity K; &mu;<sub>rn</sub> and &mu;<sub>nr</sub> govern the bidirectional transition between replicating and non-replicating states; &phi;<sub>i</sub> and &phi;<sub>e</sub> represent macrophage uptake and release; &sigma;<sub>rp</sub>, &sigma;<sub>pr</sub>, &sigma;<sub>np</sub>, and &sigma;<sub>pn</sub> control persister switching; k<sub>kill,&middot;</sub> is the drug-mediated kill rate for each subpopulation (see SM2); and k<sub>immune,&middot;</sub> is the immune-mediated kill (see SM3).</p>
+
+<p>The model captures three key biological processes: (i) logistic growth limited by nutrient availability and spatial constraints within granulomas; (ii) bidirectional phenotypic switching between metabolic states, with replicating bacteria forming persisters and non-replicating organisms at rates calibrated to in vitro studies; and (iii) macrophage phagocytosis creating the intracellular compartment, where bacterial physiology and drug exposure differ from the extracellular milieu.</p>
+
+<div class="table-wrapper">
+<table class="param-table">
+  <caption>Table SM1. Bacterial dynamics default parameters.</caption>
+  <tr><th>Parameter</th><th>Symbol</th><th>Value</th><th>Unit</th><th>Source / rationale</th></tr>
+  <tr><td>g_r</td><td>g<sub>r</sub></td><td>0.03</td><td>day<sup>&minus;1</sup></td><td>~24 h doubling time (Gill et al. 2009)</td></tr>
+  <tr><td>K</td><td>K</td><td>10<sup>9</sup></td><td>CFU</td><td>Upper bound for cavitary disease</td></tr>
+  <tr><td>&mu;_rn</td><td>&mu;<sub>rn</sub></td><td>0.01</td><td>day<sup>&minus;1</sup></td><td>Replicating &rarr; non-replicating</td></tr>
+  <tr><td>&mu;_nr</td><td>&mu;<sub>nr</sub></td><td>0.005</td><td>day<sup>&minus;1</sup></td><td>Non-replicating &rarr; replicating</td></tr>
+  <tr><td>&phi;_i</td><td>&phi;<sub>i</sub></td><td>0.02</td><td>day<sup>&minus;1</sup></td><td>Macrophage uptake (phagocytosis)</td></tr>
+  <tr><td>&phi;_e</td><td>&phi;<sub>e</sub></td><td>0.005</td><td>day<sup>&minus;1</sup></td><td>Macrophage release (cell death/exocytosis)</td></tr>
+  <tr><td>&sigma;_rp</td><td>&sigma;<sub>rp</sub></td><td>0.001</td><td>day<sup>&minus;1</sup></td><td>Replicating &rarr; persister</td></tr>
+  <tr><td>&sigma;_pr</td><td>&sigma;<sub>pr</sub></td><td>0.0005</td><td>day<sup>&minus;1</sup></td><td>Persister &rarr; replicating (resuscitation)</td></tr>
+  <tr><td>&sigma;_np</td><td>&sigma;<sub>np</sub></td><td>0.001</td><td>day<sup>&minus;1</sup></td><td>Non-replicating &rarr; persister</td></tr>
+  <tr><td>&sigma;_pn</td><td>&sigma;<sub>pn</sub></td><td>0.0003</td><td>day<sup>&minus;1</sup></td><td>Persister &rarr; non-replicating</td></tr>
+  <tr><td>k_immune_r</td><td>k<sub>immune,r</sub></td><td>0.01</td><td>day<sup>&minus;1</sup></td><td>Baseline; overridden by dynamic model (SM3)</td></tr>
+  <tr><td>k_immune_i</td><td>k<sub>immune,i</sub></td><td>0.005</td><td>day<sup>&minus;1</sup></td><td>Baseline; overridden by dynamic model (SM3)</td></tr>
+</table>
+</div>
+
+<!-- ======================================== -->
+<!-- SM2: Emax Kill Model                     -->
+<!-- ======================================== -->
+<h2 id="sm2">SM2. Sigmoid E<sub>max</sub> Kill Model</h2>
+
+<p>Drug-mediated bacterial killing followed a sigmoid E<sub>max</sub> (Hill) model relating the free-drug concentration at the site of action to the kill rate for each drug&ndash;subpopulation pair:</p>
+
+<div class="eq-block">
+  <div class="eq-label">Equation S2 &mdash; Sigmoid E<sub>max</sub> kill rate</div>
+  <span class="eq-line">
+    k<sub>kill</sub>(C) = k<sub>max</sub> &middot; C<sup>&gamma;</sup> / (EC<sub>50</sub><sup>&gamma;</sup> + C<sup>&gamma;</sup>)
+  </span>
+</div>
+
+<p>where C is the free-drug concentration at the lesion site (computed per SM5), k<sub>max</sub> is the maximal kill rate (day<sup>&minus;1</sup>), EC<sub>50</sub> is the concentration producing half-maximal kill (&mu;g/mL), and &gamma; is the Hill coefficient governing curve steepness. Parameters were derived from the hollow fiber system model of tuberculosis (HFS-TB), macrophage infection assays, and caseous minimum bactericidal concentration (casMBC<sub>90</sub>) data, as detailed in Table S1 (Supplementary Tables).</p>
+
+<p>For multi-drug combinations, the total kill rate for subpopulation <i>s</i> was computed as the sum of individual drug kill rates:</p>
+
+<div class="eq-block">
+  <div class="eq-label">Equation S3 &mdash; Combination kill rate</div>
+  <span class="eq-line">
+    k<sub>kill,s</sub>(t) = &Sigma;<sub>d</sub> k<sub>max,d,s</sub> &middot; C<sub>d,s</sub>(t)<sup>&gamma;<sub>d,s</sub></sup> / (EC<sub>50,d,s</sub><sup>&gamma;<sub>d,s</sub></sup> + C<sub>d,s</sub>(t)<sup>&gamma;<sub>d,s</sub></sup>)
+  </span>
+</div>
+
+<p>where the sum runs over all drugs in the regimen. This additive formulation corresponds to the Bliss independence assumption when individual drug effects are small relative to k<sub>max</sub>; departures from additivity were assessed separately through the synergy frameworks described in SM7. The 24 parameter sets (6 drugs &times; 4 subpopulations) are tabulated in Supplementary Table S1, with provenance from Jayaram et al. (2004), Gumbo et al. (2007, 2009), Pieterman et al. (2021), Sarathy et al. (2018), Musuka et al. (2013), and Budak et al. (2025).</p>
+
+<!-- ======================================== -->
+<!-- SM3: Dynamic Immune Model                -->
+<!-- ======================================== -->
+<h2 id="sm3">SM3. Dynamic Immune Clearance Model</h2>
+
+<p>The immune model replaced constant kill rates with a dynamic capacity that scales inversely with total bacterial burden, capturing the biological principle that macrophages and T cells become saturated when fighting bacteria across multiple compartments simultaneously.</p>
+
+<div class="eq-block">
+  <div class="eq-label">Equation S4 &mdash; T-cell&ndash;mediated kill component</div>
+  <span class="eq-line">
+    k<sub>T</sub> = k<sub>immune,max</sub> &middot; T<sub>CD4</sub> / (T<sub>half</sub> + T<sub>CD4</sub>)
+  </span>
+</div>
+
+<div class="eq-block">
+  <div class="eq-label">Equation S5 &mdash; Macrophage-mediated kill component</div>
+  <span class="eq-line">
+    k<sub>M</sub>(B<sub>T</sub>) = k<sub>immune,max</sub> &middot; M<sub>activated</sub> / (1 + &alpha; &middot; B<sub>T</sub>)
+  </span>
+</div>
+
+<div class="eq-block">
+  <div class="eq-label">Equation S6 &mdash; Combined immune kill rate</div>
+  <span class="eq-line">
+    k<sub>immune</sub>(B<sub>T</sub>) = k<sub>T</sub> + k<sub>M</sub>(B<sub>T</sub>)
+  </span>
+</div>
+
+<p>The T-cell component (Eq. S4) follows Michaelis-Menten saturation kinetics, reflecting the finite cytokine-mediated killing capacity of CD4<sup>+</sup> T lymphocytes. The macrophage component (Eq. S5) decreases as total bacterial burden increases: when B<sub>T</sub> is high, macrophages are distributed across multiple foci and each bacterium receives less immune attention. As drugs clear B<sub>i</sub> and B<sub>p</sub>, the freed capacity concentrates on surviving populations (primarily B<sub>nr</sub> in caseum), implementing the &ldquo;immune-finishing&rdquo; mechanism described by Gideon et al.</p>
+
+<p>Macrophage activation was updated dynamically at each ODE timestep:</p>
+
+<div class="eq-block">
+  <div class="eq-label">Equation S7 &mdash; Dynamic macrophage activation</div>
+  <span class="eq-line">
+    M<sub>activated</sub>(t) = M<sub>baseline</sub> + 0.5 &middot; (1 &minus; M<sub>baseline</sub>) &middot; B<sub>T</sub> / (10<sup>6</sup> + B<sub>T</sub>)
+  </span>
+</div>
+
+<p>This saturating function ensures that macrophage activation rises with bacterial stimulation (innate immune priming) but plateaus, reflecting the maximum capacity of the monocyte-macrophage system.</p>
+
+<h3>Dormant-state clearance (NRP-2 sanctuary model).</h3>
+<p>Beyond the ODE-tracked subpopulations, a two-parameter model governed clearance of deeply dormant bacteria in the Wayne NRP-2 state, which are largely refractory to standard anti-tubercular drugs. The effective bacterial burden determining relapse was:</p>
+
+<div class="eq-block">
+  <div class="eq-label">Equation S8 &mdash; Dormant sanctuary clearance</div>
+  <span class="eq-line">
+    B<sub>effective</sub>(t) = B<sub>dormant,0</sub> &middot; exp[&minus;(k<sub>immune,dorm</sub> + f<sub>drug,dorm</sub> &middot; k<sub>drug</sub>) &middot; t]
+  </span>
+</div>
+
+<p>where k<sub>immune,dorm</sub> = 0.02269 day<sup>&minus;1</sup> and f<sub>drug,dorm</sub> = 0.04739, calibrated analytically from microbiological relapse ratios in Chang et al. (2024). The immune-mediated fraction of total dormant clearance was 61% (k<sub>immune,dorm</sub> / (k<sub>immune,dorm</sub> + f<sub>drug,dorm</sub> &middot; k<sub>drug</sub>)), with 39% drug-mediated.</p>
+
+<div class="table-wrapper">
+<table class="param-table">
+  <caption>Table SM2. Immune model parameters.</caption>
+  <tr><th>Parameter</th><th>Symbol</th><th>Value</th><th>Unit</th><th>Source / rationale</th></tr>
+  <tr><td>k_immune_max</td><td>k<sub>immune,max</sub></td><td>0.05</td><td>day<sup>&minus;1</sup></td><td>Calibrated to latent TB equilibrium</td></tr>
+  <tr><td>&alpha;</td><td>&alpha;</td><td>10<sup>&minus;7</sup></td><td>CFU<sup>&minus;1</sup></td><td>Burden dilution scaling</td></tr>
+  <tr><td>T_CD4</td><td>T<sub>CD4</sub></td><td>500</td><td>cells/&mu;L</td><td>Immunocompetent adult</td></tr>
+  <tr><td>T_half</td><td>T<sub>half</sub></td><td>300</td><td>cells/&mu;L</td><td>Half-saturation for T-cell kill</td></tr>
+  <tr><td>M_baseline</td><td>M<sub>baseline</sub></td><td>0.30</td><td>&mdash;</td><td>30% activated at steady state</td></tr>
+  <tr><td>B_containment</td><td>B<sub>contain</sub></td><td>10<sup>4</sup></td><td>CFU</td><td>Immune containment threshold</td></tr>
+  <tr><td>&sigma;_react</td><td>&sigma;<sub>reactivation</sub></td><td>0.001</td><td>day<sup>&minus;1</sup></td><td>Caseum emergence rate</td></tr>
+  <tr><td>k_immune_dorm</td><td>k<sub>immune,dorm</sub></td><td>0.02269</td><td>day<sup>&minus;1</sup></td><td>Calibrated to Chang et al. 2024</td></tr>
+  <tr><td>f_drug_dorm</td><td>f<sub>drug,dorm</sub></td><td>0.04739</td><td>&mdash;</td><td>Calibrated to Chang et al. 2024</td></tr>
+</table>
+</div>
+
+<!-- ======================================== -->
+<!-- SM4: Pharmacokinetic Models              -->
+<!-- ======================================== -->
+<h2 id="sm4">SM4. Pharmacokinetic Models</h2>
+
+<h3>Standard two-compartment model.</h3>
+<p>Each drug (isoniazid, rifampicin, pyrazinamide, moxifloxacin, ethambutol) was modeled using a two-compartment framework with first-order absorption:</p>
+
+<div class="eq-block">
+  <div class="eq-label">Equation S9 &mdash; Two-compartment PK ODE</div>
+  <span class="eq-line">
+    dA<sub>gut</sub>/dt = &minus;k<sub>a</sub> &middot; A<sub>gut</sub>
+  </span>
+  <span class="eq-line">
+    dA<sub>central</sub>/dt = k<sub>a</sub> &middot; A<sub>gut</sub> &minus; (CL/V<sub>c</sub>) &middot; A<sub>central</sub> &minus; Q &middot; (A<sub>central</sub>/V<sub>c</sub> &minus; A<sub>peripheral</sub>/V<sub>p</sub>)
+  </span>
+  <span class="eq-line">
+    dA<sub>peripheral</sub>/dt = Q &middot; (A<sub>central</sub>/V<sub>c</sub> &minus; A<sub>peripheral</sub>/V<sub>p</sub>)
+  </span>
+</div>
+
+<p>where A<sub>gut</sub>, A<sub>central</sub>, and A<sub>peripheral</sub> are drug amounts (mg) in each compartment; k<sub>a</sub> is the first-order absorption rate constant; CL is total clearance; V<sub>c</sub> and V<sub>p</sub> are central and peripheral volumes of distribution; and Q is intercompartmental clearance. Plasma concentration was C<sub>plasma</sub> = A<sub>central</sub>/V<sub>c</sub>. When Q = 0 (or V<sub>p</sub> = 0), the model reduced to a one-compartment system.</p>
+
+<p>Multiple dosing was implemented through preset-time callbacks at each dosing interval &tau;: at dose times t = &tau;, 2&tau;, &hellip;, (n&minus;1)&tau;, the amount A<sub>gut</sub> was increased by F &times; dose, where F is the oral bioavailability. The first dose was supplied through the initial condition u<sub>0</sub> = [F &middot; dose, 0, 0].</p>
+
+<h3>Rifapentine PK with auto-induction and dose-dependent bioavailability.</h3>
+<p>Rifapentine exhibited two pharmacokinetic complexities not shared by other drugs in the regimen:</p>
+
+<p><b>(i) Dose-dependent bioavailability.</b> Oral bioavailability decreased with increasing dose, consistent with saturable absorption:</p>
+
+<div class="eq-block">
+  <div class="eq-label">Equation S10 &mdash; RPT dose-dependent bioavailability</div>
+  <span class="eq-line">
+    F(dose) = F<sub>ref</sub> + F<sub>slope</sub> &middot; (dose &minus; dose<sub>ref</sub>) / 100
+  </span>
+</div>
+
+<p>where F<sub>ref</sub> = 0.70 at the reference dose of 300 mg, and F<sub>slope</sub> = &minus;0.025 per 100 mg increase (Savic et al. 2017). At the Study 31 dose of 1200 mg, this yielded F = 0.775 (with the positive contribution from high-fat food formulation).</p>
+
+<p><b>(ii) CYP3A4-mediated auto-induction.</b> Rifapentine induced its own metabolism via CYP3A4 upregulation, with clearance increasing linearly from the single-dose value to the steady-state value over an induction period:</p>
+
+<div class="eq-block">
+  <div class="eq-label">Equation S11 &mdash; RPT time-varying clearance</div>
+  <span class="eq-line">
+    CL(t) = CL<sub>single</sub> + clamp(t / t<sub>induction</sub>, 0, 1) &middot; (CL<sub>ss</sub> &minus; CL<sub>single</sub>)
+  </span>
+</div>
+
+<p>where CL<sub>single</sub> = 1.18 L/h (single-dose clearance), CL<sub>ss</sub> = 2.10 L/h (steady-state clearance after full induction), and t<sub>induction</sub> = 336 h (14 days to complete induction). The resulting steady-state AUC<sub>0&ndash;24</sub> was 462.8 &mu;g&middot;h/mL with a terminal half-life of 13.5 h, matching the population PK analysis of Savic et al.</p>
+
+<p>The rifapentine ODE combined Equations S10 and S11 into a one-compartment model with time-varying clearance:</p>
+
+<div class="eq-block">
+  <div class="eq-label">Equation S12 &mdash; RPT one-compartment ODE</div>
+  <span class="eq-line">
+    dA<sub>gut</sub>/dt = &minus;k<sub>a</sub> &middot; A<sub>gut</sub>
+  </span>
+  <span class="eq-line">
+    dA<sub>central</sub>/dt = k<sub>a</sub> &middot; A<sub>gut</sub> &minus; (CL(t) / V<sub>c</sub>) &middot; A<sub>central</sub>
+  </span>
+</div>
+
+<!-- ======================================== -->
+<!-- SM5: Lesion Penetration PK               -->
+<!-- ======================================== -->
+<h2 id="sm5">SM5. Lesion Penetration Pharmacokinetics</h2>
+
+<p>Drug distribution from systemic circulation into four distinct TB lesion compartments was modeled using tissue-to-plasma partition coefficients derived from MALDI mass spectrometry imaging data:</p>
+
+<div class="eq-block">
+  <div class="eq-label">Equation S13 &mdash; Lesion free-drug concentration</div>
+  <span class="eq-line">
+    C<sub>free,tissue</sub>(t) = C<sub>plasma</sub>(t) &times; f<sub>u</sub> &times; K<sub>p</sub>
+  </span>
+</div>
+
+<p>where C<sub>plasma</sub>(t) is the systemic total plasma concentration from the PK model (SM4), f<sub>u</sub> is the unbound fraction in plasma, and K<sub>p</sub> is the tissue-to-plasma partition coefficient on a free-drug basis. This equilibrium distribution model assumes rapid equilibration relative to the drug elimination half-life.</p>
+
+<p>Four granuloma compartments were modeled, each mapped to one or more bacterial subpopulations:</p>
+
+<div class="table-wrapper">
+<table class="param-table">
+  <caption>Table SM3. Lesion compartment&ndash;bacterial subpopulation mapping.</caption>
+  <tr><th>Lesion compartment</th><th>Biological description</th><th>Bacterial subpopulation(s)</th></tr>
+  <tr><td style="font-family:var(--sans)">Cellular granuloma</td><td>Vascularized, immune-active rim with organized macrophage layers</td><td>B<sub>r</sub> (replicating)</td></tr>
+  <tr><td style="font-family:var(--sans)">Cavity wall</td><td>Fibrotic capsule surrounding cavitary lesions; some vascularity</td><td>B<sub>r</sub> (replicating)</td></tr>
+  <tr><td style="font-family:var(--sans)">Caseum core</td><td>Avascular necrotic center; acidic pH, low oxygen; passive diffusion only</td><td>B<sub>nr</sub> (non-replicating)</td></tr>
+  <tr><td style="font-family:var(--sans)">Macrophage interior</td><td>Phagolysosome; acidic pH; active drug accumulation for some agents</td><td>B<sub>i</sub> (intracellular), B<sub>p</sub> (persister)</td></tr>
+</table>
+</div>
+
+<p>All penetration coefficients were sourced from MALDI-MSI studies: Sarathy et al. (Sci Transl Med 2018) for rifamycin lesion penetration, Prideaux et al. (Nat Med 2015) for drug distribution in human surgical specimens, Zimmerman et al. (AAC 2017) for ethambutol partitioning, and Sarathy et al. (AAC 2019) for fluoroquinolone penetration. Complete K<sub>p</sub> and f<sub>u</sub> values for all drug&ndash;compartment pairs are given in Supplementary Table S2.</p>
+
+<!-- ======================================== -->
+<!-- SM6: Virtual Population                  -->
+<!-- ======================================== -->
+<h2 id="sm6">SM6. Virtual Population Generation</h2>
+
+<p>A 10,000-patient virtual population was generated by Latin hypercube sampling (LHS) to propagate pharmacokinetic and pharmacodynamic variability through the model. The LHS design was optimized using 100 iterations of the maximin criterion to ensure uniform coverage of the parameter space.</p>
+
+<h3>Sampling procedure.</h3>
+<p>For each of <i>n</i> parameters, the LHS algorithm divided the marginal distribution into <i>N</i> = 10,000 equiprobable intervals and sampled exactly one value from each, ensuring that no region of the parameter space was over- or under-represented. The Latin hypercube plan was then scaled to the target marginal distributions:</p>
+
+<div class="eq-block">
+  <div class="eq-label">Equation S14 &mdash; LHS quantile mapping</div>
+  <span class="eq-line">
+    &theta;<sub>i,j</sub> = F<sub>j</sub><sup>&minus;1</sup>(u<sub>i,j</sub>)
+  </span>
+</div>
+
+<p>where &theta;<sub>i,j</sub> is the value of parameter <i>j</i> for virtual patient <i>i</i>, F<sub>j</sub><sup>&minus;1</sup> is the inverse cumulative distribution function for parameter <i>j</i>, and u<sub>i,j</sub> is the LHS sample from the unit hypercube. Three distribution types were supported:</p>
+
+<ul style="margin: 0.3rem 0 1rem 0; padding-left: 1.8rem; font-size: 14.5px;">
+  <li><b>Normal</b> (truncated): PK clearances, volumes&mdash;truncated to [min, max] to exclude physiologically implausible values</li>
+  <li><b>Log-normal</b> (truncated): EC<sub>50</sub> values, K<sub>p</sub> ratios&mdash;log-transformed with &mu;<sub>log</sub> = ln(&mu;<sup>2</sup>/&radic;(&sigma;<sup>2</sup> + &mu;<sup>2</sup>)) and &sigma;<sub>log</sub> = &radic;(ln(1 + &sigma;<sup>2</sup>/&mu;<sup>2</sup>))</li>
+  <li><b>Bernoulli</b>: adherence (daily probability of taking medication, mean = 0.93)</li>
+</ul>
+
+<h3>Plausibility filtering.</h3>
+<p>After simulation of all 10,000 patients under all four regimens (HRZE, HPMZ, HPZ, REMoxTB; 40,000 total simulations), population-level plausibility constraints were applied to the HRZE arm as the calibrated reference:</p>
+
+<ul style="margin: 0.3rem 0 1rem 0; padding-left: 1.8rem; font-size: 14.5px;">
+  <li>Week-8 sputum conversion rate: 75&ndash;95% (clinical range)</li>
+  <li>12-month unfavorable outcome rate: 5&ndash;20% (clinical range)</li>
+</ul>
+
+<h3>Relapse probability decomposition.</h3>
+<p>Total unfavorable outcome probability for each virtual patient combined microbiological relapse (from the dormant-sanctuary model, Eq. S8) with a data-derived non-microbiological component:</p>
+
+<div class="eq-block">
+  <div class="eq-label">Equation S15 &mdash; Relapse decomposition</div>
+  <span class="eq-line">
+    P<sub>total</sub> = P<sub>micro</sub> + (1 &minus; P<sub>micro</sub>) &middot; P<sub>non-micro</sub>
+  </span>
+</div>
+
+<p>where P<sub>micro</sub> = 1 if B<sub>effective</sub>(12 months) &gt; B<sub>detect</sub> (500 CFU), and P<sub>non-micro</sub> was derived from Chang et al. (2024) event decomposition (HRZE 11.5%, HPMZ 9.8%, HPZ 8.2%). The non-microbiological component accounts for loss to follow-up, treatment failure due to non-adherence, and protocol-defined unfavorable outcomes not attributable to bacteriological relapse.</p>
+
+<!-- ======================================== -->
+<!-- SM7: Synergy Frameworks                  -->
+<!-- ======================================== -->
+<h2 id="sm7">SM7. Synergy Assessment Frameworks</h2>
+
+<h3>Bliss independence.</h3>
+<p>For each pair of drugs (d<sub>1</sub>, d<sub>2</sub>) within a regimen, the expected combination effect under the null hypothesis of independent action was:</p>
+
+<div class="eq-block">
+  <div class="eq-label">Equation S16 &mdash; Bliss expected effect</div>
+  <span class="eq-line">
+    E<sub>Bliss</sub> = E<sub>d1</sub> + E<sub>d2</sub> &minus; E<sub>d1</sub> &middot; E<sub>d2</sub>
+  </span>
+</div>
+
+<p>where E<sub>d1</sub> and E<sub>d2</sub> are the fractional kill effects of each drug alone. The synergy index quantified departure from independence:</p>
+
+<div class="eq-block">
+  <div class="eq-label">Equation S17 &mdash; Bliss synergy index</div>
+  <span class="eq-line">
+    SI = (E<sub>obs</sub> &minus; E<sub>Bliss</sub>) / E<sub>Bliss</sub>
+  </span>
+</div>
+
+<p>with SI &gt; 0.1 indicating synergy, SI &lt; &minus;0.1 indicating sub-additivity, and intermediate values indicating additivity. Synergy indices were computed for all six drug pairs in each regimen across four bacterial subpopulations (48 total comparisons).</p>
+
+<h3>Chou-Talalay combination index.</h3>
+<p>The median-effect equation (Chou and Talalay, 1984) was used to compute the combination index (CI) for each regimen at the observed fractional effect level:</p>
+
+<div class="eq-block">
+  <div class="eq-label">Equation S18 &mdash; Chou-Talalay combination index</div>
+  <span class="eq-line">
+    CI = &Sigma;<sub>i</sub> C<sub>i</sub> / D<sub>x,i</sub>
+  </span>
+</div>
+
+<p>where C<sub>i</sub> is the concentration of drug <i>i</i> in the combination, and D<sub>x,i</sub> is the single-agent concentration producing the same fractional effect f<sub>a</sub>:</p>
+
+<div class="eq-block">
+  <div class="eq-label">Equation S19 &mdash; Median-effect equation (inverted)</div>
+  <span class="eq-line">
+    D<sub>x,i</sub> = D<sub>m,i</sub> &middot; (f<sub>a</sub> / (1 &minus; f<sub>a</sub>))<sup>1/m<sub>i</sub></sup>
+  </span>
+</div>
+
+<p>where D<sub>m,i</sub> is the median-effect dose (EC<sub>50</sub>) and m<sub>i</sub> is the Hill coefficient for drug <i>i</i>. Classical interpretation assigns CI &lt; 1 as synergy and CI &gt; 1 as antagonism. However, for four-drug regimens where multiple drugs compete for the same bactericidal endpoint, CI &gt; 1 reflects E<sub>max</sub> ceiling saturation rather than true pharmacological antagonism. This is consistent with HFS-TB findings from Drusano et al. (2010), who reported that the rifampicin&ndash;moxifloxacin combination was synergistic for resistance suppression but sub-additive for cell kill. Accordingly, CI values for n &ge; 3 drugs were relabeled as &ldquo;sub-additive (E<sub>max</sub> ceiling)&rdquo; rather than &ldquo;antagonism.&rdquo;</p>
+
+<!-- ======================================== -->
+<!-- SM8: Resistance Emergence                -->
+<!-- ======================================== -->
+<h2 id="sm8">SM8. Resistance Emergence Model</h2>
+
+<h3>Mutant selection window analysis.</h3>
+<p>For each drug, the time-averaged free-drug concentration profile was evaluated against MIC and MPC thresholds using trapezoidal integration to compute three fractions of the dosing interval:</p>
+
+<div class="eq-block">
+  <div class="eq-label">Equation S20 &mdash; MSW fractions</div>
+  <span class="eq-line">
+    f<sub>MSW</sub> = (1/&tau;) &middot; &int;<sub>0</sub><sup>&tau;</sup> 𝟙[MIC &lt; C<sub>free</sub>(t) &lt; MPC] dt
+  </span>
+  <span class="eq-line">
+    f<sub>&gt;MPC</sub> = (1/&tau;) &middot; &int;<sub>0</sub><sup>&tau;</sup> 𝟙[C<sub>free</sub>(t) &ge; MPC] dt
+  </span>
+  <span class="eq-line">
+    f<sub>&lt;MIC</sub> = (1/&tau;) &middot; &int;<sub>0</sub><sup>&tau;</sup> 𝟙[C<sub>free</sub>(t) &lt; MIC] dt
+  </span>
+</div>
+
+<p>where &tau; is the dosing interval and 𝟙[&middot;] is the indicator function. A larger f<sub>MSW</sub> indicates a greater proportion of the dosing interval during which resistant mutants are selectively amplified while wild-type growth is inhibited. The analysis was performed on a free-drug basis in both plasma and tissue compartments.</p>
+
+<h3>Stochastic resistance emergence.</h3>
+<p>A branching-process model estimated resistance emergence probability using EBA-calibrated bacterial decline curves and drug-specific mutation rates:</p>
+
+<div class="table-wrapper">
+<table class="param-table">
+  <caption>Table SM4. Mutation rate parameters for resistance emergence.</caption>
+  <tr><th>Parameter</th><th>Target gene</th><th>Drug(s) affected</th><th>Mutation rate</th><th>Source</th></tr>
+  <tr><td>&mu;_rpoB</td><td><i>rpoB</i></td><td>Rifamycins (RIF, RPT)</td><td>10<sup>&minus;8</sup></td><td>David 1970; Ford 2013</td></tr>
+  <tr><td>&mu;_gyrA</td><td><i>gyrA</i></td><td>Fluoroquinolones (MOX)</td><td>10<sup>&minus;7</sup></td><td>Aubry 2006; Pantel 2012</td></tr>
+  <tr><td>&mu;_katG</td><td><i>katG</i></td><td>Isoniazid</td><td>10<sup>&minus;8</sup></td><td>David 1970; Ford 2013</td></tr>
+  <tr><td>&mu;_embB</td><td><i>embB</i></td><td>Ethambutol</td><td>10<sup>&minus;7</sup></td><td>Srivastava 2010</td></tr>
+  <tr><td style="font-family:var(--sans)">Fitness cost</td><td>&mdash;</td><td>All</td><td>10%</td><td>Gagneux 2006</td></tr>
+  <tr><td style="font-family:var(--sans)">Detection threshold</td><td>&mdash;</td><td>All</td><td>1,000 CFU</td><td>Operational limit</td></tr>
+</table>
+</div>
+
+<p>Drug-specific effective bacterial populations were used: pyrazinamide resistance mutations were restricted to the 10% acidic-niche subpopulation where PZA is active. Clone establishment followed a branching process with stochastic extinction probability dependent on net growth rate (growth minus drug-kill minus immune-kill minus fitness cost). Simulations were run for 1,000 virtual patients per regimen.</p>
+
+<!-- ======================================== -->
+<!-- SM9: Global Sensitivity Analysis         -->
+<!-- ======================================== -->
+<h2 id="sm9">SM9. Global Sensitivity Analysis</h2>
+
+<p>Three complementary sensitivity methods were applied to characterize model behavior across 57 parameter dimensions:</p>
+
+<h3>Sobol&rsquo; variance decomposition.</h3>
+<p>First-order and total-effect Sobol&rsquo; indices were estimated using the Sobol&rsquo; method with 100 bootstrap replicates for confidence intervals. First-order indices (S<sub>1,i</sub>) quantify the fraction of output variance attributable to each parameter alone; total-effect indices (S<sub>T,i</sub>) include interaction terms. The output metric was microbiological relapse probability (P<sub>micro</sub>).</p>
+
+<h3>Morris elementary effects screening.</h3>
+<p>The Morris method used 10 trajectory designs with a design matrix length of 10, computing the mean (&mu;*) and standard deviation (&sigma;) of elementary effects for each parameter. Parameters with high &mu;* are influential on average; high &sigma; indicates non-linear effects or interactions. This method efficiently identified the 10&ndash;15 most influential parameters from the 57-dimensional space for more detailed investigation.</p>
+
+<h3>Partial rank correlation coefficients.</h3>
+<p>PRCC was computed from the 500-sample Latin hypercube uncertainty analysis (script 15) using rank-transformed variables. PRCC values near &plusmn;1 indicate strong monotonic associations between parameters and outputs after controlling for all other parameters. Key findings: k<sub>immune,dorm</sub> (PRCC = 0.88), k<sub>max,RPT,persist</sub> (PRCC = &minus;0.83), and f<sub>drug,dorm</sub> (PRCC = &minus;0.64) were the top three drivers of P<sub>micro</sub> variance.</p>
+
+<!-- ======================================== -->
+<!-- SM10: Software Implementation            -->
+<!-- ======================================== -->
+<h2 id="sm10">SM10. Software Implementation</h2>
+
+<p>All simulations were implemented in Julia (v1.10) using the DifferentialEquations.jl ecosystem with the Tsit5 (Tsitouras 5th-order Runge-Kutta) explicit solver. Solver tolerances were set to reltol = 10<sup>&minus;8</sup> and abstol = 10<sup>&minus;10</sup>. Multiple dosing used preset-time callbacks (PresetTimeCallback from DiffEqCallbacks.jl). Latin hypercube sampling used the LatinHypercubeSampling.jl package with maximin optimization. Global sensitivity analysis used GlobalSensitivity.jl (Sobol&rsquo; and Morris methods). Statistical analysis and figure generation were performed in R (v4.3). All model code, parameter files, and simulation scripts are available at https://github.com/Docroygit/tb-qsp.</p>
+
+<!-- ======================================== -->
+<!-- Supplementary Figures                    -->
+<!-- ======================================== -->
+<hr class="section-divider">
+
+<h2 id="sf">Supplementary Figures</h2>
+
+<div class="fig-legend">
+  <div class="fig-title">Figure S1. Steady-state plasma PK profiles for all six drugs.</div>
+  <p>Simulated plasma concentration&ndash;time profiles over one dosing interval at steady state for isoniazid (300 mg daily), rifapentine (1200 mg daily), rifampicin (600 mg daily), moxifloxacin (400 mg daily), pyrazinamide (1500 mg daily), and ethambutol (1100 mg daily). Dashed horizontal lines indicate MIC and MPC thresholds for each drug. Rifapentine profile reflects dose-dependent bioavailability (F = 0.775 at 1200 mg) and auto-induction (CL<sub>ss</sub> = 2.10 L/h). Shaded regions denote the mutant selection window (between MIC and MPC). Generated from R analysis script <code>analysis/pk_comparison.R</code>.</p>
+</div>
+
+<div class="fig-legend">
+  <div class="fig-title">Figure S2. Lesion penetration comparison across granuloma compartments.</div>
+  <p>Free-drug concentration ratios (C<sub>free,tissue</sub>/MIC) for all drugs in HPMZ and HRZE across four granuloma compartments (cellular granuloma, cavity wall, caseum core, macrophage interior). Bars above the dashed line at ratio = 1 indicate supra-MIC concentrations. Notable features: (i) rifapentine caseum penetration is limited (K<sub>p</sub> &times; f<sub>u</sub> = 0.006) despite high plasma concentrations; (ii) moxifloxacin achieves 20-fold macrophage accumulation; (iii) ethambutol does not attain supra-MPC concentrations in any compartment. Data from MALDI-MSI sources: Sarathy et al. 2018, Prideaux et al. 2015, Zimmerman et al. 2017. Generated from R analysis script <code>analysis/granuloma_spatial.R</code>.</p>
+</div>
+
+<div class="fig-legend">
+  <div class="fig-title">Figure S3. HRZE bacterial subpopulation trajectories (calibration reference).</div>
+  <p>Time course of all four bacterial subpopulations (B<sub>r</sub>, B<sub>nr</sub>, B<sub>i</sub>, B<sub>p</sub>) during 6-month HRZE treatment and 12-month post-treatment follow-up. Vertical dashed line marks end of treatment (day 182). Key calibration targets annotated: EBA<sub>0&ndash;2d</sub> = 0.295 and EBA<sub>2&ndash;14d</sub> = 0.235 log<sub>10</sub> CFU/mL/day (Gate 2); sputum conversion at week 6.6 (Gate 3); no relapse at 12-month follow-up. This figure serves as the calibrated baseline against which HPMZ predictions (Figure S4) are compared. Generated from R analysis script <code>analysis/pk_comparison.R</code>.</p>
+</div>
+
+<div class="fig-legend">
+  <div class="fig-title">Figure S4. HPMZ forward prediction &mdash; Gate 4 bacterial dynamics.</div>
+  <p>Time course of all four bacterial subpopulations under 4-month HPMZ treatment (day 0&ndash;119) and 12-month follow-up (to day 484), run as a pure forward prediction with no parameter refitting from HRZE calibration. Vertical dashed line marks end of treatment (day 119). EBA<sub>0&ndash;2d</sub> = 0.426, EBA<sub>2&ndash;14d</sub> = 0.283 log<sub>10</sub>/day. B<sub>p</sub> reaches 1 CFU at day 119 (month 4) versus 2,578 CFU for HRZE at the same timepoint. B<sub>total</sub> at end of treatment = 4.64 &times; 10<sup>&minus;7</sup> CFU. No relapse during 12-month follow-up. Generated from simulation script <code>scripts/02_bacterial_dynamics.jl</code>.</p>
+</div>
+
+<div class="fig-legend">
+  <div class="fig-title">Figure S5. Four-regimen comparison of bacterial trajectories.</div>
+  <p>Overlay of total bacterial burden (B<sub>total</sub>) trajectories for HRZE (6-month), HPMZ (4-month), HPZ (4-month, negative control without moxifloxacin), and REMoxTB (4-month, rifampicin-based) regimens. Treatment duration for each regimen is indicated by the shaded region. Key observations: (i) HPMZ achieves the steepest initial decline; (ii) HPZ shows delayed clearance of intracellular bacteria (the moxifloxacin ablation effect); (iii) REMoxTB, despite containing moxifloxacin, shows higher end-of-treatment burden due to rifampicin&rsquo;s shorter half-life; (iv) HRZE achieves comparable 12-month outcomes despite slower initial kinetics due to longer treatment duration. Generated from R analysis of four-regimen simulation outputs.</p>
+</div>
+
+<div class="fig-legend">
+  <div class="fig-title">Figure S6. Virtual population outcomes across 10,000 patients.</div>
+  <p>(<b>A</b>) Distribution of end-of-treatment dormant bacterial burden (B<sub>effective</sub>) across 10,000 virtual patients for each regimen, plotted on log<sub>10</sub> scale. Dashed vertical line at 500 CFU indicates the detection threshold above which microbiological relapse is called. (<b>B</b>) Predicted versus observed unfavorable outcome rates for all four regimens with 95% simulation confidence intervals. HRZE is the calibrated reference; HPMZ and HPZ are forward predictions; REMoxTB is a fully free prediction. (<b>C</b>) Sputum conversion curves showing the fraction of virtual patients achieving culture negativity over time. HPMZ achieves 92.0% week-8 conversion versus 79.6% for HRZE. Generated from R analysis of VPop v9d simulation outputs (<code>scripts/07c_vpop_v9d_dormant_only.jl</code>).</p>
+</div>
+
+<div class="note">
+  <p>All R analysis scripts and Julia simulation scripts are available at <a href="https://github.com/Docroygit/tb-qsp" target="_blank">https://github.com/Docroygit/tb-qsp</a>. Supplementary Tables S1&ndash;S5 are provided in the accompanying Supplementary Tables document.</p>
+</div>
