@@ -10,3 +10,12 @@ __pycache__/
 ~$*
 .DS_Store
 Thumbs.db
+
+# Manuscript and supplementary materials (kept locally, not in repo)
+docs/manuscript_aac.*
+docs/supplementary_methods.*
+docs/supplementary_tables.*
+Literature/
+*.docx
+results/figures/*.pdf
+results/figures/*.png
