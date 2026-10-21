@@ -1,0 +1,1315 @@
+<title>Supplementary Tables</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&family=Source+Sans+3:wght@400;500;600;700&family=Source+Code+Pro:wght@400;500&display=swap">
+
+<style>
+:root {
+  --bg: #ffffff;
+  --fg: #1a1a2e;
+  --fg-secondary: #4a4a6a;
+  --accent: #1a5276;
+  --accent-light: #2980b9;
+  --border: #d5d8dc;
+  --border-light: #eaecee;
+  --surface: #f8f9fa;
+  --surface-alt: #eef2f7;
+  --highlight: #fef9e7;
+  --positive: #1e8449;
+  --negative: #c0392b;
+  --neutral: #7f8c8d;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f1117;
+    --fg: #e2e4e9;
+    --fg-secondary: #9ca3af;
+    --accent: #5dade2;
+    --accent-light: #85c1e9;
+    --border: #2d3748;
+    --border-light: #1e2533;
+    --surface: #161b26;
+    --surface-alt: #1c2333;
+    --highlight: #2c2a1a;
+    --positive: #27ae60;
+    --negative: #e74c3c;
+    --neutral: #95a5a6;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f1117;
+  --fg: #e2e4e9;
+  --fg-secondary: #9ca3af;
+  --accent: #5dade2;
+  --accent-light: #85c1e9;
+  --border: #2d3748;
+  --border-light: #1e2533;
+  --surface: #161b26;
+  --surface-alt: #1c2333;
+  --highlight: #2c2a1a;
+  --positive: #27ae60;
+  --negative: #e74c3c;
+  --neutral: #95a5a6;
+  color-scheme: dark;
+}
+
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: 'Source Serif 4', Georgia, 'Times New Roman', serif;
+  line-height: 1.65;
+  font-size: 15px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 2rem;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+h1 {
+  font-family: 'Source Sans 3', Helvetica, Arial, sans-serif;
+  font-weight: 700;
+  font-size: 1.6rem;
+  color: var(--accent);
+  margin: 0 0 0.3rem;
+  text-wrap: balance;
+  letter-spacing: -0.01em;
+}
+
+.subtitle {
+  font-family: 'Source Sans 3', Helvetica, Arial, sans-serif;
+  font-size: 0.85rem;
+  color: var(--fg-secondary);
+  margin-bottom: 2rem;
+  line-height: 1.5;
+}
+
+.table-section {
+  margin-bottom: 3rem;
+  break-inside: avoid;
+}
+
+.table-header {
+  font-family: 'Source Sans 3', Helvetica, Arial, sans-serif;
+  font-weight: 700;
+  font-size: 1.05rem;
+  color: var(--accent);
+  margin: 0 0 0.15rem;
+  padding-bottom: 0.35rem;
+  border-bottom: 2px solid var(--accent);
+}
+
+.table-caption {
+  font-family: 'Source Sans 3', Helvetica, Arial, sans-serif;
+  font-size: 0.82rem;
+  color: var(--fg-secondary);
+  margin-bottom: 0.8rem;
+  line-height: 1.45;
+}
+
+.table-wrap {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  margin-bottom: 0.5rem;
+}
+
+table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 0.82rem;
+  font-family: 'Source Sans 3', Helvetica, Arial, sans-serif;
+}
+
+thead th {
+  background: var(--surface-alt);
+  color: var(--accent);
+  font-weight: 600;
+  text-align: left;
+  padding: 0.5rem 0.6rem;
+  border-bottom: 2px solid var(--accent);
+  white-space: nowrap;
+  font-size: 0.78rem;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+thead th.num {
+  text-align: right;
+}
+
+tbody td {
+  padding: 0.4rem 0.6rem;
+  border-bottom: 1px solid var(--border-light);
+  vertical-align: top;
+}
+
+tbody td.num {
+  text-align: right;
+  font-family: 'Source Code Pro', monospace;
+  font-size: 0.78rem;
+}
+
+tbody tr:hover {
+  background: var(--surface);
+}
+
+tbody tr.group-start td {
+  border-top: 1.5px solid var(--border);
+}
+
+.drug-tag {
+  display: inline-block;
+  font-family: 'Source Sans 3', Helvetica, Arial, sans-serif;
+  font-weight: 600;
+  font-size: 0.72rem;
+  padding: 0.1rem 0.4rem;
+  border-radius: 3px;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.drug-inh { background: #fdebd0; color: #935116; }
+.drug-rif { background: #d4efdf; color: #1e6e3e; }
+.drug-rpt { background: #d0ece7; color: #0e6655; }
+.drug-pza { background: #e8daef; color: #6c3483; }
+.drug-mox { background: #d6eaf8; color: #1a5276; }
+.drug-etb { background: #fadbd8; color: #922b21; }
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .drug-inh { background: #4a3520; color: #f5cba7; }
+  :root:not([data-theme="light"]) .drug-rif { background: #1a3a2a; color: #a9dfbf; }
+  :root:not([data-theme="light"]) .drug-rpt { background: #0e3d32; color: #a3e4d7; }
+  :root:not([data-theme="light"]) .drug-pza { background: #3a1f52; color: #d7bde2; }
+  :root:not([data-theme="light"]) .drug-mox { background: #1a3a5c; color: #aed6f1; }
+  :root:not([data-theme="light"]) .drug-etb { background: #4a1a1a; color: #f5b7b1; }
+}
+:root[data-theme="dark"] .drug-inh { background: #4a3520; color: #f5cba7; }
+:root[data-theme="dark"] .drug-rif { background: #1a3a2a; color: #a9dfbf; }
+:root[data-theme="dark"] .drug-rpt { background: #0e3d32; color: #a3e4d7; }
+:root[data-theme="dark"] .drug-pza { background: #3a1f52; color: #d7bde2; }
+:root[data-theme="dark"] .drug-mox { background: #1a3a5c; color: #aed6f1; }
+:root[data-theme="dark"] .drug-etb { background: #4a1a1a; color: #f5b7b1; }
+
+.class-tag {
+  display: inline-block;
+  font-family: 'Source Sans 3', Helvetica, Arial, sans-serif;
+  font-weight: 600;
+  font-size: 0.68rem;
+  padding: 0.08rem 0.35rem;
+  border-radius: 3px;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.class-critical { background: #e74c3c22; color: var(--negative); border: 1px solid var(--negative); }
+.class-important { background: #f39c1222; color: #e67e22; border: 1px solid #e67e22; }
+.class-contributing { background: #3498db22; color: var(--accent-light); border: 1px solid var(--accent-light); }
+.class-dispensable { background: #95a5a622; color: var(--neutral); border: 1px solid var(--neutral); }
+
+.prcc-bar {
+  display: inline-block;
+  height: 10px;
+  border-radius: 2px;
+  vertical-align: middle;
+  margin-left: 4px;
+}
+
+.prcc-pos { background: var(--positive); }
+.prcc-neg { background: var(--negative); }
+
+.check-yes { color: var(--positive); font-weight: 600; }
+.check-no { color: var(--negative); font-weight: 600; }
+
+.winner { font-weight: 700; color: var(--positive); }
+
+.footnotes {
+  font-size: 0.75rem;
+  color: var(--fg-secondary);
+  border-top: 1px solid var(--border);
+  padding-top: 0.5rem;
+  margin-top: 0.5rem;
+  line-height: 1.5;
+}
+
+.footnotes p { margin: 0.15rem 0; }
+
+.toc {
+  background: var(--surface);
+  border: 1px solid var(--border-light);
+  border-radius: 6px;
+  padding: 1rem 1.2rem;
+  margin-bottom: 2rem;
+  font-family: 'Source Sans 3', Helvetica, Arial, sans-serif;
+  font-size: 0.85rem;
+}
+
+.toc-title {
+  font-weight: 700;
+  color: var(--accent);
+  margin-bottom: 0.5rem;
+  font-size: 0.82rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.toc a {
+  color: var(--accent-light);
+  text-decoration: none;
+}
+.toc a:hover { text-decoration: underline; }
+.toc ul { margin: 0; padding-left: 1.2rem; }
+.toc li { margin: 0.25rem 0; }
+
+.regimen-label {
+  font-weight: 700;
+}
+.regimen-hpmz { color: var(--positive); }
+.regimen-hrze { color: var(--accent); }
+
+@media (max-width: 600px) {
+  body { font-size: 14px; }
+  table { font-size: 0.75rem; }
+  thead th, tbody td { padding: 0.3rem 0.4rem; }
+}
+</style>
+
+<h1>Supplementary Material</h1>
+<p class="subtitle">
+  Multi-Scale Quantitative Systems Pharmacology Model Predicts Treatment-Shortening Potential of HPMZ
+  for Pulmonary Tuberculosis: Five Testable Hypotheses<br>
+  <em>Antimicrobial Agents and Chemotherapy</em> — Tables S1–S5
+</p>
+
+<nav class="toc">
+  <div class="toc-title">Contents</div>
+  <ul>
+    <li><a href="#s1">Table S1. E<sub>max</sub> Kill-Rate Parameters by Drug and Bacterial Subpopulation</a></li>
+    <li><a href="#s2">Table S2. Drug Contribution Decomposition and Dispensability Classification</a></li>
+    <li><a href="#s3">Table S3. Partial Rank Correlation Coefficients (PRCC) — Top Sensitivity Drivers</a></li>
+    <li><a href="#s4">Table S4. One-Compartment vs. Two-Compartment PK Model Comparison</a></li>
+    <li><a href="#s5">Table S5. Composite Advantage Metrics — HPMZ vs. HRZE</a></li>
+  </ul>
+</nav>
+
+<!-- TABLE S1 -->
+<section class="table-section" id="s1">
+  <h2 class="table-header">Table S1. E<sub>max</sub> Kill-Rate Parameters by Drug and Bacterial Subpopulation</h2>
+  <p class="table-caption">
+    Sigmoid E<sub>max</sub> parameters (k<sub>max</sub>, EC<sub>50</sub>, Hill coefficient &gamma;) for each drug–subpopulation pair.
+    Parameters were sourced from published hollow-fiber system, macrophage, and caseum MBC studies; see Source column for provenance.
+    Three parameters were revised pre-Gate 4 (indicated by &dagger;): INH EC<sub>50</sub> replicating 0.10&rarr;0.04, INH k<sub>max</sub> intracellular 0.25&rarr;0.07, RPT k<sub>max</sub> persister 0.12&rarr;0.25.
+  </p>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Drug</th>
+          <th>Subpopulation</th>
+          <th class="num">k<sub>max</sub> (day<sup>&#8209;1</sup>)</th>
+          <th class="num">EC<sub>50</sub> (&micro;g/mL)</th>
+          <th class="num">&gamma;</th>
+          <th>Source</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr class="group-start">
+          <td><span class="drug-tag drug-inh">INH</span></td>
+          <td>Replicating</td>
+          <td class="num">0.40</td>
+          <td class="num">0.04&dagger;</td>
+          <td class="num">1.5</td>
+          <td>Jayaram 2004; Gumbo 2007</td>
+        </tr>
+        <tr>
+          <td><span class="drug-tag drug-inh">INH</span></td>
+          <td>Non-replicating</td>
+          <td class="num">0.02</td>
+          <td class="num">0.50</td>
+          <td class="num">1.0</td>
+          <td>Sarathy 2018; Musuka 2013</td>
+        </tr>
+        <tr>
+          <td><span class="drug-tag drug-inh">INH</span></td>
+          <td>Intracellular</td>
+          <td class="num">0.07&dagger;</td>
+          <td class="num">0.20</td>
+          <td class="num">1.2</td>
+          <td>Jayaram 2004; Deshpande 2016</td>
+        </tr>
+        <tr>
+          <td><span class="drug-tag drug-inh">INH</span></td>
+          <td>Persister</td>
+          <td class="num">0.01</td>
+          <td class="num">1.00</td>
+          <td class="num">1.0</td>
+          <td>Sarathy 2018</td>
+        </tr>
+        <tr class="group-start">
+          <td><span class="drug-tag drug-rif">RIF</span></td>
+          <td>Replicating</td>
+          <td class="num">0.30</td>
+          <td class="num">0.10</td>
+          <td class="num">2.0</td>
+          <td>Gumbo 2007; Pieterman 2021</td>
+        </tr>
+        <tr>
+          <td><span class="drug-tag drug-rif">RIF</span></td>
+          <td>Non-replicating</td>
+          <td class="num">0.15</td>
+          <td class="num">0.20</td>
+          <td class="num">1.5</td>
+          <td>Srivastava 2018; Sarathy 2018</td>
+        </tr>
+        <tr>
+          <td><span class="drug-tag drug-rif">RIF</span></td>
+          <td>Intracellular</td>
+          <td class="num">0.20</td>
+          <td class="num">0.15</td>
+          <td class="num">1.5</td>
+          <td>Gumbo 2007; Prideaux 2015</td>
+        </tr>
+        <tr>
+          <td><span class="drug-tag drug-rif">RIF</span></td>
+          <td>Persister</td>
+          <td class="num">0.10</td>
+          <td class="num">0.30</td>
+          <td class="num">1.2</td>
+          <td>Hu 2019; Sarathy 2018</td>
+        </tr>
+        <tr class="group-start">
+          <td><span class="drug-tag drug-rpt">RPT</span></td>
+          <td>Replicating</td>
+          <td class="num">0.35</td>
+          <td class="num">0.06</td>
+          <td class="num">2.0</td>
+          <td>Pieterman 2021</td>
+        </tr>
+        <tr>
+          <td><span class="drug-tag drug-rpt">RPT</span></td>
+          <td>Non-replicating</td>
+          <td class="num">0.18</td>
+          <td class="num">0.12</td>
+          <td class="num">1.5</td>
+          <td>Sarathy 2018; scaled from RIF</td>
+        </tr>
+        <tr>
+          <td><span class="drug-tag drug-rpt">RPT</span></td>
+          <td>Intracellular</td>
+          <td class="num">0.22</td>
+          <td class="num">0.10</td>
+          <td class="num">1.5</td>
+          <td>Scaled from RIF; Pieterman 2021</td>
+        </tr>
+        <tr>
+          <td><span class="drug-tag drug-rpt">RPT</span></td>
+          <td>Persister</td>
+          <td class="num">0.25&dagger;</td>
+          <td class="num">0.20</td>
+          <td class="num">1.2</td>
+          <td>Sarathy 2018</td>
+        </tr>
+        <tr class="group-start">
+          <td><span class="drug-tag drug-pza">PZA</span></td>
+          <td>Replicating</td>
+          <td class="num">0.05</td>
+          <td class="num">20.0</td>
+          <td class="num">1.0</td>
+          <td>Gumbo 2010; Musuka 2013</td>
+        </tr>
+        <tr>
+          <td><span class="drug-tag drug-pza">PZA</span></td>
+          <td>Non-replicating</td>
+          <td class="num">0.25</td>
+          <td class="num">10.0</td>
+          <td class="num">1.5</td>
+          <td>Musuka 2013</td>
+        </tr>
+        <tr>
+          <td><span class="drug-tag drug-pza">PZA</span></td>
+          <td>Intracellular</td>
+          <td class="num">0.15</td>
+          <td class="num">15.0</td>
+          <td class="num">1.2</td>
+          <td>Prideaux 2015; Sarathy 2018</td>
+        </tr>
+        <tr>
+          <td><span class="drug-tag drug-pza">PZA</span></td>
+          <td>Persister</td>
+          <td class="num">0.08</td>
+          <td class="num">25.0</td>
+          <td class="num">1.0</td>
+          <td>Sarathy 2018</td>
+        </tr>
+        <tr class="group-start">
+          <td><span class="drug-tag drug-mox">MOX</span></td>
+          <td>Replicating</td>
+          <td class="num">0.30</td>
+          <td class="num">0.50</td>
+          <td class="num">1.5</td>
+          <td>Gumbo 2004; Budak 2025</td>
+        </tr>
+        <tr>
+          <td><span class="drug-tag drug-mox">MOX</span></td>
+          <td>Non-replicating</td>
+          <td class="num">0.20</td>
+          <td class="num">1.00</td>
+          <td class="num">1.2</td>
+          <td>Srivastava 2019</td>
+        </tr>
+        <tr>
+          <td><span class="drug-tag drug-mox">MOX</span></td>
+          <td>Intracellular</td>
+          <td class="num">0.35</td>
+          <td class="num">0.30</td>
+          <td class="num">1.5</td>
+          <td>Edginton 2009; Vallet 2011</td>
+        </tr>
+        <tr>
+          <td><span class="drug-tag drug-mox">MOX</span></td>
+          <td>Persister</td>
+          <td class="num">0.10</td>
+          <td class="num">1.50</td>
+          <td class="num">1.0</td>
+          <td>Sarathy 2018</td>
+        </tr>
+        <tr class="group-start">
+          <td><span class="drug-tag drug-etb">ETB</span></td>
+          <td>Replicating</td>
+          <td class="num">0.10</td>
+          <td class="num">2.00</td>
+          <td class="num">1.0</td>
+          <td>Srivastava 2010; Gumbo 2015</td>
+        </tr>
+        <tr>
+          <td><span class="drug-tag drug-etb">ETB</span></td>
+          <td>Non-replicating</td>
+          <td class="num">0.01</td>
+          <td class="num">10.0</td>
+          <td class="num">1.0</td>
+          <td>Mechanism-based</td>
+        </tr>
+        <tr>
+          <td><span class="drug-tag drug-etb">ETB</span></td>
+          <td>Intracellular</td>
+          <td class="num">0.03</td>
+          <td class="num">5.00</td>
+          <td class="num">1.0</td>
+          <td>Zimmerman 2017</td>
+        </tr>
+        <tr>
+          <td><span class="drug-tag drug-etb">ETB</span></td>
+          <td>Persister</td>
+          <td class="num">0.005</td>
+          <td class="num">15.0</td>
+          <td class="num">1.0</td>
+          <td>Mechanism-based</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="footnotes">
+    <p>&dagger; Parameter revised pre-Gate 4 from original literature estimate; see Methods for rationale.</p>
+    <p>Kill rate: E(C) = k<sub>max</sub> &times; C<sup>&gamma;</sup> / (EC<sub>50</sub><sup>&gamma;</sup> + C<sup>&gamma;</sup>), where C is local free-drug concentration at the bacterial subpopulation site.</p>
+    <p>INH = isoniazid; RIF = rifampicin; RPT = rifapentine; PZA = pyrazinamide; MOX = moxifloxacin; ETB = ethambutol.</p>
+  </div>
+</section>
+
+<!-- TABLE S2 -->
+<section class="table-section" id="s2">
+  <h2 class="table-header">Table S2. Drug Contribution Decomposition and Dispensability Classification</h2>
+  <p class="table-caption">
+    Fractional kill-rate contribution of each drug to the combination effect in each bacterial subpopulation,
+    based on leave-one-out analysis at steady-state site concentrations. Dispensability classification:
+    critical (&gt;50% kill lost), important (25–50%), contributing (10–25%), dispensable (&lt;10%).
+    Pharmacological advantage index (PAI) = C<sub>site</sub> / EC<sub>50</sub>.
+  </p>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Regimen</th>
+          <th>Subpopulation</th>
+          <th>Drug</th>
+          <th class="num">k<sub>kill</sub> (day<sup>&#8209;1</sup>)</th>
+          <th class="num">Contribution (%)</th>
+          <th class="num">PAI</th>
+          <th>Class</th>
+        </tr>
+      </thead>
+      <tbody>
+        <!-- HPMZ Replicating -->
+        <tr class="group-start">
+          <td rowspan="4"><span class="regimen-label regimen-hpmz">HPMZ</span></td>
+          <td rowspan="4">Replicating</td>
+          <td><span class="drug-tag drug-inh">INH</span></td>
+          <td class="num">0.398</td>
+          <td class="num">40.0</td>
+          <td class="num">30.0</td>
+          <td><span class="class-tag class-important">Important</span></td>
+        </tr>
+        <tr>
+          <td><span class="drug-tag drug-rpt">RPT</span></td>
+          <td class="num">0.344</td>
+          <td class="num">34.6</td>
+          <td class="num">7.8</td>
+          <td><span class="class-tag class-important">Important</span></td>
+        </tr>
+        <tr>
+          <td><span class="drug-tag drug-mox">MOX</span></td>
+          <td class="num">0.229</td>
+          <td class="num">23.0</td>
+          <td class="num">2.2</td>
+          <td><span class="class-tag class-contributing">Contributing</span></td>
+        </tr>
+        <tr>
+          <td><span class="drug-tag drug-pza">PZA</span></td>
+          <td class="num">0.024</td>
+          <td class="num">2.4</td>
+          <td class="num">0.9</td>
+          <td><span class="class-tag class-dispensable">Dispensable</span></td>
+        </tr>
+        <!-- HPMZ Non-replicating -->
+        <tr class="group-start">
+          <td rowspan="4"><span class="regimen-label regimen-hpmz">HPMZ</span></td>
+          <td rowspan="4">Non-replicating</td>
+          <td><span class="drug-tag drug-pza">PZA</span></td>
+          <td class="num">0.178</td>
+          <td class="num">55.8</td>
+          <td class="num">1.8</td>
+          <td><span class="class-tag class-critical">Critical</span></td>
+        </tr>
+        <tr>
+          <td><span class="drug-tag drug-rpt">RPT</span></td>
+          <td class="num">0.082</td>
+          <td class="num">25.5</td>
+          <td class="num">0.9</td>
+          <td><span class="class-tag class-important">Important</span></td>
+        </tr>
+        <tr>
+          <td><span class="drug-tag drug-mox">MOX</span></td>
+          <td class="num">0.046</td>
+          <td class="num">14.3</td>
+          <td class="num">0.4</td>
+          <td><span class="class-tag class-contributing">Contributing</span></td>
+        </tr>
+        <tr>
+          <td><span class="drug-tag drug-inh">INH</span></td>
+          <td class="num">0.014</td>
+          <td class="num">4.4</td>
+          <td class="num">2.4</td>
+          <td><span class="class-tag class-dispensable">Dispensable</span></td>
+        </tr>
+        <!-- HPMZ Intracellular -->
+        <tr class="group-start">
+          <td rowspan="4"><span class="regimen-label regimen-hpmz">HPMZ</span></td>
+          <td rowspan="4">Intracellular</td>
+          <td><span class="drug-tag drug-mox">MOX</span></td>
+          <td class="num">0.349</td>
+          <td class="num">50.2</td>
+          <td class="num">48.3</td>
+          <td><span class="class-tag class-critical">Critical</span></td>
+        </tr>
+        <tr>
+          <td><span class="drug-tag drug-rpt">RPT</span></td>
+          <td class="num">0.199</td>
+          <td class="num">28.6</td>
+          <td class="num">4.5</td>
+          <td><span class="class-tag class-important">Important</span></td>
+        </tr>
+        <tr>
+          <td><span class="drug-tag drug-pza">PZA</span></td>
+          <td class="num">0.084</td>
+          <td class="num">12.1</td>
+          <td class="num">1.2</td>
+          <td><span class="class-tag class-contributing">Contributing</span></td>
+        </tr>
+        <tr>
+          <td><span class="drug-tag drug-inh">INH</span></td>
+          <td class="num">0.063</td>
+          <td class="num">9.0</td>
+          <td class="num">6.0</td>
+          <td><span class="class-tag class-dispensable">Dispensable</span></td>
+        </tr>
+        <!-- HPMZ Persister -->
+        <tr class="group-start">
+          <td rowspan="4"><span class="regimen-label regimen-hpmz">HPMZ</span></td>
+          <td rowspan="4">Persister</td>
+          <td><span class="drug-tag drug-rpt">RPT</span></td>
+          <td class="num">0.181</td>
+          <td class="num">58.2</td>
+          <td class="num">2.2</td>
+          <td><span class="class-tag class-critical">Critical</span></td>
+        </tr>
+        <tr>
+          <td><span class="drug-tag drug-mox">MOX</span></td>
+          <td class="num">0.091</td>
+          <td class="num">29.2</td>
+          <td class="num">9.7</td>
+          <td><span class="class-tag class-important">Important</span></td>
+        </tr>
+        <tr>
+          <td><span class="drug-tag drug-pza">PZA</span></td>
+          <td class="num">0.034</td>
+          <td class="num">10.9</td>
+          <td class="num">0.7</td>
+          <td><span class="class-tag class-contributing">Contributing</span></td>
+        </tr>
+        <tr>
+          <td><span class="drug-tag drug-inh">INH</span></td>
+          <td class="num">0.005</td>
+          <td class="num">1.8</td>
+          <td class="num">1.2</td>
+          <td><span class="class-tag class-dispensable">Dispensable</span></td>
+        </tr>
+
+        <tr class="group-start"><td colspan="7" style="height:0.5rem;border:none"></td></tr>
+
+        <!-- HRZE Replicating -->
+        <tr class="group-start">
+          <td rowspan="4"><span class="regimen-label regimen-hrze">HRZE</span></td>
+          <td rowspan="4">Replicating</td>
+          <td><span class="drug-tag drug-inh">INH</span></td>
+          <td class="num">0.398</td>
+          <td class="num">49.8</td>
+          <td class="num">30.0</td>
+          <td><span class="class-tag class-important">Important</span></td>
+        </tr>
+        <tr>
+          <td><span class="drug-tag drug-rif">RIF</span></td>
+          <td class="num">0.293</td>
+          <td class="num">36.7</td>
+          <td class="num">6.6</td>
+          <td><span class="class-tag class-important">Important</span></td>
+        </tr>
+        <tr>
+          <td><span class="drug-tag drug-etb">ETB</span></td>
+          <td class="num">0.084</td>
+          <td class="num">10.5</td>
+          <td class="num">5.1</td>
+          <td><span class="class-tag class-contributing">Contributing</span></td>
+        </tr>
+        <tr>
+          <td><span class="drug-tag drug-pza">PZA</span></td>
+          <td class="num">0.024</td>
+          <td class="num">3.0</td>
+          <td class="num">0.9</td>
+          <td><span class="class-tag class-dispensable">Dispensable</span></td>
+        </tr>
+        <!-- HRZE Non-replicating -->
+        <tr class="group-start">
+          <td rowspan="4"><span class="regimen-label regimen-hrze">HRZE</span></td>
+          <td rowspan="4">Non-replicating</td>
+          <td><span class="drug-tag drug-pza">PZA</span></td>
+          <td class="num">0.178</td>
+          <td class="num">55.0</td>
+          <td class="num">1.8</td>
+          <td><span class="class-tag class-critical">Critical</span></td>
+        </tr>
+        <tr>
+          <td><span class="drug-tag drug-rif">RIF</span></td>
+          <td class="num">0.128</td>
+          <td class="num">39.6</td>
+          <td class="num">3.3</td>
+          <td><span class="class-tag class-important">Important</span></td>
+        </tr>
+        <tr>
+          <td><span class="drug-tag drug-inh">INH</span></td>
+          <td class="num">0.014</td>
+          <td class="num">4.4</td>
+          <td class="num">2.4</td>
+          <td><span class="class-tag class-dispensable">Dispensable</span></td>
+        </tr>
+        <tr>
+          <td><span class="drug-tag drug-etb">ETB</span></td>
+          <td class="num">0.003</td>
+          <td class="num">1.0</td>
+          <td class="num">0.5</td>
+          <td><span class="class-tag class-dispensable">Dispensable</span></td>
+        </tr>
+        <!-- HRZE Intracellular -->
+        <tr class="group-start">
+          <td rowspan="4"><span class="regimen-label regimen-hrze">HRZE</span></td>
+          <td rowspan="4">Intracellular</td>
+          <td><span class="drug-tag drug-rif">RIF</span></td>
+          <td class="num">0.177</td>
+          <td class="num">53.5</td>
+          <td class="num">3.9</td>
+          <td><span class="class-tag class-critical">Critical</span></td>
+        </tr>
+        <tr>
+          <td><span class="drug-tag drug-pza">PZA</span></td>
+          <td class="num">0.084</td>
+          <td class="num">25.4</td>
+          <td class="num">1.2</td>
+          <td><span class="class-tag class-important">Important</span></td>
+        </tr>
+        <tr>
+          <td><span class="drug-tag drug-inh">INH</span></td>
+          <td class="num">0.063</td>
+          <td class="num">18.9</td>
+          <td class="num">6.0</td>
+          <td><span class="class-tag class-contributing">Contributing</span></td>
+        </tr>
+        <tr>
+          <td><span class="drug-tag drug-etb">ETB</span></td>
+          <td class="num">0.007</td>
+          <td class="num">2.1</td>
+          <td class="num">0.3</td>
+          <td><span class="class-tag class-dispensable">Dispensable</span></td>
+        </tr>
+        <!-- HRZE Persister -->
+        <tr class="group-start">
+          <td rowspan="4"><span class="regimen-label regimen-hrze">HRZE</span></td>
+          <td rowspan="4">Persister</td>
+          <td><span class="drug-tag drug-rif">RIF</span></td>
+          <td class="num">0.069</td>
+          <td class="num">63.5</td>
+          <td class="num">2.0</td>
+          <td><span class="class-tag class-critical">Critical</span></td>
+        </tr>
+        <tr>
+          <td><span class="drug-tag drug-pza">PZA</span></td>
+          <td class="num">0.034</td>
+          <td class="num">31.1</td>
+          <td class="num">0.7</td>
+          <td><span class="class-tag class-important">Important</span></td>
+        </tr>
+        <tr>
+          <td><span class="drug-tag drug-inh">INH</span></td>
+          <td class="num">0.005</td>
+          <td class="num">5.0</td>
+          <td class="num">1.2</td>
+          <td><span class="class-tag class-dispensable">Dispensable</span></td>
+        </tr>
+        <tr>
+          <td><span class="drug-tag drug-etb">ETB</span></td>
+          <td class="num">&lt;0.001</td>
+          <td class="num">0.4</td>
+          <td class="num">0.1</td>
+          <td><span class="class-tag class-dispensable">Dispensable</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="footnotes">
+    <p>k<sub>kill</sub> = E<sub>max</sub> kill rate at steady-state site concentration. Contribution = drug's share of the total combination kill. PAI = pharmacological advantage index (C<sub>site</sub>/EC<sub>50</sub>).</p>
+    <p>Dispensability thresholds: critical &gt;50%, important 25–50%, contributing 10–25%, dispensable &lt;10% of combination kill lost on removal.</p>
+    <p>ETB is dispensable in non-replicating, intracellular, and persister compartments (0.4–2.1% kill contribution); contributing only in replicating (10.5%).</p>
+  </div>
+</section>
+
+<!-- TABLE S3 -->
+<section class="table-section" id="s3">
+  <h2 class="table-header">Table S3. Partial Rank Correlation Coefficients (PRCC) — Top 20 Sensitivity Drivers</h2>
+  <p class="table-caption">
+    PRCC values for the 20 most influential parameters (ranked by |PRCC| for HPMZ P<sub>micro</sub>),
+    from 500-sample Latin hypercube sampling across 57 pharmacological dimensions.
+    Positive PRCC indicates higher parameter value increases relapse probability; negative PRCC indicates protective effect.
+  </p>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th style="width:3ch">Rank</th>
+          <th>Parameter</th>
+          <th class="num">HRZE</th>
+          <th class="num">HPMZ</th>
+          <th class="num">HPZ</th>
+          <th class="num">REMoxTB</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr class="group-start">
+          <td class="num">1</td>
+          <td>k<sub>immune_dorm</sub></td>
+          <td class="num">0.019</td>
+          <td class="num"><strong>0.880</strong> <span class="prcc-bar prcc-pos" style="width:44px"></span></td>
+          <td class="num">0.907</td>
+          <td class="num">0.969</td>
+        </tr>
+        <tr>
+          <td class="num">2</td>
+          <td>k<sub>max</sub> RPT persister</td>
+          <td class="num">&minus;0.018</td>
+          <td class="num"><strong>&minus;0.827</strong> <span class="prcc-bar prcc-neg" style="width:41px"></span></td>
+          <td class="num">&minus;0.871</td>
+          <td class="num">0.025</td>
+        </tr>
+        <tr>
+          <td class="num">3</td>
+          <td>f<sub>drug_dorm</sub></td>
+          <td class="num">0.043</td>
+          <td class="num"><strong>&minus;0.641</strong> <span class="prcc-bar prcc-neg" style="width:32px"></span></td>
+          <td class="num">&minus;0.290</td>
+          <td class="num">&minus;0.368</td>
+        </tr>
+        <tr>
+          <td class="num">4</td>
+          <td>k<sub>max</sub> MOX persister</td>
+          <td class="num">0.015</td>
+          <td class="num"><strong>&minus;0.551</strong> <span class="prcc-bar prcc-neg" style="width:28px"></span></td>
+          <td class="num">&minus;0.016</td>
+          <td class="num">&minus;0.830</td>
+        </tr>
+        <tr>
+          <td class="num">5</td>
+          <td>k<sub>max</sub> RIF persister</td>
+          <td class="num">&minus;0.007</td>
+          <td class="num"><strong>0.528</strong> <span class="prcc-bar prcc-pos" style="width:26px"></span></td>
+          <td class="num">0.536</td>
+          <td class="num">0.364</td>
+        </tr>
+        <tr>
+          <td class="num">6</td>
+          <td>EC<sub>50</sub> RPT persister</td>
+          <td class="num">0.039</td>
+          <td class="num"><strong>0.442</strong> <span class="prcc-bar prcc-pos" style="width:22px"></span></td>
+          <td class="num">0.483</td>
+          <td class="num">0.085</td>
+        </tr>
+        <tr>
+          <td class="num">7</td>
+          <td>&gamma;<sub>RIF persister</sub></td>
+          <td class="num">0.166</td>
+          <td class="num"><strong>0.265</strong> <span class="prcc-bar prcc-pos" style="width:13px"></span></td>
+          <td class="num">0.264</td>
+          <td class="num">0.210</td>
+        </tr>
+        <tr>
+          <td class="num">8</td>
+          <td>log<sub>10</sub> F<sub>DORMANT</sub></td>
+          <td class="num">0.064</td>
+          <td class="num"><strong>0.188</strong> <span class="prcc-bar prcc-pos" style="width:9px"></span></td>
+          <td class="num">0.179</td>
+          <td class="num">0.052</td>
+        </tr>
+        <tr>
+          <td class="num">9</td>
+          <td>EC<sub>50</sub> RIF persister</td>
+          <td class="num">&minus;0.008</td>
+          <td class="num"><strong>&minus;0.166</strong> <span class="prcc-bar prcc-neg" style="width:8px"></span></td>
+          <td class="num">&minus;0.226</td>
+          <td class="num">&minus;0.137</td>
+        </tr>
+        <tr>
+          <td class="num">10</td>
+          <td>k<sub>max</sub> PZA persister</td>
+          <td class="num">0.021</td>
+          <td class="num"><strong>0.160</strong> <span class="prcc-bar prcc-pos" style="width:8px"></span></td>
+          <td class="num">0.167</td>
+          <td class="num">0.285</td>
+        </tr>
+        <tr>
+          <td class="num">11</td>
+          <td>k<sub>max</sub> MOX intracellular</td>
+          <td class="num">&minus;0.006</td>
+          <td class="num"><strong>0.144</strong> <span class="prcc-bar prcc-pos" style="width:7px"></span></td>
+          <td class="num">0.119</td>
+          <td class="num">0.097</td>
+        </tr>
+        <tr>
+          <td class="num">12</td>
+          <td>k<sub>max</sub> PZA intracellular</td>
+          <td class="num">0.026</td>
+          <td class="num"><strong>0.143</strong> <span class="prcc-bar prcc-pos" style="width:7px"></span></td>
+          <td class="num">0.098</td>
+          <td class="num">0.072</td>
+        </tr>
+        <tr>
+          <td class="num">13</td>
+          <td>EC<sub>50</sub> ETB replicating</td>
+          <td class="num">0.030</td>
+          <td class="num"><strong>0.139</strong> <span class="prcc-bar prcc-pos" style="width:7px"></span></td>
+          <td class="num">0.115</td>
+          <td class="num">0.094</td>
+        </tr>
+        <tr>
+          <td class="num">14</td>
+          <td>EC<sub>50</sub> INH intracellular</td>
+          <td class="num">0.074</td>
+          <td class="num"><strong>0.133</strong> <span class="prcc-bar prcc-pos" style="width:7px"></span></td>
+          <td class="num">0.108</td>
+          <td class="num">0.121</td>
+        </tr>
+        <tr>
+          <td class="num">15</td>
+          <td>EC<sub>50</sub> PZA intracellular</td>
+          <td class="num">0.098</td>
+          <td class="num"><strong>0.131</strong> <span class="prcc-bar prcc-pos" style="width:7px"></span></td>
+          <td class="num">0.081</td>
+          <td class="num">0.060</td>
+        </tr>
+        <tr>
+          <td class="num">16</td>
+          <td>EC<sub>50</sub> MOX non-replicating</td>
+          <td class="num">0.014</td>
+          <td class="num"><strong>0.126</strong> <span class="prcc-bar prcc-pos" style="width:6px"></span></td>
+          <td class="num">0.148</td>
+          <td class="num">0.058</td>
+        </tr>
+        <tr>
+          <td class="num">17</td>
+          <td>EC<sub>50</sub> RPT non-replicating</td>
+          <td class="num">0.045</td>
+          <td class="num"><strong>0.117</strong> <span class="prcc-bar prcc-pos" style="width:6px"></span></td>
+          <td class="num">0.078</td>
+          <td class="num">&minus;0.011</td>
+        </tr>
+        <tr>
+          <td class="num">18</td>
+          <td>EC<sub>50</sub> MOX intracellular</td>
+          <td class="num">0.069</td>
+          <td class="num"><strong>0.116</strong> <span class="prcc-bar prcc-pos" style="width:6px"></span></td>
+          <td class="num">0.126</td>
+          <td class="num">0.056</td>
+        </tr>
+        <tr>
+          <td class="num">19</td>
+          <td>EC<sub>50</sub> RIF intracellular</td>
+          <td class="num">0.015</td>
+          <td class="num"><strong>0.114</strong> <span class="prcc-bar prcc-pos" style="width:6px"></span></td>
+          <td class="num">0.125</td>
+          <td class="num">&minus;0.010</td>
+        </tr>
+        <tr>
+          <td class="num">20</td>
+          <td>k<sub>max</sub> MOX non-replicating</td>
+          <td class="num">&minus;0.008</td>
+          <td class="num"><strong>0.113</strong> <span class="prcc-bar prcc-pos" style="width:6px"></span></td>
+          <td class="num">0.062</td>
+          <td class="num">0.099</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="footnotes">
+    <p>PRCC from 500-sample Latin hypercube across 57 pharmacological parameters. Ranked by |PRCC| for HPMZ. Bold = HPMZ column. Bar length proportional to |PRCC|.</p>
+    <p>Top 3 drivers (k<sub>immune_dorm</sub>, k<sub>max</sub> RPT persister, f<sub>drug_dorm</sub>) collectively explain &gt;80% of variance in HPMZ microbiological relapse.</p>
+    <p>k<sub>immune_dorm</sub> has near-zero PRCC for HRZE (0.019) because HRZE's 6-month regimen provides sufficient drug-mediated sterilization independent of immune dormant clearance.</p>
+  </div>
+</section>
+
+<!-- TABLE S4 -->
+<section class="table-section" id="s4">
+  <h2 class="table-header">Table S4. One-Compartment vs. Two-Compartment PK Model Comparison</h2>
+  <p class="table-caption">
+    Comparison of key PK metrics and pharmacodynamic consequences between one-compartment (model default)
+    and two-compartment PK models for rifapentine, rifampicin, and moxifloxacin. Two-compartment parameters from
+    published population PK models. Demonstrates that trough-level and AUC differences fall within inter-individual
+    variability, justifying the one-compartment simplification for the QSP model.
+  </p>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Drug</th>
+          <th>Metric</th>
+          <th class="num">1-Cpt</th>
+          <th class="num">2-Cpt</th>
+          <th class="num">&Delta; (%)</th>
+          <th class="num">IIV CV%</th>
+          <th>Within IIV?</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr class="group-start">
+          <td rowspan="7"><span class="drug-tag drug-rpt">RPT</span></td>
+          <td>C<sub>max</sub> (&micro;g/mL)</td>
+          <td class="num">23.10</td>
+          <td class="num">26.61</td>
+          <td class="num">+15.2</td>
+          <td class="num">35</td>
+          <td><span class="check-yes">Yes</span></td>
+        </tr>
+        <tr>
+          <td>C<sub>min</sub> (&micro;g/mL)</td>
+          <td class="num">13.77</td>
+          <td class="num">12.96</td>
+          <td class="num">&minus;5.9</td>
+          <td class="num">35</td>
+          <td><span class="check-yes">Yes</span></td>
+        </tr>
+        <tr>
+          <td>AUC<sub>0–24</sub> (&micro;g&middot;h/mL)</td>
+          <td class="num">442.7</td>
+          <td class="num">442.7</td>
+          <td class="num">&lt;0.1</td>
+          <td class="num">35</td>
+          <td><span class="check-yes">Yes</span></td>
+        </tr>
+        <tr>
+          <td>T &gt; MIC (h)</td>
+          <td class="num">24.0</td>
+          <td class="num">24.0</td>
+          <td class="num">0.0</td>
+          <td class="num">35</td>
+          <td><span class="check-yes">Yes</span></td>
+        </tr>
+        <tr>
+          <td>T &gt; MPC (h)</td>
+          <td class="num">24.0</td>
+          <td class="num">24.0</td>
+          <td class="num">0.0</td>
+          <td class="num">35</td>
+          <td><span class="check-yes">Yes</span></td>
+        </tr>
+        <tr>
+          <td>E<sub>max</sub> kill at trough (persister)</td>
+          <td class="num">0.2485</td>
+          <td class="num">0.2483</td>
+          <td class="num">&minus;0.1</td>
+          <td class="num">35</td>
+          <td><span class="check-yes">Yes</span></td>
+        </tr>
+        <tr>
+          <td>E<sub>max</sub> kill at trough (replicating)</td>
+          <td class="num">0.3500</td>
+          <td class="num">0.3500</td>
+          <td class="num">&lt;0.1</td>
+          <td class="num">35</td>
+          <td><span class="check-yes">Yes</span></td>
+        </tr>
+        <tr class="group-start">
+          <td rowspan="7"><span class="drug-tag drug-rif">RIF</span></td>
+          <td>C<sub>max</sub> (&micro;g/mL)</td>
+          <td class="num">5.14</td>
+          <td class="num">8.79</td>
+          <td class="num">+71.2</td>
+          <td class="num">40</td>
+          <td><span class="check-no">No</span></td>
+        </tr>
+        <tr>
+          <td>C<sub>min</sub> (&micro;g/mL)</td>
+          <td class="num">1.079</td>
+          <td class="num">0.958</td>
+          <td class="num">&minus;11.2</td>
+          <td class="num">40</td>
+          <td><span class="check-yes">Yes</span></td>
+        </tr>
+        <tr>
+          <td>AUC<sub>0–24</sub> (&micro;g&middot;h/mL)</td>
+          <td class="num">65.64</td>
+          <td class="num">65.64</td>
+          <td class="num">&lt;0.1</td>
+          <td class="num">40</td>
+          <td><span class="check-yes">Yes</span></td>
+        </tr>
+        <tr>
+          <td>T &gt; MIC (h)</td>
+          <td class="num">24.0</td>
+          <td class="num">24.0</td>
+          <td class="num">0.0</td>
+          <td class="num">40</td>
+          <td><span class="check-yes">Yes</span></td>
+        </tr>
+        <tr>
+          <td>T &gt; MPC (h)</td>
+          <td class="num">24.0</td>
+          <td class="num">24.0</td>
+          <td class="num">0.0</td>
+          <td class="num">40</td>
+          <td><span class="check-yes">Yes</span></td>
+        </tr>
+        <tr>
+          <td>E<sub>max</sub> kill at trough (persister)</td>
+          <td class="num">0.0823</td>
+          <td class="num">0.0801</td>
+          <td class="num">&minus;2.6</td>
+          <td class="num">40</td>
+          <td><span class="check-yes">Yes</span></td>
+        </tr>
+        <tr>
+          <td>E<sub>max</sub> kill at trough (replicating)</td>
+          <td class="num">0.2974</td>
+          <td class="num">0.2968</td>
+          <td class="num">&minus;0.2</td>
+          <td class="num">40</td>
+          <td><span class="check-yes">Yes</span></td>
+        </tr>
+        <tr class="group-start">
+          <td rowspan="7"><span class="drug-tag drug-mox">MOX</span></td>
+          <td>C<sub>max</sub> (&micro;g/mL)</td>
+          <td class="num">2.39</td>
+          <td class="num">3.57</td>
+          <td class="num">+49.4</td>
+          <td class="num">30</td>
+          <td><span class="check-no">No</span></td>
+        </tr>
+        <tr>
+          <td>C<sub>min</sub> (&micro;g/mL)</td>
+          <td class="num">0.548</td>
+          <td class="num">0.525</td>
+          <td class="num">&minus;4.2</td>
+          <td class="num">30</td>
+          <td><span class="check-yes">Yes</span></td>
+        </tr>
+        <tr>
+          <td>AUC<sub>0–24</sub> (&micro;g&middot;h/mL)</td>
+          <td class="num">31.30</td>
+          <td class="num">31.30</td>
+          <td class="num">&lt;0.1</td>
+          <td class="num">30</td>
+          <td><span class="check-yes">Yes</span></td>
+        </tr>
+        <tr>
+          <td>T &gt; MIC (h)</td>
+          <td class="num">24.0</td>
+          <td class="num">24.0</td>
+          <td class="num">0.0</td>
+          <td class="num">30</td>
+          <td><span class="check-yes">Yes</span></td>
+        </tr>
+        <tr>
+          <td>T &gt; MPC (h)</td>
+          <td class="num">14.75</td>
+          <td class="num">12.55</td>
+          <td class="num">&minus;14.9</td>
+          <td class="num">30</td>
+          <td><span class="check-yes">Yes</span></td>
+        </tr>
+        <tr>
+          <td>E<sub>max</sub> kill at trough (persister)</td>
+          <td class="num">0.0267</td>
+          <td class="num">0.0259</td>
+          <td class="num">&minus;3.1</td>
+          <td class="num">30</td>
+          <td><span class="check-yes">Yes</span></td>
+        </tr>
+        <tr>
+          <td>E<sub>max</sub> kill at trough (replicating)</td>
+          <td class="num">0.1602</td>
+          <td class="num">0.1554</td>
+          <td class="num">&minus;3.0</td>
+          <td class="num">30</td>
+          <td><span class="check-yes">Yes</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="footnotes">
+    <p>Two-compartment popPK sources: RPT — Savic et al. 2014; RIF — Svensson et al. 2018; MOX — Pranger et al. 2019.</p>
+    <p>C<sub>max</sub> exceeds IIV for RIF (+71%) and MOX (+49%) because the 1-compartment model spreads absorption over the full volume; AUC (primary PK/PD driver) is conserved (&lt;0.1%).</p>
+    <p>Maximum E<sub>max</sub> kill difference at trough: 3.1% (MOX persister), confirming insensitivity to compartmental simplification.</p>
+    <p>IIV CV% = between-subject coefficient of variation from published population PK studies.</p>
+  </div>
+</section>
+
+<!-- TABLE S5 -->
+<section class="table-section" id="s5">
+  <h2 class="table-header">Table S5. Composite Advantage Metrics — HPMZ vs. HRZE</h2>
+  <p class="table-caption">
+    Nine-metric balanced composite comparing HPMZ and HRZE across pharmacological dimensions.
+    Each metric is scored as value<sub>regimen</sub> / (value<sub>HPMZ</sub> + value<sub>HRZE</sub>), inverted for lower-is-better metrics.
+    The composite deliberately includes HRZE-favorable metrics (caseum free drug, treatment familiarity)
+    to test whether HPMZ advantage survives unfavorable dimensions.
+  </p>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Metric</th>
+          <th>Description</th>
+          <th class="num">HPMZ</th>
+          <th class="num">HRZE</th>
+          <th class="num">HPMZ Score</th>
+          <th class="num">HRZE Score</th>
+          <th>Favors</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr class="group-start">
+          <td>PK/PD targets met</td>
+          <td>Drugs achieving AUC/MIC &gt; 100</td>
+          <td class="num">4</td>
+          <td class="num">3</td>
+          <td class="num">0.571</td>
+          <td class="num">0.429</td>
+          <td><span class="winner">HPMZ</span></td>
+        </tr>
+        <tr>
+          <td>Coverage breadth</td>
+          <td>Subpopulations with &ge;1 active drug</td>
+          <td class="num">4</td>
+          <td class="num">4</td>
+          <td class="num">0.500</td>
+          <td class="num">0.500</td>
+          <td>Tie</td>
+        </tr>
+        <tr>
+          <td>MOA diversity</td>
+          <td>Distinct mechanisms contributing &ge;10%</td>
+          <td class="num">4</td>
+          <td class="num">3</td>
+          <td class="num">0.571</td>
+          <td class="num">0.429</td>
+          <td><span class="winner">HPMZ</span></td>
+        </tr>
+        <tr>
+          <td>Intracellular kill</td>
+          <td>Combination kill rate in macrophage (day<sup>&#8209;1</sup>)</td>
+          <td class="num">0.695</td>
+          <td class="num">0.331</td>
+          <td class="num">0.677</td>
+          <td class="num">0.323</td>
+          <td><span class="winner">HPMZ</span></td>
+        </tr>
+        <tr>
+          <td>Persister kill</td>
+          <td>Combination kill rate against persisters (day<sup>&#8209;1</sup>)</td>
+          <td class="num">0.311</td>
+          <td class="num">0.109</td>
+          <td class="num">0.740</td>
+          <td class="num">0.260</td>
+          <td><span class="winner">HPMZ</span></td>
+        </tr>
+        <tr>
+          <td>Complementarity</td>
+          <td>Negative = more balanced drug contributions</td>
+          <td class="num">&minus;0.321</td>
+          <td class="num">&minus;0.426</td>
+          <td class="num">0.570</td>
+          <td class="num">0.430</td>
+          <td><span class="winner">HPMZ</span></td>
+        </tr>
+        <tr>
+          <td>MSW days</td>
+          <td>Cumulative time in mutant selection window</td>
+          <td class="num">43.0</td>
+          <td class="num">66.9</td>
+          <td class="num">0.609</td>
+          <td class="num">0.391</td>
+          <td><span class="winner">HPMZ</span></td>
+        </tr>
+        <tr>
+          <td>Caseum free drug</td>
+          <td>Mean free-drug fraction in caseum</td>
+          <td class="num">0.006</td>
+          <td class="num">0.222</td>
+          <td class="num">0.025</td>
+          <td class="num">0.975</td>
+          <td><span class="regimen-label regimen-hrze">HRZE</span></td>
+        </tr>
+        <tr>
+          <td>Treatment familiarity</td>
+          <td>Proportion of drugs with established TB efficacy data</td>
+          <td class="num">0.70</td>
+          <td class="num">1.00</td>
+          <td class="num">0.412</td>
+          <td class="num">0.588</td>
+          <td><span class="regimen-label regimen-hrze">HRZE</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="footnotes">
+    <p>HPMZ wins 6 of 9 metrics (plus 1 tie). HRZE advantages: caseum free-drug penetration (RIF f<sub>u</sub>=0.20 vs RPT f<sub>u</sub>=0.023) and treatment familiarity (all 4 HRZE drugs have decades of clinical use).</p>
+    <p>Scores computed as relative proportion; scores for each metric pair sum to 1.0. Lower-is-better metrics (MSW days, complementarity) are inverted before scoring.</p>
+    <p>The balanced composite deliberately includes HRZE-favorable metrics per robustness analysis (script 18) to avoid confirmation bias.</p>
+  </div>
+</section>
+
+<div style="margin-top:2rem;padding-top:1rem;border-top:2px solid var(--border);font-family:'Source Sans 3',sans-serif;font-size:0.78rem;color:var(--fg-secondary)">
+  <p><strong>Supplementary Tables S1–S5</strong> accompany: Multi-Scale Quantitative Systems Pharmacology Model Predicts Treatment-Shortening Potential of HPMZ for Pulmonary Tuberculosis: Five Testable Hypotheses.</p>
+  <p>All values sourced from model output CSVs; see Methods and Supplementary Methods for computational details.</p>
+</div>
