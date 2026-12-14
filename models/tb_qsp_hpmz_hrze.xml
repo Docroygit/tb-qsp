@@ -1,0 +1,2271 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<sbml xmlns:html="http://www.w3.org/1999/xhtml" xmlns:math="http://www.w3.org/1998/Math/MathML" xmlns="http://www.sbml.org/sbml/level3/version2/core" level="3" version="2">
+  <model id="TB_QSP_HPMZ_HRZE" name="TB QSP: Multi-Scale PK-PD-Bacterial Dynamics (HPMZ vs HRZE)" timeUnits="day" substanceUnits="dimensionless">
+    <notes>
+      <html:body>&lt;h2&gt;TB QSP Model: Sustained Rifapentine Exposure and Moxifloxacin Intracellular
+Accumulation Explain Four-Month Treatment Efficacy in Tuberculosis&lt;/h2&gt;
+&lt;p&gt;Multi-scale quantitative systems pharmacology model coupling:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;Population pharmacokinetics (1- and 2-compartment models for 6 anti-TB drugs)&lt;/li&gt;
+&lt;li&gt;Lesion-specific drug penetration (granuloma, caseum, macrophage compartments)&lt;/li&gt;
+&lt;li&gt;Emax (sigmoidal Hill) drug kill across 4 bacterial subpopulations&lt;/li&gt;
+&lt;li&gt;Dynamic burden-dependent immune clearance (T-cell + macrophage)&lt;/li&gt;
+&lt;li&gt;4-state bacterial dynamics ODE (replicating, non-replicating, intracellular, persister)&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;&lt;b&gt;Default configuration:&lt;/b&gt; HPMZ regimen (rifapentine 1200mg + isoniazid 300mg +
+moxifloxacin 400mg + pyrazinamide 1500mg, daily for 17 weeks).
+To simulate HRZE, set dose_RPT=0, dose_MOX=0, dose_RIF=600, dose_ETB=1100
+and treatment_end_day=182 (with intensive phase modifications as described in the manuscript).&lt;/p&gt;
+&lt;p&gt;&lt;b&gt;Time unit:&lt;/b&gt; days. PK rate constants converted from hourly to daily (×24).
+All kill rates and bacterial transition rates are natively in 1/day.&lt;/p&gt;
+&lt;p&gt;&lt;b&gt;RPT auto-induction:&lt;/b&gt; CL ramps linearly from 28.32 to 50.4 L/day over 14 days.&lt;/p&gt;</html:body>
+    </notes>
+    <listOfUnitDefinitions>
+      <unitDefinition id="day">
+        <listOfUnits>
+          <unit kind="second" exponent="1" scale="0" multiplier="86400"/>
+        </listOfUnits>
+      </unitDefinition>
+      <unitDefinition id="per_day">
+        <listOfUnits>
+          <unit kind="second" exponent="-1" scale="0" multiplier="86400"/>
+        </listOfUnits>
+      </unitDefinition>
+      <unitDefinition id="litre">
+        <listOfUnits>
+          <unit kind="litre" exponent="1" scale="0" multiplier="1"/>
+        </listOfUnits>
+      </unitDefinition>
+      <unitDefinition id="L_per_day">
+        <listOfUnits>
+          <unit kind="litre" exponent="1" scale="0" multiplier="1"/>
+          <unit kind="second" exponent="-1" scale="0" multiplier="86400"/>
+        </listOfUnits>
+      </unitDefinition>
+    </listOfUnitDefinitions>
+    <listOfCompartments>
+      <compartment id="plasma" name="Systemic plasma" spatialDimensions="3" size="1" units="litre" constant="true"/>
+      <compartment id="lesion" name="TB lesion site" spatialDimensions="3" size="1" units="litre" constant="true"/>
+    </listOfCompartments>
+    <listOfSpecies>
+      <species id="A_gut_INH" name="isoniazid gut amount (mg)" compartment="plasma" initialAmount="300" hasOnlySubstanceUnits="true" boundaryCondition="false" constant="false"/>
+      <species id="A_central_INH" name="isoniazid central amount (mg)" compartment="plasma" initialAmount="0" hasOnlySubstanceUnits="true" boundaryCondition="false" constant="false"/>
+      <species id="A_periph_INH" name="isoniazid peripheral amount (mg)" compartment="plasma" initialAmount="0" hasOnlySubstanceUnits="true" boundaryCondition="false" constant="false"/>
+      <species id="A_gut_RIF" name="rifampicin gut amount (mg)" compartment="plasma" initialAmount="0" hasOnlySubstanceUnits="true" boundaryCondition="false" constant="false"/>
+      <species id="A_central_RIF" name="rifampicin central amount (mg)" compartment="plasma" initialAmount="0" hasOnlySubstanceUnits="true" boundaryCondition="false" constant="false"/>
+      <species id="A_gut_RPT" name="rifapentine gut amount (mg)" compartment="plasma" initialAmount="930" hasOnlySubstanceUnits="true" boundaryCondition="false" constant="false"/>
+      <species id="A_central_RPT" name="rifapentine central amount (mg)" compartment="plasma" initialAmount="0" hasOnlySubstanceUnits="true" boundaryCondition="false" constant="false"/>
+      <species id="A_gut_PZA" name="pyrazinamide gut amount (mg)" compartment="plasma" initialAmount="1500" hasOnlySubstanceUnits="true" boundaryCondition="false" constant="false"/>
+      <species id="A_central_PZA" name="pyrazinamide central amount (mg)" compartment="plasma" initialAmount="0" hasOnlySubstanceUnits="true" boundaryCondition="false" constant="false"/>
+      <species id="A_gut_MOX" name="moxifloxacin gut amount (mg)" compartment="plasma" initialAmount="400" hasOnlySubstanceUnits="true" boundaryCondition="false" constant="false"/>
+      <species id="A_central_MOX" name="moxifloxacin central amount (mg)" compartment="plasma" initialAmount="0" hasOnlySubstanceUnits="true" boundaryCondition="false" constant="false"/>
+      <species id="A_periph_MOX" name="moxifloxacin peripheral amount (mg)" compartment="plasma" initialAmount="0" hasOnlySubstanceUnits="true" boundaryCondition="false" constant="false"/>
+      <species id="A_gut_ETB" name="ethambutol gut amount (mg)" compartment="plasma" initialAmount="0" hasOnlySubstanceUnits="true" boundaryCondition="false" constant="false"/>
+      <species id="A_central_ETB" name="ethambutol central amount (mg)" compartment="plasma" initialAmount="0" hasOnlySubstanceUnits="true" boundaryCondition="false" constant="false"/>
+      <species id="B_r" name="Replicating bacteria (CFU)" compartment="lesion" initialAmount="5e+07" hasOnlySubstanceUnits="true" boundaryCondition="false" constant="false"/>
+      <species id="B_nr" name="Non-replicating bacteria (CFU)" compartment="lesion" initialAmount="3e+07" hasOnlySubstanceUnits="true" boundaryCondition="false" constant="false"/>
+      <species id="B_i" name="Intracellular bacteria (CFU)" compartment="lesion" initialAmount="1.5e+07" hasOnlySubstanceUnits="true" boundaryCondition="false" constant="false"/>
+      <species id="B_p" name="Persister bacteria (CFU)" compartment="lesion" initialAmount="5e+06" hasOnlySubstanceUnits="true" boundaryCondition="false" constant="false"/>
+    </listOfSpecies>
+    <listOfParameters>
+      <parameter id="dose_clock" name="Dosing interval clock (resets every day)" value="0" constant="false" units="day"/>
+      <parameter id="treatment_active" name="Treatment on/off flag (1=active, 0=off)" value="1" constant="false"/>
+      <parameter id="treatment_end_day" name="Day treatment stops (HPMZ=119, HRZE=182)" value="119" constant="true" units="day"/>
+      <parameter id="ka_INH" name="isoniazid absorption rate (1/day)" value="60" constant="true" units="per_day"/>
+      <parameter id="CL_INH" name="isoniazid clearance (L/day)" value="249.6" constant="true" units="L_per_day"/>
+      <parameter id="Vc_INH" name="isoniazid central volume (L)" value="30.5" constant="true" units="litre"/>
+      <parameter id="Vp_INH" name="isoniazid peripheral volume (L)" value="42" constant="true" units="litre"/>
+      <parameter id="Q_INH" name="isoniazid intercompartmental clearance (L/day)" value="360" constant="true" units="L_per_day"/>
+      <parameter id="F_INH" name="isoniazid bioavailability" value="1" constant="true"/>
+      <parameter id="dose_INH" name="isoniazid dose (mg)" value="300" constant="true"/>
+      <parameter id="ka_RIF" name="rifampicin absorption rate (1/day)" value="48" constant="true" units="per_day"/>
+      <parameter id="CL_RIF" name="rifampicin clearance (L/day)" value="204" constant="true" units="L_per_day"/>
+      <parameter id="Vc_RIF" name="rifampicin central volume (L)" value="30.7" constant="true" units="litre"/>
+      <parameter id="F_RIF" name="rifampicin bioavailability" value="1" constant="true"/>
+      <parameter id="dose_RIF" name="rifampicin dose (mg)" value="0" constant="true"/>
+      <parameter id="ka_RPT" name="rifapentine absorption rate (1/day)" value="48" constant="true" units="per_day"/>
+      <parameter id="CL_ss_RPT" name="rifapentine steady-state clearance (L/day)" value="50.4" constant="true" units="L_per_day"/>
+      <parameter id="CL_single_RPT" name="rifapentine single-dose clearance (L/day)" value="28.32" constant="true" units="L_per_day"/>
+      <parameter id="CL_eff_RPT" name="rifapentine effective clearance with auto-induction (L/day)" value="28.32" constant="false" units="L_per_day"/>
+      <parameter id="t_induction_RPT" name="rifapentine auto-induction time (days)" value="14" constant="true" units="day"/>
+      <parameter id="Vc_RPT" name="rifapentine central volume (L)" value="41" constant="true" units="litre"/>
+      <parameter id="F_RPT" name="rifapentine bioavailability" value="0.775" constant="true"/>
+      <parameter id="dose_RPT" name="rifapentine dose (mg)" value="1200" constant="true"/>
+      <parameter id="ka_PZA" name="pyrazinamide absorption rate (1/day)" value="43.2" constant="true" units="per_day"/>
+      <parameter id="CL_PZA" name="pyrazinamide clearance (L/day)" value="81.6" constant="true" units="L_per_day"/>
+      <parameter id="Vc_PZA" name="pyrazinamide central volume (L)" value="40" constant="true" units="litre"/>
+      <parameter id="F_PZA" name="pyrazinamide bioavailability" value="1" constant="true"/>
+      <parameter id="dose_PZA" name="pyrazinamide dose (mg)" value="1500" constant="true"/>
+      <parameter id="ka_MOX" name="moxifloxacin absorption rate (1/day)" value="50.4" constant="true" units="per_day"/>
+      <parameter id="CL_MOX" name="moxifloxacin clearance (L/day)" value="276" constant="true" units="L_per_day"/>
+      <parameter id="Vc_MOX" name="moxifloxacin central volume (L)" value="110" constant="true" units="litre"/>
+      <parameter id="Vp_MOX" name="moxifloxacin peripheral volume (L)" value="60" constant="true" units="litre"/>
+      <parameter id="Q_MOX" name="moxifloxacin intercompartmental clearance (L/day)" value="480" constant="true" units="L_per_day"/>
+      <parameter id="F_MOX" name="moxifloxacin bioavailability" value="1" constant="true"/>
+      <parameter id="dose_MOX" name="moxifloxacin dose (mg)" value="400" constant="true"/>
+      <parameter id="ka_ETB" name="ethambutol absorption rate (1/day)" value="24" constant="true" units="per_day"/>
+      <parameter id="CL_ETB" name="ethambutol clearance (L/day)" value="864" constant="true" units="L_per_day"/>
+      <parameter id="Vc_ETB" name="ethambutol central volume (L)" value="181.8" constant="true" units="litre"/>
+      <parameter id="F_ETB" name="ethambutol bioavailability" value="1" constant="true"/>
+      <parameter id="dose_ETB" name="ethambutol dose (mg)" value="0" constant="true"/>
+      <parameter id="fu_INH" name="isoniazid fraction unbound" value="1" constant="true"/>
+      <parameter id="Kp_INH_granuloma" name="isoniazid Kp cellular granuloma" value="1" constant="true"/>
+      <parameter id="Kp_INH_caseum" name="isoniazid Kp caseum" value="1" constant="true"/>
+      <parameter id="Kp_INH_macrophage" name="isoniazid Kp macrophage" value="1" constant="true"/>
+      <parameter id="fu_RIF" name="rifampicin fraction unbound" value="0.2" constant="true"/>
+      <parameter id="Kp_RIF_granuloma" name="rifampicin Kp cellular granuloma" value="1.12" constant="true"/>
+      <parameter id="Kp_RIF_caseum" name="rifampicin Kp caseum" value="1.11" constant="true"/>
+      <parameter id="Kp_RIF_macrophage" name="rifampicin Kp macrophage" value="1" constant="true"/>
+      <parameter id="fu_RPT" name="rifapentine fraction unbound" value="0.023" constant="true"/>
+      <parameter id="Kp_RPT_granuloma" name="rifapentine Kp cellular granuloma" value="1.1" constant="true"/>
+      <parameter id="Kp_RPT_caseum" name="rifapentine Kp caseum" value="0.25" constant="true"/>
+      <parameter id="Kp_RPT_macrophage" name="rifapentine Kp macrophage" value="1.05" constant="true"/>
+      <parameter id="fu_PZA" name="pyrazinamide fraction unbound" value="1" constant="true"/>
+      <parameter id="Kp_PZA_granuloma" name="pyrazinamide Kp cellular granuloma" value="1" constant="true"/>
+      <parameter id="Kp_PZA_caseum" name="pyrazinamide Kp caseum" value="1" constant="true"/>
+      <parameter id="Kp_PZA_macrophage" name="pyrazinamide Kp macrophage" value="1" constant="true"/>
+      <parameter id="fu_MOX" name="moxifloxacin fraction unbound" value="0.5" constant="true"/>
+      <parameter id="Kp_MOX_granuloma" name="moxifloxacin Kp cellular granuloma" value="1.5" constant="true"/>
+      <parameter id="Kp_MOX_caseum" name="moxifloxacin Kp caseum" value="0.5" constant="true"/>
+      <parameter id="Kp_MOX_macrophage" name="moxifloxacin Kp macrophage" value="20" constant="true"/>
+      <parameter id="fu_ETB" name="ethambutol fraction unbound" value="0.8" constant="true"/>
+      <parameter id="Kp_ETB_granuloma" name="ethambutol Kp cellular granuloma" value="10" constant="true"/>
+      <parameter id="Kp_ETB_caseum" name="ethambutol Kp caseum" value="5" constant="true"/>
+      <parameter id="Kp_ETB_macrophage" name="ethambutol Kp macrophage" value="1.5" constant="true"/>
+      <parameter id="kmax_INH_r" name="isoniazid max kill rate vs replicating (1/day)" value="0.4" constant="true" units="per_day"/>
+      <parameter id="EC50_INH_r" name="isoniazid EC50 vs replicating (ug/mL)" value="0.04" constant="true"/>
+      <parameter id="gamma_INH_r" name="isoniazid Hill coefficient vs replicating" value="1.5" constant="true"/>
+      <parameter id="kmax_INH_nr" name="isoniazid max kill rate vs nonreplicating (1/day)" value="0.02" constant="true" units="per_day"/>
+      <parameter id="EC50_INH_nr" name="isoniazid EC50 vs nonreplicating (ug/mL)" value="0.5" constant="true"/>
+      <parameter id="gamma_INH_nr" name="isoniazid Hill coefficient vs nonreplicating" value="1" constant="true"/>
+      <parameter id="kmax_INH_i" name="isoniazid max kill rate vs intracellular (1/day)" value="0.07" constant="true" units="per_day"/>
+      <parameter id="EC50_INH_i" name="isoniazid EC50 vs intracellular (ug/mL)" value="0.2" constant="true"/>
+      <parameter id="gamma_INH_i" name="isoniazid Hill coefficient vs intracellular" value="1.2" constant="true"/>
+      <parameter id="kmax_INH_p" name="isoniazid max kill rate vs persister (1/day)" value="0.01" constant="true" units="per_day"/>
+      <parameter id="EC50_INH_p" name="isoniazid EC50 vs persister (ug/mL)" value="1" constant="true"/>
+      <parameter id="gamma_INH_p" name="isoniazid Hill coefficient vs persister" value="1" constant="true"/>
+      <parameter id="kmax_RIF_r" name="rifampicin max kill rate vs replicating (1/day)" value="0.3" constant="true" units="per_day"/>
+      <parameter id="EC50_RIF_r" name="rifampicin EC50 vs replicating (ug/mL)" value="0.1" constant="true"/>
+      <parameter id="gamma_RIF_r" name="rifampicin Hill coefficient vs replicating" value="2" constant="true"/>
+      <parameter id="kmax_RIF_nr" name="rifampicin max kill rate vs nonreplicating (1/day)" value="0.15" constant="true" units="per_day"/>
+      <parameter id="EC50_RIF_nr" name="rifampicin EC50 vs nonreplicating (ug/mL)" value="0.2" constant="true"/>
+      <parameter id="gamma_RIF_nr" name="rifampicin Hill coefficient vs nonreplicating" value="1.5" constant="true"/>
+      <parameter id="kmax_RIF_i" name="rifampicin max kill rate vs intracellular (1/day)" value="0.2" constant="true" units="per_day"/>
+      <parameter id="EC50_RIF_i" name="rifampicin EC50 vs intracellular (ug/mL)" value="0.15" constant="true"/>
+      <parameter id="gamma_RIF_i" name="rifampicin Hill coefficient vs intracellular" value="1.5" constant="true"/>
+      <parameter id="kmax_RIF_p" name="rifampicin max kill rate vs persister (1/day)" value="0.1" constant="true" units="per_day"/>
+      <parameter id="EC50_RIF_p" name="rifampicin EC50 vs persister (ug/mL)" value="0.3" constant="true"/>
+      <parameter id="gamma_RIF_p" name="rifampicin Hill coefficient vs persister" value="1.2" constant="true"/>
+      <parameter id="kmax_RPT_r" name="rifapentine max kill rate vs replicating (1/day)" value="0.35" constant="true" units="per_day"/>
+      <parameter id="EC50_RPT_r" name="rifapentine EC50 vs replicating (ug/mL)" value="0.06" constant="true"/>
+      <parameter id="gamma_RPT_r" name="rifapentine Hill coefficient vs replicating" value="2" constant="true"/>
+      <parameter id="kmax_RPT_nr" name="rifapentine max kill rate vs nonreplicating (1/day)" value="0.18" constant="true" units="per_day"/>
+      <parameter id="EC50_RPT_nr" name="rifapentine EC50 vs nonreplicating (ug/mL)" value="0.12" constant="true"/>
+      <parameter id="gamma_RPT_nr" name="rifapentine Hill coefficient vs nonreplicating" value="1.5" constant="true"/>
+      <parameter id="kmax_RPT_i" name="rifapentine max kill rate vs intracellular (1/day)" value="0.22" constant="true" units="per_day"/>
+      <parameter id="EC50_RPT_i" name="rifapentine EC50 vs intracellular (ug/mL)" value="0.1" constant="true"/>
+      <parameter id="gamma_RPT_i" name="rifapentine Hill coefficient vs intracellular" value="1.5" constant="true"/>
+      <parameter id="kmax_RPT_p" name="rifapentine max kill rate vs persister (1/day)" value="0.25" constant="true" units="per_day"/>
+      <parameter id="EC50_RPT_p" name="rifapentine EC50 vs persister (ug/mL)" value="0.2" constant="true"/>
+      <parameter id="gamma_RPT_p" name="rifapentine Hill coefficient vs persister" value="1.2" constant="true"/>
+      <parameter id="kmax_PZA_r" name="pyrazinamide max kill rate vs replicating (1/day)" value="0.05" constant="true" units="per_day"/>
+      <parameter id="EC50_PZA_r" name="pyrazinamide EC50 vs replicating (ug/mL)" value="20" constant="true"/>
+      <parameter id="gamma_PZA_r" name="pyrazinamide Hill coefficient vs replicating" value="1" constant="true"/>
+      <parameter id="kmax_PZA_nr" name="pyrazinamide max kill rate vs nonreplicating (1/day)" value="0.25" constant="true" units="per_day"/>
+      <parameter id="EC50_PZA_nr" name="pyrazinamide EC50 vs nonreplicating (ug/mL)" value="10" constant="true"/>
+      <parameter id="gamma_PZA_nr" name="pyrazinamide Hill coefficient vs nonreplicating" value="1.5" constant="true"/>
+      <parameter id="kmax_PZA_i" name="pyrazinamide max kill rate vs intracellular (1/day)" value="0.15" constant="true" units="per_day"/>
+      <parameter id="EC50_PZA_i" name="pyrazinamide EC50 vs intracellular (ug/mL)" value="15" constant="true"/>
+      <parameter id="gamma_PZA_i" name="pyrazinamide Hill coefficient vs intracellular" value="1.2" constant="true"/>
+      <parameter id="kmax_PZA_p" name="pyrazinamide max kill rate vs persister (1/day)" value="0.08" constant="true" units="per_day"/>
+      <parameter id="EC50_PZA_p" name="pyrazinamide EC50 vs persister (ug/mL)" value="25" constant="true"/>
+      <parameter id="gamma_PZA_p" name="pyrazinamide Hill coefficient vs persister" value="1" constant="true"/>
+      <parameter id="kmax_MOX_r" name="moxifloxacin max kill rate vs replicating (1/day)" value="0.3" constant="true" units="per_day"/>
+      <parameter id="EC50_MOX_r" name="moxifloxacin EC50 vs replicating (ug/mL)" value="0.5" constant="true"/>
+      <parameter id="gamma_MOX_r" name="moxifloxacin Hill coefficient vs replicating" value="1.5" constant="true"/>
+      <parameter id="kmax_MOX_nr" name="moxifloxacin max kill rate vs nonreplicating (1/day)" value="0.2" constant="true" units="per_day"/>
+      <parameter id="EC50_MOX_nr" name="moxifloxacin EC50 vs nonreplicating (ug/mL)" value="1" constant="true"/>
+      <parameter id="gamma_MOX_nr" name="moxifloxacin Hill coefficient vs nonreplicating" value="1.2" constant="true"/>
+      <parameter id="kmax_MOX_i" name="moxifloxacin max kill rate vs intracellular (1/day)" value="0.35" constant="true" units="per_day"/>
+      <parameter id="EC50_MOX_i" name="moxifloxacin EC50 vs intracellular (ug/mL)" value="0.3" constant="true"/>
+      <parameter id="gamma_MOX_i" name="moxifloxacin Hill coefficient vs intracellular" value="1.5" constant="true"/>
+      <parameter id="kmax_MOX_p" name="moxifloxacin max kill rate vs persister (1/day)" value="0.1" constant="true" units="per_day"/>
+      <parameter id="EC50_MOX_p" name="moxifloxacin EC50 vs persister (ug/mL)" value="1.5" constant="true"/>
+      <parameter id="gamma_MOX_p" name="moxifloxacin Hill coefficient vs persister" value="1" constant="true"/>
+      <parameter id="kmax_ETB_r" name="ethambutol max kill rate vs replicating (1/day)" value="0.1" constant="true" units="per_day"/>
+      <parameter id="EC50_ETB_r" name="ethambutol EC50 vs replicating (ug/mL)" value="2" constant="true"/>
+      <parameter id="gamma_ETB_r" name="ethambutol Hill coefficient vs replicating" value="1" constant="true"/>
+      <parameter id="kmax_ETB_nr" name="ethambutol max kill rate vs nonreplicating (1/day)" value="0.01" constant="true" units="per_day"/>
+      <parameter id="EC50_ETB_nr" name="ethambutol EC50 vs nonreplicating (ug/mL)" value="10" constant="true"/>
+      <parameter id="gamma_ETB_nr" name="ethambutol Hill coefficient vs nonreplicating" value="1" constant="true"/>
+      <parameter id="kmax_ETB_i" name="ethambutol max kill rate vs intracellular (1/day)" value="0.03" constant="true" units="per_day"/>
+      <parameter id="EC50_ETB_i" name="ethambutol EC50 vs intracellular (ug/mL)" value="5" constant="true"/>
+      <parameter id="gamma_ETB_i" name="ethambutol Hill coefficient vs intracellular" value="1" constant="true"/>
+      <parameter id="kmax_ETB_p" name="ethambutol max kill rate vs persister (1/day)" value="0.005" constant="true" units="per_day"/>
+      <parameter id="EC50_ETB_p" name="ethambutol EC50 vs persister (ug/mL)" value="15" constant="true"/>
+      <parameter id="gamma_ETB_p" name="ethambutol Hill coefficient vs persister" value="1" constant="true"/>
+      <parameter id="k_immune_max" name="k immune max" value="0.05" constant="true"/>
+      <parameter id="alpha_immune" name="alpha immune" value="1e-07" constant="true"/>
+      <parameter id="T_cells" name="T cells" value="500" constant="true"/>
+      <parameter id="T_cell_half_max" name="T cell half max" value="300" constant="true"/>
+      <parameter id="M_activated_baseline" name="M activated baseline" value="0.3" constant="true"/>
+      <parameter id="f_imm_r" name="Immune accessibility factor (replicating)" value="1" constant="true"/>
+      <parameter id="f_imm_nr" name="Immune accessibility factor (nonreplicating)" value="0.1" constant="true"/>
+      <parameter id="f_imm_i" name="Immune accessibility factor (intracellular)" value="0.5" constant="true"/>
+      <parameter id="f_imm_p" name="Immune accessibility factor (persister)" value="0.02" constant="true"/>
+      <parameter id="g_r" name="g r" value="0.05" constant="true"/>
+      <parameter id="K_capacity" name="K capacity" value="1e+09" constant="true"/>
+      <parameter id="mu_rn" name="mu rn" value="0.01" constant="true"/>
+      <parameter id="mu_nr" name="mu nr" value="0.005" constant="true"/>
+      <parameter id="phi_i" name="phi i" value="0.02" constant="true"/>
+      <parameter id="phi_e" name="phi e" value="0.005" constant="true"/>
+      <parameter id="sigma_rp" name="sigma rp" value="0.001" constant="true"/>
+      <parameter id="sigma_pr" name="sigma pr" value="0.0005" constant="true"/>
+      <parameter id="sigma_np" name="sigma np" value="0.001" constant="true"/>
+      <parameter id="sigma_pn" name="sigma pn" value="0.0003" constant="true"/>
+      <parameter id="C_plasma_INH" name="isoniazid plasma concentration (mg/L)" value="0" constant="false"/>
+      <parameter id="C_plasma_RIF" name="rifampicin plasma concentration (mg/L)" value="0" constant="false"/>
+      <parameter id="C_plasma_RPT" name="rifapentine plasma concentration (mg/L)" value="0" constant="false"/>
+      <parameter id="C_plasma_PZA" name="pyrazinamide plasma concentration (mg/L)" value="0" constant="false"/>
+      <parameter id="C_plasma_MOX" name="moxifloxacin plasma concentration (mg/L)" value="0" constant="false"/>
+      <parameter id="C_plasma_ETB" name="ethambutol plasma concentration (mg/L)" value="0" constant="false"/>
+      <parameter id="C_site_INH_granuloma" name="isoniazid free conc at granuloma (ug/mL)" value="0" constant="false"/>
+      <parameter id="C_site_INH_caseum" name="isoniazid free conc at caseum (ug/mL)" value="0" constant="false"/>
+      <parameter id="C_site_INH_macrophage" name="isoniazid free conc at macrophage (ug/mL)" value="0" constant="false"/>
+      <parameter id="C_site_RIF_granuloma" name="rifampicin free conc at granuloma (ug/mL)" value="0" constant="false"/>
+      <parameter id="C_site_RIF_caseum" name="rifampicin free conc at caseum (ug/mL)" value="0" constant="false"/>
+      <parameter id="C_site_RIF_macrophage" name="rifampicin free conc at macrophage (ug/mL)" value="0" constant="false"/>
+      <parameter id="C_site_RPT_granuloma" name="rifapentine free conc at granuloma (ug/mL)" value="0" constant="false"/>
+      <parameter id="C_site_RPT_caseum" name="rifapentine free conc at caseum (ug/mL)" value="0" constant="false"/>
+      <parameter id="C_site_RPT_macrophage" name="rifapentine free conc at macrophage (ug/mL)" value="0" constant="false"/>
+      <parameter id="C_site_PZA_granuloma" name="pyrazinamide free conc at granuloma (ug/mL)" value="0" constant="false"/>
+      <parameter id="C_site_PZA_caseum" name="pyrazinamide free conc at caseum (ug/mL)" value="0" constant="false"/>
+      <parameter id="C_site_PZA_macrophage" name="pyrazinamide free conc at macrophage (ug/mL)" value="0" constant="false"/>
+      <parameter id="C_site_MOX_granuloma" name="moxifloxacin free conc at granuloma (ug/mL)" value="0" constant="false"/>
+      <parameter id="C_site_MOX_caseum" name="moxifloxacin free conc at caseum (ug/mL)" value="0" constant="false"/>
+      <parameter id="C_site_MOX_macrophage" name="moxifloxacin free conc at macrophage (ug/mL)" value="0" constant="false"/>
+      <parameter id="C_site_ETB_granuloma" name="ethambutol free conc at granuloma (ug/mL)" value="0" constant="false"/>
+      <parameter id="C_site_ETB_caseum" name="ethambutol free conc at caseum (ug/mL)" value="0" constant="false"/>
+      <parameter id="C_site_ETB_macrophage" name="ethambutol free conc at macrophage (ug/mL)" value="0" constant="false"/>
+      <parameter id="k_kill_INH_r" name="isoniazid kill rate on replicating (1/day)" value="0" constant="false" units="per_day"/>
+      <parameter id="k_kill_INH_nr" name="isoniazid kill rate on nonreplicating (1/day)" value="0" constant="false" units="per_day"/>
+      <parameter id="k_kill_INH_i" name="isoniazid kill rate on intracellular (1/day)" value="0" constant="false" units="per_day"/>
+      <parameter id="k_kill_INH_p" name="isoniazid kill rate on persister (1/day)" value="0" constant="false" units="per_day"/>
+      <parameter id="k_kill_RIF_r" name="rifampicin kill rate on replicating (1/day)" value="0" constant="false" units="per_day"/>
+      <parameter id="k_kill_RIF_nr" name="rifampicin kill rate on nonreplicating (1/day)" value="0" constant="false" units="per_day"/>
+      <parameter id="k_kill_RIF_i" name="rifampicin kill rate on intracellular (1/day)" value="0" constant="false" units="per_day"/>
+      <parameter id="k_kill_RIF_p" name="rifampicin kill rate on persister (1/day)" value="0" constant="false" units="per_day"/>
+      <parameter id="k_kill_RPT_r" name="rifapentine kill rate on replicating (1/day)" value="0" constant="false" units="per_day"/>
+      <parameter id="k_kill_RPT_nr" name="rifapentine kill rate on nonreplicating (1/day)" value="0" constant="false" units="per_day"/>
+      <parameter id="k_kill_RPT_i" name="rifapentine kill rate on intracellular (1/day)" value="0" constant="false" units="per_day"/>
+      <parameter id="k_kill_RPT_p" name="rifapentine kill rate on persister (1/day)" value="0" constant="false" units="per_day"/>
+      <parameter id="k_kill_PZA_r" name="pyrazinamide kill rate on replicating (1/day)" value="0" constant="false" units="per_day"/>
+      <parameter id="k_kill_PZA_nr" name="pyrazinamide kill rate on nonreplicating (1/day)" value="0" constant="false" units="per_day"/>
+      <parameter id="k_kill_PZA_i" name="pyrazinamide kill rate on intracellular (1/day)" value="0" constant="false" units="per_day"/>
+      <parameter id="k_kill_PZA_p" name="pyrazinamide kill rate on persister (1/day)" value="0" constant="false" units="per_day"/>
+      <parameter id="k_kill_MOX_r" name="moxifloxacin kill rate on replicating (1/day)" value="0" constant="false" units="per_day"/>
+      <parameter id="k_kill_MOX_nr" name="moxifloxacin kill rate on nonreplicating (1/day)" value="0" constant="false" units="per_day"/>
+      <parameter id="k_kill_MOX_i" name="moxifloxacin kill rate on intracellular (1/day)" value="0" constant="false" units="per_day"/>
+      <parameter id="k_kill_MOX_p" name="moxifloxacin kill rate on persister (1/day)" value="0" constant="false" units="per_day"/>
+      <parameter id="k_kill_ETB_r" name="ethambutol kill rate on replicating (1/day)" value="0" constant="false" units="per_day"/>
+      <parameter id="k_kill_ETB_nr" name="ethambutol kill rate on nonreplicating (1/day)" value="0" constant="false" units="per_day"/>
+      <parameter id="k_kill_ETB_i" name="ethambutol kill rate on intracellular (1/day)" value="0" constant="false" units="per_day"/>
+      <parameter id="k_kill_ETB_p" name="ethambutol kill rate on persister (1/day)" value="0" constant="false" units="per_day"/>
+      <parameter id="k_drug_r" name="Total drug kill rate on replicating (1/day)" value="0" constant="false" units="per_day"/>
+      <parameter id="k_drug_nr" name="Total drug kill rate on nonreplicating (1/day)" value="0" constant="false" units="per_day"/>
+      <parameter id="k_drug_i" name="Total drug kill rate on intracellular (1/day)" value="0" constant="false" units="per_day"/>
+      <parameter id="k_drug_p" name="Total drug kill rate on persister (1/day)" value="0" constant="false" units="per_day"/>
+      <parameter id="B_total" name="Total bacterial burden (CFU)" value="1e+08" constant="false"/>
+      <parameter id="k_immune_T" name="T-cell immune kill component (1/day)" value="0" constant="false" units="per_day"/>
+      <parameter id="k_immune_M" name="Macrophage immune kill component (1/day)" value="0" constant="false" units="per_day"/>
+      <parameter id="k_immune" name="Total immune kill rate (1/day)" value="0" constant="false" units="per_day"/>
+    </listOfParameters>
+    <listOfRules>
+      <assignmentRule variable="B_total">
+        <math:math>
+          <math:apply>
+            <math:plus/>
+            <math:ci>B_r</math:ci>
+            <math:ci>B_nr</math:ci>
+            <math:ci>B_i</math:ci>
+            <math:ci>B_p</math:ci>
+          </math:apply>
+        </math:math>
+      </assignmentRule>
+      <assignmentRule variable="CL_eff_RPT">
+        <math:math>
+          <math:apply>
+            <math:plus/>
+            <math:ci>CL_single_RPT</math:ci>
+            <math:apply>
+              <math:times/>
+              <math:piecewise>
+                <math:piece>
+                  <math:apply>
+                    <math:divide/>
+                    <math:csymbol encoding="text" definitionURL="http://www.sbml.org/sbml/symbols/time">time</math:csymbol>
+                    <math:ci>t_induction_RPT</math:ci>
+                  </math:apply>
+                  <math:apply>
+                    <math:lt/>
+                    <math:csymbol encoding="text" definitionURL="http://www.sbml.org/sbml/symbols/time">time</math:csymbol>
+                    <math:ci>t_induction_RPT</math:ci>
+                  </math:apply>
+                </math:piece>
+                <math:otherwise>
+                  <math:cn>1</math:cn>
+                </math:otherwise>
+              </math:piecewise>
+              <math:apply>
+                <math:minus/>
+                <math:ci>CL_ss_RPT</math:ci>
+                <math:ci>CL_single_RPT</math:ci>
+              </math:apply>
+            </math:apply>
+          </math:apply>
+        </math:math>
+      </assignmentRule>
+      <assignmentRule variable="C_plasma_INH">
+        <math:math>
+          <math:apply>
+            <math:divide/>
+            <math:ci>A_central_INH</math:ci>
+            <math:ci>Vc_INH</math:ci>
+          </math:apply>
+        </math:math>
+      </assignmentRule>
+      <assignmentRule variable="C_plasma_RIF">
+        <math:math>
+          <math:apply>
+            <math:divide/>
+            <math:ci>A_central_RIF</math:ci>
+            <math:ci>Vc_RIF</math:ci>
+          </math:apply>
+        </math:math>
+      </assignmentRule>
+      <assignmentRule variable="C_plasma_RPT">
+        <math:math>
+          <math:apply>
+            <math:divide/>
+            <math:ci>A_central_RPT</math:ci>
+            <math:ci>Vc_RPT</math:ci>
+          </math:apply>
+        </math:math>
+      </assignmentRule>
+      <assignmentRule variable="C_plasma_PZA">
+        <math:math>
+          <math:apply>
+            <math:divide/>
+            <math:ci>A_central_PZA</math:ci>
+            <math:ci>Vc_PZA</math:ci>
+          </math:apply>
+        </math:math>
+      </assignmentRule>
+      <assignmentRule variable="C_plasma_MOX">
+        <math:math>
+          <math:apply>
+            <math:divide/>
+            <math:ci>A_central_MOX</math:ci>
+            <math:ci>Vc_MOX</math:ci>
+          </math:apply>
+        </math:math>
+      </assignmentRule>
+      <assignmentRule variable="C_plasma_ETB">
+        <math:math>
+          <math:apply>
+            <math:divide/>
+            <math:ci>A_central_ETB</math:ci>
+            <math:ci>Vc_ETB</math:ci>
+          </math:apply>
+        </math:math>
+      </assignmentRule>
+      <assignmentRule variable="C_site_INH_granuloma">
+        <math:math>
+          <math:apply>
+            <math:times/>
+            <math:ci>C_plasma_INH</math:ci>
+            <math:ci>fu_INH</math:ci>
+            <math:ci>Kp_INH_granuloma</math:ci>
+          </math:apply>
+        </math:math>
+      </assignmentRule>
+      <assignmentRule variable="C_site_INH_caseum">
+        <math:math>
+          <math:apply>
+            <math:times/>
+            <math:ci>C_plasma_INH</math:ci>
+            <math:ci>fu_INH</math:ci>
+            <math:ci>Kp_INH_caseum</math:ci>
+          </math:apply>
+        </math:math>
+      </assignmentRule>
+      <assignmentRule variable="C_site_INH_macrophage">
+        <math:math>
+          <math:apply>
+            <math:times/>
+            <math:ci>C_plasma_INH</math:ci>
+            <math:ci>fu_INH</math:ci>
+            <math:ci>Kp_INH_macrophage</math:ci>
+          </math:apply>
+        </math:math>
+      </assignmentRule>
+      <assignmentRule variable="C_site_RIF_granuloma">
+        <math:math>
+          <math:apply>
+            <math:times/>
+            <math:ci>C_plasma_RIF</math:ci>
+            <math:ci>fu_RIF</math:ci>
+            <math:ci>Kp_RIF_granuloma</math:ci>
+          </math:apply>
+        </math:math>
+      </assignmentRule>
+      <assignmentRule variable="C_site_RIF_caseum">
+        <math:math>
+          <math:apply>
+            <math:times/>
+            <math:ci>C_plasma_RIF</math:ci>
+            <math:ci>fu_RIF</math:ci>
+            <math:ci>Kp_RIF_caseum</math:ci>
+          </math:apply>
+        </math:math>
+      </assignmentRule>
+      <assignmentRule variable="C_site_RIF_macrophage">
+        <math:math>
+          <math:apply>
+            <math:times/>
+            <math:ci>C_plasma_RIF</math:ci>
+            <math:ci>fu_RIF</math:ci>
+            <math:ci>Kp_RIF_macrophage</math:ci>
+          </math:apply>
+        </math:math>
+      </assignmentRule>
+      <assignmentRule variable="C_site_RPT_granuloma">
+        <math:math>
+          <math:apply>
+            <math:times/>
+            <math:ci>C_plasma_RPT</math:ci>
+            <math:ci>fu_RPT</math:ci>
+            <math:ci>Kp_RPT_granuloma</math:ci>
+          </math:apply>
+        </math:math>
+      </assignmentRule>
+      <assignmentRule variable="C_site_RPT_caseum">
+        <math:math>
+          <math:apply>
+            <math:times/>
+            <math:ci>C_plasma_RPT</math:ci>
+            <math:ci>fu_RPT</math:ci>
+            <math:ci>Kp_RPT_caseum</math:ci>
+          </math:apply>
+        </math:math>
+      </assignmentRule>
+      <assignmentRule variable="C_site_RPT_macrophage">
+        <math:math>
+          <math:apply>
+            <math:times/>
+            <math:ci>C_plasma_RPT</math:ci>
+            <math:ci>fu_RPT</math:ci>
+            <math:ci>Kp_RPT_macrophage</math:ci>
+          </math:apply>
+        </math:math>
+      </assignmentRule>
+      <assignmentRule variable="C_site_PZA_granuloma">
+        <math:math>
+          <math:apply>
+            <math:times/>
+            <math:ci>C_plasma_PZA</math:ci>
+            <math:ci>fu_PZA</math:ci>
+            <math:ci>Kp_PZA_granuloma</math:ci>
+          </math:apply>
+        </math:math>
+      </assignmentRule>
+      <assignmentRule variable="C_site_PZA_caseum">
+        <math:math>
+          <math:apply>
+            <math:times/>
+            <math:ci>C_plasma_PZA</math:ci>
+            <math:ci>fu_PZA</math:ci>
+            <math:ci>Kp_PZA_caseum</math:ci>
+          </math:apply>
+        </math:math>
+      </assignmentRule>
+      <assignmentRule variable="C_site_PZA_macrophage">
+        <math:math>
+          <math:apply>
+            <math:times/>
+            <math:ci>C_plasma_PZA</math:ci>
+            <math:ci>fu_PZA</math:ci>
+            <math:ci>Kp_PZA_macrophage</math:ci>
+          </math:apply>
+        </math:math>
+      </assignmentRule>
+      <assignmentRule variable="C_site_MOX_granuloma">
+        <math:math>
+          <math:apply>
+            <math:times/>
+            <math:ci>C_plasma_MOX</math:ci>
+            <math:ci>fu_MOX</math:ci>
+            <math:ci>Kp_MOX_granuloma</math:ci>
+          </math:apply>
+        </math:math>
+      </assignmentRule>
+      <assignmentRule variable="C_site_MOX_caseum">
+        <math:math>
+          <math:apply>
+            <math:times/>
+            <math:ci>C_plasma_MOX</math:ci>
+            <math:ci>fu_MOX</math:ci>
+            <math:ci>Kp_MOX_caseum</math:ci>
+          </math:apply>
+        </math:math>
+      </assignmentRule>
+      <assignmentRule variable="C_site_MOX_macrophage">
+        <math:math>
+          <math:apply>
+            <math:times/>
+            <math:ci>C_plasma_MOX</math:ci>
+            <math:ci>fu_MOX</math:ci>
+            <math:ci>Kp_MOX_macrophage</math:ci>
+          </math:apply>
+        </math:math>
+      </assignmentRule>
+      <assignmentRule variable="C_site_ETB_granuloma">
+        <math:math>
+          <math:apply>
+            <math:times/>
+            <math:ci>C_plasma_ETB</math:ci>
+            <math:ci>fu_ETB</math:ci>
+            <math:ci>Kp_ETB_granuloma</math:ci>
+          </math:apply>
+        </math:math>
+      </assignmentRule>
+      <assignmentRule variable="C_site_ETB_caseum">
+        <math:math>
+          <math:apply>
+            <math:times/>
+            <math:ci>C_plasma_ETB</math:ci>
+            <math:ci>fu_ETB</math:ci>
+            <math:ci>Kp_ETB_caseum</math:ci>
+          </math:apply>
+        </math:math>
+      </assignmentRule>
+      <assignmentRule variable="C_site_ETB_macrophage">
+        <math:math>
+          <math:apply>
+            <math:times/>
+            <math:ci>C_plasma_ETB</math:ci>
+            <math:ci>fu_ETB</math:ci>
+            <math:ci>Kp_ETB_macrophage</math:ci>
+          </math:apply>
+        </math:math>
+      </assignmentRule>
+      <assignmentRule variable="k_kill_INH_r">
+        <math:math>
+          <math:piecewise>
+            <math:piece>
+              <math:apply>
+                <math:times/>
+                <math:ci>kmax_INH_r</math:ci>
+                <math:apply>
+                  <math:divide/>
+                  <math:apply>
+                    <math:power/>
+                    <math:ci>C_site_INH_granuloma</math:ci>
+                    <math:ci>gamma_INH_r</math:ci>
+                  </math:apply>
+                  <math:apply>
+                    <math:plus/>
+                    <math:apply>
+                      <math:power/>
+                      <math:ci>EC50_INH_r</math:ci>
+                      <math:ci>gamma_INH_r</math:ci>
+                    </math:apply>
+                    <math:apply>
+                      <math:power/>
+                      <math:ci>C_site_INH_granuloma</math:ci>
+                      <math:ci>gamma_INH_r</math:ci>
+                    </math:apply>
+                  </math:apply>
+                </math:apply>
+              </math:apply>
+              <math:apply>
+                <math:gt/>
+                <math:ci>C_site_INH_granuloma</math:ci>
+                <math:cn>0</math:cn>
+              </math:apply>
+            </math:piece>
+            <math:otherwise>
+              <math:cn>0</math:cn>
+            </math:otherwise>
+          </math:piecewise>
+        </math:math>
+      </assignmentRule>
+      <assignmentRule variable="k_kill_INH_nr">
+        <math:math>
+          <math:piecewise>
+            <math:piece>
+              <math:apply>
+                <math:times/>
+                <math:ci>kmax_INH_nr</math:ci>
+                <math:apply>
+                  <math:divide/>
+                  <math:apply>
+                    <math:power/>
+                    <math:ci>C_site_INH_caseum</math:ci>
+                    <math:ci>gamma_INH_nr</math:ci>
+                  </math:apply>
+                  <math:apply>
+                    <math:plus/>
+                    <math:apply>
+                      <math:power/>
+                      <math:ci>EC50_INH_nr</math:ci>
+                      <math:ci>gamma_INH_nr</math:ci>
+                    </math:apply>
+                    <math:apply>
+                      <math:power/>
+                      <math:ci>C_site_INH_caseum</math:ci>
+                      <math:ci>gamma_INH_nr</math:ci>
+                    </math:apply>
+                  </math:apply>
+                </math:apply>
+              </math:apply>
+              <math:apply>
+                <math:gt/>
+                <math:ci>C_site_INH_caseum</math:ci>
+                <math:cn>0</math:cn>
+              </math:apply>
+            </math:piece>
+            <math:otherwise>
+              <math:cn>0</math:cn>
+            </math:otherwise>
+          </math:piecewise>
+        </math:math>
+      </assignmentRule>
+      <assignmentRule variable="k_kill_INH_i">
+        <math:math>
+          <math:piecewise>
+            <math:piece>
+              <math:apply>
+                <math:times/>
+                <math:ci>kmax_INH_i</math:ci>
+                <math:apply>
+                  <math:divide/>
+                  <math:apply>
+                    <math:power/>
+                    <math:ci>C_site_INH_macrophage</math:ci>
+                    <math:ci>gamma_INH_i</math:ci>
+                  </math:apply>
+                  <math:apply>
+                    <math:plus/>
+                    <math:apply>
+                      <math:power/>
+                      <math:ci>EC50_INH_i</math:ci>
+                      <math:ci>gamma_INH_i</math:ci>
+                    </math:apply>
+                    <math:apply>
+                      <math:power/>
+                      <math:ci>C_site_INH_macrophage</math:ci>
+                      <math:ci>gamma_INH_i</math:ci>
+                    </math:apply>
+                  </math:apply>
+                </math:apply>
+              </math:apply>
+              <math:apply>
+                <math:gt/>
+                <math:ci>C_site_INH_macrophage</math:ci>
+                <math:cn>0</math:cn>
+              </math:apply>
+            </math:piece>
+            <math:otherwise>
+              <math:cn>0</math:cn>
+            </math:otherwise>
+          </math:piecewise>
+        </math:math>
+      </assignmentRule>
+      <assignmentRule variable="k_kill_INH_p">
+        <math:math>
+          <math:piecewise>
+            <math:piece>
+              <math:apply>
+                <math:times/>
+                <math:ci>kmax_INH_p</math:ci>
+                <math:apply>
+                  <math:divide/>
+                  <math:apply>
+                    <math:power/>
+                    <math:ci>C_site_INH_macrophage</math:ci>
+                    <math:ci>gamma_INH_p</math:ci>
+                  </math:apply>
+                  <math:apply>
+                    <math:plus/>
+                    <math:apply>
+                      <math:power/>
+                      <math:ci>EC50_INH_p</math:ci>
+                      <math:ci>gamma_INH_p</math:ci>
+                    </math:apply>
+                    <math:apply>
+                      <math:power/>
+                      <math:ci>C_site_INH_macrophage</math:ci>
+                      <math:ci>gamma_INH_p</math:ci>
+                    </math:apply>
+                  </math:apply>
+                </math:apply>
+              </math:apply>
+              <math:apply>
+                <math:gt/>
+                <math:ci>C_site_INH_macrophage</math:ci>
+                <math:cn>0</math:cn>
+              </math:apply>
+            </math:piece>
+            <math:otherwise>
+              <math:cn>0</math:cn>
+            </math:otherwise>
+          </math:piecewise>
+        </math:math>
+      </assignmentRule>
+      <assignmentRule variable="k_kill_RIF_r">
+        <math:math>
+          <math:piecewise>
+            <math:piece>
+              <math:apply>
+                <math:times/>
+                <math:ci>kmax_RIF_r</math:ci>
+                <math:apply>
+                  <math:divide/>
+                  <math:apply>
+                    <math:power/>
+                    <math:ci>C_site_RIF_granuloma</math:ci>
+                    <math:ci>gamma_RIF_r</math:ci>
+                  </math:apply>
+                  <math:apply>
+                    <math:plus/>
+                    <math:apply>
+                      <math:power/>
+                      <math:ci>EC50_RIF_r</math:ci>
+                      <math:ci>gamma_RIF_r</math:ci>
+                    </math:apply>
+                    <math:apply>
+                      <math:power/>
+                      <math:ci>C_site_RIF_granuloma</math:ci>
+                      <math:ci>gamma_RIF_r</math:ci>
+                    </math:apply>
+                  </math:apply>
+                </math:apply>
+              </math:apply>
+              <math:apply>
+                <math:gt/>
+                <math:ci>C_site_RIF_granuloma</math:ci>
+                <math:cn>0</math:cn>
+              </math:apply>
+            </math:piece>
+            <math:otherwise>
+              <math:cn>0</math:cn>
+            </math:otherwise>
+          </math:piecewise>
+        </math:math>
+      </assignmentRule>
+      <assignmentRule variable="k_kill_RIF_nr">
+        <math:math>
+          <math:piecewise>
+            <math:piece>
+              <math:apply>
+                <math:times/>
+                <math:ci>kmax_RIF_nr</math:ci>
+                <math:apply>
+                  <math:divide/>
+                  <math:apply>
+                    <math:power/>
+                    <math:ci>C_site_RIF_caseum</math:ci>
+                    <math:ci>gamma_RIF_nr</math:ci>
+                  </math:apply>
+                  <math:apply>
+                    <math:plus/>
+                    <math:apply>
+                      <math:power/>
+                      <math:ci>EC50_RIF_nr</math:ci>
+                      <math:ci>gamma_RIF_nr</math:ci>
+                    </math:apply>
+                    <math:apply>
+                      <math:power/>
+                      <math:ci>C_site_RIF_caseum</math:ci>
+                      <math:ci>gamma_RIF_nr</math:ci>
+                    </math:apply>
+                  </math:apply>
+                </math:apply>
+              </math:apply>
+              <math:apply>
+                <math:gt/>
+                <math:ci>C_site_RIF_caseum</math:ci>
+                <math:cn>0</math:cn>
+              </math:apply>
+            </math:piece>
+            <math:otherwise>
+              <math:cn>0</math:cn>
+            </math:otherwise>
+          </math:piecewise>
+        </math:math>
+      </assignmentRule>
+      <assignmentRule variable="k_kill_RIF_i">
+        <math:math>
+          <math:piecewise>
+            <math:piece>
+              <math:apply>
+                <math:times/>
+                <math:ci>kmax_RIF_i</math:ci>
+                <math:apply>
+                  <math:divide/>
+                  <math:apply>
+                    <math:power/>
+                    <math:ci>C_site_RIF_macrophage</math:ci>
+                    <math:ci>gamma_RIF_i</math:ci>
+                  </math:apply>
+                  <math:apply>
+                    <math:plus/>
+                    <math:apply>
+                      <math:power/>
+                      <math:ci>EC50_RIF_i</math:ci>
+                      <math:ci>gamma_RIF_i</math:ci>
+                    </math:apply>
+                    <math:apply>
+                      <math:power/>
+                      <math:ci>C_site_RIF_macrophage</math:ci>
+                      <math:ci>gamma_RIF_i</math:ci>
+                    </math:apply>
+                  </math:apply>
+                </math:apply>
+              </math:apply>
+              <math:apply>
+                <math:gt/>
+                <math:ci>C_site_RIF_macrophage</math:ci>
+                <math:cn>0</math:cn>
+              </math:apply>
+            </math:piece>
+            <math:otherwise>
+              <math:cn>0</math:cn>
+            </math:otherwise>
+          </math:piecewise>
+        </math:math>
+      </assignmentRule>
+      <assignmentRule variable="k_kill_RIF_p">
+        <math:math>
+          <math:piecewise>
+            <math:piece>
+              <math:apply>
+                <math:times/>
+                <math:ci>kmax_RIF_p</math:ci>
+                <math:apply>
+                  <math:divide/>
+                  <math:apply>
+                    <math:power/>
+                    <math:ci>C_site_RIF_macrophage</math:ci>
+                    <math:ci>gamma_RIF_p</math:ci>
+                  </math:apply>
+                  <math:apply>
+                    <math:plus/>
+                    <math:apply>
+                      <math:power/>
+                      <math:ci>EC50_RIF_p</math:ci>
+                      <math:ci>gamma_RIF_p</math:ci>
+                    </math:apply>
+                    <math:apply>
+                      <math:power/>
+                      <math:ci>C_site_RIF_macrophage</math:ci>
+                      <math:ci>gamma_RIF_p</math:ci>
+                    </math:apply>
+                  </math:apply>
+                </math:apply>
+              </math:apply>
+              <math:apply>
+                <math:gt/>
+                <math:ci>C_site_RIF_macrophage</math:ci>
+                <math:cn>0</math:cn>
+              </math:apply>
+            </math:piece>
+            <math:otherwise>
+              <math:cn>0</math:cn>
+            </math:otherwise>
+          </math:piecewise>
+        </math:math>
+      </assignmentRule>
+      <assignmentRule variable="k_kill_RPT_r">
+        <math:math>
+          <math:piecewise>
+            <math:piece>
+              <math:apply>
+                <math:times/>
+                <math:ci>kmax_RPT_r</math:ci>
+                <math:apply>
+                  <math:divide/>
+                  <math:apply>
+                    <math:power/>
+                    <math:ci>C_site_RPT_granuloma</math:ci>
+                    <math:ci>gamma_RPT_r</math:ci>
+                  </math:apply>
+                  <math:apply>
+                    <math:plus/>
+                    <math:apply>
+                      <math:power/>
+                      <math:ci>EC50_RPT_r</math:ci>
+                      <math:ci>gamma_RPT_r</math:ci>
+                    </math:apply>
+                    <math:apply>
+                      <math:power/>
+                      <math:ci>C_site_RPT_granuloma</math:ci>
+                      <math:ci>gamma_RPT_r</math:ci>
+                    </math:apply>
+                  </math:apply>
+                </math:apply>
+              </math:apply>
+              <math:apply>
+                <math:gt/>
+                <math:ci>C_site_RPT_granuloma</math:ci>
+                <math:cn>0</math:cn>
+              </math:apply>
+            </math:piece>
+            <math:otherwise>
+              <math:cn>0</math:cn>
+            </math:otherwise>
+          </math:piecewise>
+        </math:math>
+      </assignmentRule>
+      <assignmentRule variable="k_kill_RPT_nr">
+        <math:math>
+          <math:piecewise>
+            <math:piece>
+              <math:apply>
+                <math:times/>
+                <math:ci>kmax_RPT_nr</math:ci>
+                <math:apply>
+                  <math:divide/>
+                  <math:apply>
+                    <math:power/>
+                    <math:ci>C_site_RPT_caseum</math:ci>
+                    <math:ci>gamma_RPT_nr</math:ci>
+                  </math:apply>
+                  <math:apply>
+                    <math:plus/>
+                    <math:apply>
+                      <math:power/>
+                      <math:ci>EC50_RPT_nr</math:ci>
+                      <math:ci>gamma_RPT_nr</math:ci>
+                    </math:apply>
+                    <math:apply>
+                      <math:power/>
+                      <math:ci>C_site_RPT_caseum</math:ci>
+                      <math:ci>gamma_RPT_nr</math:ci>
+                    </math:apply>
+                  </math:apply>
+                </math:apply>
+              </math:apply>
+              <math:apply>
+                <math:gt/>
+                <math:ci>C_site_RPT_caseum</math:ci>
+                <math:cn>0</math:cn>
+              </math:apply>
+            </math:piece>
+            <math:otherwise>
+              <math:cn>0</math:cn>
+            </math:otherwise>
+          </math:piecewise>
+        </math:math>
+      </assignmentRule>
+      <assignmentRule variable="k_kill_RPT_i">
+        <math:math>
+          <math:piecewise>
+            <math:piece>
+              <math:apply>
+                <math:times/>
+                <math:ci>kmax_RPT_i</math:ci>
+                <math:apply>
+                  <math:divide/>
+                  <math:apply>
+                    <math:power/>
+                    <math:ci>C_site_RPT_macrophage</math:ci>
+                    <math:ci>gamma_RPT_i</math:ci>
+                  </math:apply>
+                  <math:apply>
+                    <math:plus/>
+                    <math:apply>
+                      <math:power/>
+                      <math:ci>EC50_RPT_i</math:ci>
+                      <math:ci>gamma_RPT_i</math:ci>
+                    </math:apply>
+                    <math:apply>
+                      <math:power/>
+                      <math:ci>C_site_RPT_macrophage</math:ci>
+                      <math:ci>gamma_RPT_i</math:ci>
+                    </math:apply>
+                  </math:apply>
+                </math:apply>
+              </math:apply>
+              <math:apply>
+                <math:gt/>
+                <math:ci>C_site_RPT_macrophage</math:ci>
+                <math:cn>0</math:cn>
+              </math:apply>
+            </math:piece>
+            <math:otherwise>
+              <math:cn>0</math:cn>
+            </math:otherwise>
+          </math:piecewise>
+        </math:math>
+      </assignmentRule>
+      <assignmentRule variable="k_kill_RPT_p">
+        <math:math>
+          <math:piecewise>
+            <math:piece>
+              <math:apply>
+                <math:times/>
+                <math:ci>kmax_RPT_p</math:ci>
+                <math:apply>
+                  <math:divide/>
+                  <math:apply>
+                    <math:power/>
+                    <math:ci>C_site_RPT_macrophage</math:ci>
+                    <math:ci>gamma_RPT_p</math:ci>
+                  </math:apply>
+                  <math:apply>
+                    <math:plus/>
+                    <math:apply>
+                      <math:power/>
+                      <math:ci>EC50_RPT_p</math:ci>
+                      <math:ci>gamma_RPT_p</math:ci>
+                    </math:apply>
+                    <math:apply>
+                      <math:power/>
+                      <math:ci>C_site_RPT_macrophage</math:ci>
+                      <math:ci>gamma_RPT_p</math:ci>
+                    </math:apply>
+                  </math:apply>
+                </math:apply>
+              </math:apply>
+              <math:apply>
+                <math:gt/>
+                <math:ci>C_site_RPT_macrophage</math:ci>
+                <math:cn>0</math:cn>
+              </math:apply>
+            </math:piece>
+            <math:otherwise>
+              <math:cn>0</math:cn>
+            </math:otherwise>
+          </math:piecewise>
+        </math:math>
+      </assignmentRule>
+      <assignmentRule variable="k_kill_PZA_r">
+        <math:math>
+          <math:piecewise>
+            <math:piece>
+              <math:apply>
+                <math:times/>
+                <math:ci>kmax_PZA_r</math:ci>
+                <math:apply>
+                  <math:divide/>
+                  <math:apply>
+                    <math:power/>
+                    <math:ci>C_site_PZA_granuloma</math:ci>
+                    <math:ci>gamma_PZA_r</math:ci>
+                  </math:apply>
+                  <math:apply>
+                    <math:plus/>
+                    <math:apply>
+                      <math:power/>
+                      <math:ci>EC50_PZA_r</math:ci>
+                      <math:ci>gamma_PZA_r</math:ci>
+                    </math:apply>
+                    <math:apply>
+                      <math:power/>
+                      <math:ci>C_site_PZA_granuloma</math:ci>
+                      <math:ci>gamma_PZA_r</math:ci>
+                    </math:apply>
+                  </math:apply>
+                </math:apply>
+              </math:apply>
+              <math:apply>
+                <math:gt/>
+                <math:ci>C_site_PZA_granuloma</math:ci>
+                <math:cn>0</math:cn>
+              </math:apply>
+            </math:piece>
+            <math:otherwise>
+              <math:cn>0</math:cn>
+            </math:otherwise>
+          </math:piecewise>
+        </math:math>
+      </assignmentRule>
+      <assignmentRule variable="k_kill_PZA_nr">
+        <math:math>
+          <math:piecewise>
+            <math:piece>
+              <math:apply>
+                <math:times/>
+                <math:ci>kmax_PZA_nr</math:ci>
+                <math:apply>
+                  <math:divide/>
+                  <math:apply>
+                    <math:power/>
+                    <math:ci>C_site_PZA_caseum</math:ci>
+                    <math:ci>gamma_PZA_nr</math:ci>
+                  </math:apply>
+                  <math:apply>
+                    <math:plus/>
+                    <math:apply>
+                      <math:power/>
+                      <math:ci>EC50_PZA_nr</math:ci>
+                      <math:ci>gamma_PZA_nr</math:ci>
+                    </math:apply>
+                    <math:apply>
+                      <math:power/>
+                      <math:ci>C_site_PZA_caseum</math:ci>
+                      <math:ci>gamma_PZA_nr</math:ci>
+                    </math:apply>
+                  </math:apply>
+                </math:apply>
+              </math:apply>
+              <math:apply>
+                <math:gt/>
+                <math:ci>C_site_PZA_caseum</math:ci>
+                <math:cn>0</math:cn>
+              </math:apply>
+            </math:piece>
+            <math:otherwise>
+              <math:cn>0</math:cn>
+            </math:otherwise>
+          </math:piecewise>
+        </math:math>
+      </assignmentRule>
+      <assignmentRule variable="k_kill_PZA_i">
+        <math:math>
+          <math:piecewise>
+            <math:piece>
+              <math:apply>
+                <math:times/>
+                <math:ci>kmax_PZA_i</math:ci>
+                <math:apply>
+                  <math:divide/>
+                  <math:apply>
+                    <math:power/>
+                    <math:ci>C_site_PZA_macrophage</math:ci>
+                    <math:ci>gamma_PZA_i</math:ci>
+                  </math:apply>
+                  <math:apply>
+                    <math:plus/>
+                    <math:apply>
+                      <math:power/>
+                      <math:ci>EC50_PZA_i</math:ci>
+                      <math:ci>gamma_PZA_i</math:ci>
+                    </math:apply>
+                    <math:apply>
+                      <math:power/>
+                      <math:ci>C_site_PZA_macrophage</math:ci>
+                      <math:ci>gamma_PZA_i</math:ci>
+                    </math:apply>
+                  </math:apply>
+                </math:apply>
+              </math:apply>
+              <math:apply>
+                <math:gt/>
+                <math:ci>C_site_PZA_macrophage</math:ci>
+                <math:cn>0</math:cn>
+              </math:apply>
+            </math:piece>
+            <math:otherwise>
+              <math:cn>0</math:cn>
+            </math:otherwise>
+          </math:piecewise>
+        </math:math>
+      </assignmentRule>
+      <assignmentRule variable="k_kill_PZA_p">
+        <math:math>
+          <math:piecewise>
+            <math:piece>
+              <math:apply>
+                <math:times/>
+                <math:ci>kmax_PZA_p</math:ci>
+                <math:apply>
+                  <math:divide/>
+                  <math:apply>
+                    <math:power/>
+                    <math:ci>C_site_PZA_macrophage</math:ci>
+                    <math:ci>gamma_PZA_p</math:ci>
+                  </math:apply>
+                  <math:apply>
+                    <math:plus/>
+                    <math:apply>
+                      <math:power/>
+                      <math:ci>EC50_PZA_p</math:ci>
+                      <math:ci>gamma_PZA_p</math:ci>
+                    </math:apply>
+                    <math:apply>
+                      <math:power/>
+                      <math:ci>C_site_PZA_macrophage</math:ci>
+                      <math:ci>gamma_PZA_p</math:ci>
+                    </math:apply>
+                  </math:apply>
+                </math:apply>
+              </math:apply>
+              <math:apply>
+                <math:gt/>
+                <math:ci>C_site_PZA_macrophage</math:ci>
+                <math:cn>0</math:cn>
+              </math:apply>
+            </math:piece>
+            <math:otherwise>
+              <math:cn>0</math:cn>
+            </math:otherwise>
+          </math:piecewise>
+        </math:math>
+      </assignmentRule>
+      <assignmentRule variable="k_kill_MOX_r">
+        <math:math>
+          <math:piecewise>
+            <math:piece>
+              <math:apply>
+                <math:times/>
+                <math:ci>kmax_MOX_r</math:ci>
+                <math:apply>
+                  <math:divide/>
+                  <math:apply>
+                    <math:power/>
+                    <math:ci>C_site_MOX_granuloma</math:ci>
+                    <math:ci>gamma_MOX_r</math:ci>
+                  </math:apply>
+                  <math:apply>
+                    <math:plus/>
+                    <math:apply>
+                      <math:power/>
+                      <math:ci>EC50_MOX_r</math:ci>
+                      <math:ci>gamma_MOX_r</math:ci>
+                    </math:apply>
+                    <math:apply>
+                      <math:power/>
+                      <math:ci>C_site_MOX_granuloma</math:ci>
+                      <math:ci>gamma_MOX_r</math:ci>
+                    </math:apply>
+                  </math:apply>
+                </math:apply>
+              </math:apply>
+              <math:apply>
+                <math:gt/>
+                <math:ci>C_site_MOX_granuloma</math:ci>
+                <math:cn>0</math:cn>
+              </math:apply>
+            </math:piece>
+            <math:otherwise>
+              <math:cn>0</math:cn>
+            </math:otherwise>
+          </math:piecewise>
+        </math:math>
+      </assignmentRule>
+      <assignmentRule variable="k_kill_MOX_nr">
+        <math:math>
+          <math:piecewise>
+            <math:piece>
+              <math:apply>
+                <math:times/>
+                <math:ci>kmax_MOX_nr</math:ci>
+                <math:apply>
+                  <math:divide/>
+                  <math:apply>
+                    <math:power/>
+                    <math:ci>C_site_MOX_caseum</math:ci>
+                    <math:ci>gamma_MOX_nr</math:ci>
+                  </math:apply>
+                  <math:apply>
+                    <math:plus/>
+                    <math:apply>
+                      <math:power/>
+                      <math:ci>EC50_MOX_nr</math:ci>
+                      <math:ci>gamma_MOX_nr</math:ci>
+                    </math:apply>
+                    <math:apply>
+                      <math:power/>
+                      <math:ci>C_site_MOX_caseum</math:ci>
+                      <math:ci>gamma_MOX_nr</math:ci>
+                    </math:apply>
+                  </math:apply>
+                </math:apply>
+              </math:apply>
+              <math:apply>
+                <math:gt/>
+                <math:ci>C_site_MOX_caseum</math:ci>
+                <math:cn>0</math:cn>
+              </math:apply>
+            </math:piece>
+            <math:otherwise>
+              <math:cn>0</math:cn>
+            </math:otherwise>
+          </math:piecewise>
+        </math:math>
+      </assignmentRule>
+      <assignmentRule variable="k_kill_MOX_i">
+        <math:math>
+          <math:piecewise>
+            <math:piece>
+              <math:apply>
+                <math:times/>
+                <math:ci>kmax_MOX_i</math:ci>
+                <math:apply>
+                  <math:divide/>
+                  <math:apply>
+                    <math:power/>
+                    <math:ci>C_site_MOX_macrophage</math:ci>
+                    <math:ci>gamma_MOX_i</math:ci>
+                  </math:apply>
+                  <math:apply>
+                    <math:plus/>
+                    <math:apply>
+                      <math:power/>
+                      <math:ci>EC50_MOX_i</math:ci>
+                      <math:ci>gamma_MOX_i</math:ci>
+                    </math:apply>
+                    <math:apply>
+                      <math:power/>
+                      <math:ci>C_site_MOX_macrophage</math:ci>
+                      <math:ci>gamma_MOX_i</math:ci>
+                    </math:apply>
+                  </math:apply>
+                </math:apply>
+              </math:apply>
+              <math:apply>
+                <math:gt/>
+                <math:ci>C_site_MOX_macrophage</math:ci>
+                <math:cn>0</math:cn>
+              </math:apply>
+            </math:piece>
+            <math:otherwise>
+              <math:cn>0</math:cn>
+            </math:otherwise>
+          </math:piecewise>
+        </math:math>
+      </assignmentRule>
+      <assignmentRule variable="k_kill_MOX_p">
+        <math:math>
+          <math:piecewise>
+            <math:piece>
+              <math:apply>
+                <math:times/>
+                <math:ci>kmax_MOX_p</math:ci>
+                <math:apply>
+                  <math:divide/>
+                  <math:apply>
+                    <math:power/>
+                    <math:ci>C_site_MOX_macrophage</math:ci>
+                    <math:ci>gamma_MOX_p</math:ci>
+                  </math:apply>
+                  <math:apply>
+                    <math:plus/>
+                    <math:apply>
+                      <math:power/>
+                      <math:ci>EC50_MOX_p</math:ci>
+                      <math:ci>gamma_MOX_p</math:ci>
+                    </math:apply>
+                    <math:apply>
+                      <math:power/>
+                      <math:ci>C_site_MOX_macrophage</math:ci>
+                      <math:ci>gamma_MOX_p</math:ci>
+                    </math:apply>
+                  </math:apply>
+                </math:apply>
+              </math:apply>
+              <math:apply>
+                <math:gt/>
+                <math:ci>C_site_MOX_macrophage</math:ci>
+                <math:cn>0</math:cn>
+              </math:apply>
+            </math:piece>
+            <math:otherwise>
+              <math:cn>0</math:cn>
+            </math:otherwise>
+          </math:piecewise>
+        </math:math>
+      </assignmentRule>
+      <assignmentRule variable="k_kill_ETB_r">
+        <math:math>
+          <math:piecewise>
+            <math:piece>
+              <math:apply>
+                <math:times/>
+                <math:ci>kmax_ETB_r</math:ci>
+                <math:apply>
+                  <math:divide/>
+                  <math:apply>
+                    <math:power/>
+                    <math:ci>C_site_ETB_granuloma</math:ci>
+                    <math:ci>gamma_ETB_r</math:ci>
+                  </math:apply>
+                  <math:apply>
+                    <math:plus/>
+                    <math:apply>
+                      <math:power/>
+                      <math:ci>EC50_ETB_r</math:ci>
+                      <math:ci>gamma_ETB_r</math:ci>
+                    </math:apply>
+                    <math:apply>
+                      <math:power/>
+                      <math:ci>C_site_ETB_granuloma</math:ci>
+                      <math:ci>gamma_ETB_r</math:ci>
+                    </math:apply>
+                  </math:apply>
+                </math:apply>
+              </math:apply>
+              <math:apply>
+                <math:gt/>
+                <math:ci>C_site_ETB_granuloma</math:ci>
+                <math:cn>0</math:cn>
+              </math:apply>
+            </math:piece>
+            <math:otherwise>
+              <math:cn>0</math:cn>
+            </math:otherwise>
+          </math:piecewise>
+        </math:math>
+      </assignmentRule>
+      <assignmentRule variable="k_kill_ETB_nr">
+        <math:math>
+          <math:piecewise>
+            <math:piece>
+              <math:apply>
+                <math:times/>
+                <math:ci>kmax_ETB_nr</math:ci>
+                <math:apply>
+                  <math:divide/>
+                  <math:apply>
+                    <math:power/>
+                    <math:ci>C_site_ETB_caseum</math:ci>
+                    <math:ci>gamma_ETB_nr</math:ci>
+                  </math:apply>
+                  <math:apply>
+                    <math:plus/>
+                    <math:apply>
+                      <math:power/>
+                      <math:ci>EC50_ETB_nr</math:ci>
+                      <math:ci>gamma_ETB_nr</math:ci>
+                    </math:apply>
+                    <math:apply>
+                      <math:power/>
+                      <math:ci>C_site_ETB_caseum</math:ci>
+                      <math:ci>gamma_ETB_nr</math:ci>
+                    </math:apply>
+                  </math:apply>
+                </math:apply>
+              </math:apply>
+              <math:apply>
+                <math:gt/>
+                <math:ci>C_site_ETB_caseum</math:ci>
+                <math:cn>0</math:cn>
+              </math:apply>
+            </math:piece>
+            <math:otherwise>
+              <math:cn>0</math:cn>
+            </math:otherwise>
+          </math:piecewise>
+        </math:math>
+      </assignmentRule>
+      <assignmentRule variable="k_kill_ETB_i">
+        <math:math>
+          <math:piecewise>
+            <math:piece>
+              <math:apply>
+                <math:times/>
+                <math:ci>kmax_ETB_i</math:ci>
+                <math:apply>
+                  <math:divide/>
+                  <math:apply>
+                    <math:power/>
+                    <math:ci>C_site_ETB_macrophage</math:ci>
+                    <math:ci>gamma_ETB_i</math:ci>
+                  </math:apply>
+                  <math:apply>
+                    <math:plus/>
+                    <math:apply>
+                      <math:power/>
+                      <math:ci>EC50_ETB_i</math:ci>
+                      <math:ci>gamma_ETB_i</math:ci>
+                    </math:apply>
+                    <math:apply>
+                      <math:power/>
+                      <math:ci>C_site_ETB_macrophage</math:ci>
+                      <math:ci>gamma_ETB_i</math:ci>
+                    </math:apply>
+                  </math:apply>
+                </math:apply>
+              </math:apply>
+              <math:apply>
+                <math:gt/>
+                <math:ci>C_site_ETB_macrophage</math:ci>
+                <math:cn>0</math:cn>
+              </math:apply>
+            </math:piece>
+            <math:otherwise>
+              <math:cn>0</math:cn>
+            </math:otherwise>
+          </math:piecewise>
+        </math:math>
+      </assignmentRule>
+      <assignmentRule variable="k_kill_ETB_p">
+        <math:math>
+          <math:piecewise>
+            <math:piece>
+              <math:apply>
+                <math:times/>
+                <math:ci>kmax_ETB_p</math:ci>
+                <math:apply>
+                  <math:divide/>
+                  <math:apply>
+                    <math:power/>
+                    <math:ci>C_site_ETB_macrophage</math:ci>
+                    <math:ci>gamma_ETB_p</math:ci>
+                  </math:apply>
+                  <math:apply>
+                    <math:plus/>
+                    <math:apply>
+                      <math:power/>
+                      <math:ci>EC50_ETB_p</math:ci>
+                      <math:ci>gamma_ETB_p</math:ci>
+                    </math:apply>
+                    <math:apply>
+                      <math:power/>
+                      <math:ci>C_site_ETB_macrophage</math:ci>
+                      <math:ci>gamma_ETB_p</math:ci>
+                    </math:apply>
+                  </math:apply>
+                </math:apply>
+              </math:apply>
+              <math:apply>
+                <math:gt/>
+                <math:ci>C_site_ETB_macrophage</math:ci>
+                <math:cn>0</math:cn>
+              </math:apply>
+            </math:piece>
+            <math:otherwise>
+              <math:cn>0</math:cn>
+            </math:otherwise>
+          </math:piecewise>
+        </math:math>
+      </assignmentRule>
+      <assignmentRule variable="k_drug_r">
+        <math:math>
+          <math:apply>
+            <math:plus/>
+            <math:ci>k_kill_INH_r</math:ci>
+            <math:ci>k_kill_RIF_r</math:ci>
+            <math:ci>k_kill_RPT_r</math:ci>
+            <math:ci>k_kill_PZA_r</math:ci>
+            <math:ci>k_kill_MOX_r</math:ci>
+            <math:ci>k_kill_ETB_r</math:ci>
+          </math:apply>
+        </math:math>
+      </assignmentRule>
+      <assignmentRule variable="k_drug_nr">
+        <math:math>
+          <math:apply>
+            <math:plus/>
+            <math:ci>k_kill_INH_nr</math:ci>
+            <math:ci>k_kill_RIF_nr</math:ci>
+            <math:ci>k_kill_RPT_nr</math:ci>
+            <math:ci>k_kill_PZA_nr</math:ci>
+            <math:ci>k_kill_MOX_nr</math:ci>
+            <math:ci>k_kill_ETB_nr</math:ci>
+          </math:apply>
+        </math:math>
+      </assignmentRule>
+      <assignmentRule variable="k_drug_i">
+        <math:math>
+          <math:apply>
+            <math:plus/>
+            <math:ci>k_kill_INH_i</math:ci>
+            <math:ci>k_kill_RIF_i</math:ci>
+            <math:ci>k_kill_RPT_i</math:ci>
+            <math:ci>k_kill_PZA_i</math:ci>
+            <math:ci>k_kill_MOX_i</math:ci>
+            <math:ci>k_kill_ETB_i</math:ci>
+          </math:apply>
+        </math:math>
+      </assignmentRule>
+      <assignmentRule variable="k_drug_p">
+        <math:math>
+          <math:apply>
+            <math:plus/>
+            <math:ci>k_kill_INH_p</math:ci>
+            <math:ci>k_kill_RIF_p</math:ci>
+            <math:ci>k_kill_RPT_p</math:ci>
+            <math:ci>k_kill_PZA_p</math:ci>
+            <math:ci>k_kill_MOX_p</math:ci>
+            <math:ci>k_kill_ETB_p</math:ci>
+          </math:apply>
+        </math:math>
+      </assignmentRule>
+      <assignmentRule variable="k_immune_T">
+        <math:math>
+          <math:apply>
+            <math:times/>
+            <math:ci>k_immune_max</math:ci>
+            <math:apply>
+              <math:divide/>
+              <math:ci>T_cells</math:ci>
+              <math:apply>
+                <math:plus/>
+                <math:ci>T_cell_half_max</math:ci>
+                <math:ci>T_cells</math:ci>
+              </math:apply>
+            </math:apply>
+          </math:apply>
+        </math:math>
+      </assignmentRule>
+      <assignmentRule variable="k_immune_M">
+        <math:math>
+          <math:apply>
+            <math:times/>
+            <math:ci>k_immune_max</math:ci>
+            <math:apply>
+              <math:divide/>
+              <math:ci>M_activated_baseline</math:ci>
+              <math:apply>
+                <math:plus/>
+                <math:cn>1</math:cn>
+                <math:apply>
+                  <math:times/>
+                  <math:ci>alpha_immune</math:ci>
+                  <math:ci>B_total</math:ci>
+                </math:apply>
+              </math:apply>
+            </math:apply>
+          </math:apply>
+        </math:math>
+      </assignmentRule>
+      <assignmentRule variable="k_immune">
+        <math:math>
+          <math:apply>
+            <math:plus/>
+            <math:ci>k_immune_T</math:ci>
+            <math:ci>k_immune_M</math:ci>
+          </math:apply>
+        </math:math>
+      </assignmentRule>
+      <rateRule variable="dose_clock">
+        <math:math>
+          <math:cn>1</math:cn>
+        </math:math>
+      </rateRule>
+      <rateRule variable="A_gut_INH">
+        <math:math>
+          <math:apply>
+            <math:times/>
+            <math:apply>
+              <math:minus/>
+              <math:ci>ka_INH</math:ci>
+            </math:apply>
+            <math:ci>A_gut_INH</math:ci>
+          </math:apply>
+        </math:math>
+      </rateRule>
+      <rateRule variable="A_central_INH">
+        <math:math>
+          <math:apply>
+            <math:minus/>
+            <math:apply>
+              <math:minus/>
+              <math:apply>
+                <math:times/>
+                <math:ci>ka_INH</math:ci>
+                <math:ci>A_gut_INH</math:ci>
+              </math:apply>
+              <math:apply>
+                <math:times/>
+                <math:apply>
+                  <math:divide/>
+                  <math:ci>CL_INH</math:ci>
+                  <math:ci>Vc_INH</math:ci>
+                </math:apply>
+                <math:ci>A_central_INH</math:ci>
+              </math:apply>
+            </math:apply>
+            <math:apply>
+              <math:times/>
+              <math:ci>Q_INH</math:ci>
+              <math:apply>
+                <math:minus/>
+                <math:apply>
+                  <math:divide/>
+                  <math:ci>A_central_INH</math:ci>
+                  <math:ci>Vc_INH</math:ci>
+                </math:apply>
+                <math:apply>
+                  <math:divide/>
+                  <math:ci>A_periph_INH</math:ci>
+                  <math:ci>Vp_INH</math:ci>
+                </math:apply>
+              </math:apply>
+            </math:apply>
+          </math:apply>
+        </math:math>
+      </rateRule>
+      <rateRule variable="A_periph_INH">
+        <math:math>
+          <math:apply>
+            <math:times/>
+            <math:ci>Q_INH</math:ci>
+            <math:apply>
+              <math:minus/>
+              <math:apply>
+                <math:divide/>
+                <math:ci>A_central_INH</math:ci>
+                <math:ci>Vc_INH</math:ci>
+              </math:apply>
+              <math:apply>
+                <math:divide/>
+                <math:ci>A_periph_INH</math:ci>
+                <math:ci>Vp_INH</math:ci>
+              </math:apply>
+            </math:apply>
+          </math:apply>
+        </math:math>
+      </rateRule>
+      <rateRule variable="A_gut_RIF">
+        <math:math>
+          <math:apply>
+            <math:times/>
+            <math:apply>
+              <math:minus/>
+              <math:ci>ka_RIF</math:ci>
+            </math:apply>
+            <math:ci>A_gut_RIF</math:ci>
+          </math:apply>
+        </math:math>
+      </rateRule>
+      <rateRule variable="A_central_RIF">
+        <math:math>
+          <math:apply>
+            <math:minus/>
+            <math:apply>
+              <math:times/>
+              <math:ci>ka_RIF</math:ci>
+              <math:ci>A_gut_RIF</math:ci>
+            </math:apply>
+            <math:apply>
+              <math:times/>
+              <math:apply>
+                <math:divide/>
+                <math:ci>CL_RIF</math:ci>
+                <math:ci>Vc_RIF</math:ci>
+              </math:apply>
+              <math:ci>A_central_RIF</math:ci>
+            </math:apply>
+          </math:apply>
+        </math:math>
+      </rateRule>
+      <rateRule variable="A_gut_RPT">
+        <math:math>
+          <math:apply>
+            <math:times/>
+            <math:apply>
+              <math:minus/>
+              <math:ci>ka_RPT</math:ci>
+            </math:apply>
+            <math:ci>A_gut_RPT</math:ci>
+          </math:apply>
+        </math:math>
+      </rateRule>
+      <rateRule variable="A_central_RPT">
+        <math:math>
+          <math:apply>
+            <math:minus/>
+            <math:apply>
+              <math:times/>
+              <math:ci>ka_RPT</math:ci>
+              <math:ci>A_gut_RPT</math:ci>
+            </math:apply>
+            <math:apply>
+              <math:times/>
+              <math:apply>
+                <math:divide/>
+                <math:ci>CL_eff_RPT</math:ci>
+                <math:ci>Vc_RPT</math:ci>
+              </math:apply>
+              <math:ci>A_central_RPT</math:ci>
+            </math:apply>
+          </math:apply>
+        </math:math>
+      </rateRule>
+      <rateRule variable="A_gut_PZA">
+        <math:math>
+          <math:apply>
+            <math:times/>
+            <math:apply>
+              <math:minus/>
+              <math:ci>ka_PZA</math:ci>
+            </math:apply>
+            <math:ci>A_gut_PZA</math:ci>
+          </math:apply>
+        </math:math>
+      </rateRule>
+      <rateRule variable="A_central_PZA">
+        <math:math>
+          <math:apply>
+            <math:minus/>
+            <math:apply>
+              <math:times/>
+              <math:ci>ka_PZA</math:ci>
+              <math:ci>A_gut_PZA</math:ci>
+            </math:apply>
+            <math:apply>
+              <math:times/>
+              <math:apply>
+                <math:divide/>
+                <math:ci>CL_PZA</math:ci>
+                <math:ci>Vc_PZA</math:ci>
+              </math:apply>
+              <math:ci>A_central_PZA</math:ci>
+            </math:apply>
+          </math:apply>
+        </math:math>
+      </rateRule>
+      <rateRule variable="A_gut_MOX">
+        <math:math>
+          <math:apply>
+            <math:times/>
+            <math:apply>
+              <math:minus/>
+              <math:ci>ka_MOX</math:ci>
+            </math:apply>
+            <math:ci>A_gut_MOX</math:ci>
+          </math:apply>
+        </math:math>
+      </rateRule>
+      <rateRule variable="A_central_MOX">
+        <math:math>
+          <math:apply>
+            <math:minus/>
+            <math:apply>
+              <math:minus/>
+              <math:apply>
+                <math:times/>
+                <math:ci>ka_MOX</math:ci>
+                <math:ci>A_gut_MOX</math:ci>
+              </math:apply>
+              <math:apply>
+                <math:times/>
+                <math:apply>
+                  <math:divide/>
+                  <math:ci>CL_MOX</math:ci>
+                  <math:ci>Vc_MOX</math:ci>
+                </math:apply>
+                <math:ci>A_central_MOX</math:ci>
+              </math:apply>
+            </math:apply>
+            <math:apply>
+              <math:times/>
+              <math:ci>Q_MOX</math:ci>
+              <math:apply>
+                <math:minus/>
+                <math:apply>
+                  <math:divide/>
+                  <math:ci>A_central_MOX</math:ci>
+                  <math:ci>Vc_MOX</math:ci>
+                </math:apply>
+                <math:apply>
+                  <math:divide/>
+                  <math:ci>A_periph_MOX</math:ci>
+                  <math:ci>Vp_MOX</math:ci>
+                </math:apply>
+              </math:apply>
+            </math:apply>
+          </math:apply>
+        </math:math>
+      </rateRule>
+      <rateRule variable="A_periph_MOX">
+        <math:math>
+          <math:apply>
+            <math:times/>
+            <math:ci>Q_MOX</math:ci>
+            <math:apply>
+              <math:minus/>
+              <math:apply>
+                <math:divide/>
+                <math:ci>A_central_MOX</math:ci>
+                <math:ci>Vc_MOX</math:ci>
+              </math:apply>
+              <math:apply>
+                <math:divide/>
+                <math:ci>A_periph_MOX</math:ci>
+                <math:ci>Vp_MOX</math:ci>
+              </math:apply>
+            </math:apply>
+          </math:apply>
+        </math:math>
+      </rateRule>
+      <rateRule variable="A_gut_ETB">
+        <math:math>
+          <math:apply>
+            <math:times/>
+            <math:apply>
+              <math:minus/>
+              <math:ci>ka_ETB</math:ci>
+            </math:apply>
+            <math:ci>A_gut_ETB</math:ci>
+          </math:apply>
+        </math:math>
+      </rateRule>
+      <rateRule variable="A_central_ETB">
+        <math:math>
+          <math:apply>
+            <math:minus/>
+            <math:apply>
+              <math:times/>
+              <math:ci>ka_ETB</math:ci>
+              <math:ci>A_gut_ETB</math:ci>
+            </math:apply>
+            <math:apply>
+              <math:times/>
+              <math:apply>
+                <math:divide/>
+                <math:ci>CL_ETB</math:ci>
+                <math:ci>Vc_ETB</math:ci>
+              </math:apply>
+              <math:ci>A_central_ETB</math:ci>
+            </math:apply>
+          </math:apply>
+        </math:math>
+      </rateRule>
+      <rateRule variable="B_r">
+        <math:math>
+          <math:apply>
+            <math:minus/>
+            <math:apply>
+              <math:minus/>
+              <math:apply>
+                <math:minus/>
+                <math:apply>
+                  <math:minus/>
+                  <math:apply>
+                    <math:minus/>
+                    <math:apply>
+                      <math:plus/>
+                      <math:apply>
+                        <math:plus/>
+                        <math:apply>
+                          <math:plus/>
+                          <math:apply>
+                            <math:times/>
+                            <math:ci>g_r</math:ci>
+                            <math:ci>B_r</math:ci>
+                            <math:apply>
+                              <math:minus/>
+                              <math:cn>1</math:cn>
+                              <math:apply>
+                                <math:divide/>
+                                <math:ci>B_total</math:ci>
+                                <math:ci>K_capacity</math:ci>
+                              </math:apply>
+                            </math:apply>
+                          </math:apply>
+                          <math:apply>
+                            <math:times/>
+                            <math:ci>mu_nr</math:ci>
+                            <math:ci>B_nr</math:ci>
+                          </math:apply>
+                        </math:apply>
+                        <math:apply>
+                          <math:times/>
+                          <math:ci>phi_e</math:ci>
+                          <math:ci>B_i</math:ci>
+                        </math:apply>
+                      </math:apply>
+                      <math:apply>
+                        <math:times/>
+                        <math:ci>sigma_pr</math:ci>
+                        <math:ci>B_p</math:ci>
+                      </math:apply>
+                    </math:apply>
+                    <math:apply>
+                      <math:times/>
+                      <math:ci>k_drug_r</math:ci>
+                      <math:ci>B_r</math:ci>
+                    </math:apply>
+                  </math:apply>
+                  <math:apply>
+                    <math:times/>
+                    <math:ci>f_imm_r</math:ci>
+                    <math:ci>k_immune</math:ci>
+                    <math:ci>B_r</math:ci>
+                  </math:apply>
+                </math:apply>
+                <math:apply>
+                  <math:times/>
+                  <math:ci>mu_rn</math:ci>
+                  <math:ci>B_r</math:ci>
+                </math:apply>
+              </math:apply>
+              <math:apply>
+                <math:times/>
+                <math:ci>phi_i</math:ci>
+                <math:ci>B_r</math:ci>
+              </math:apply>
+            </math:apply>
+            <math:apply>
+              <math:times/>
+              <math:ci>sigma_rp</math:ci>
+              <math:ci>B_r</math:ci>
+            </math:apply>
+          </math:apply>
+        </math:math>
+      </rateRule>
+      <rateRule variable="B_nr">
+        <math:math>
+          <math:apply>
+            <math:minus/>
+            <math:apply>
+              <math:minus/>
+              <math:apply>
+                <math:minus/>
+                <math:apply>
+                  <math:minus/>
+                  <math:apply>
+                    <math:plus/>
+                    <math:apply>
+                      <math:times/>
+                      <math:ci>mu_rn</math:ci>
+                      <math:ci>B_r</math:ci>
+                    </math:apply>
+                    <math:apply>
+                      <math:times/>
+                      <math:ci>sigma_pn</math:ci>
+                      <math:ci>B_p</math:ci>
+                    </math:apply>
+                  </math:apply>
+                  <math:apply>
+                    <math:times/>
+                    <math:ci>mu_nr</math:ci>
+                    <math:ci>B_nr</math:ci>
+                  </math:apply>
+                </math:apply>
+                <math:apply>
+                  <math:times/>
+                  <math:ci>k_drug_nr</math:ci>
+                  <math:ci>B_nr</math:ci>
+                </math:apply>
+              </math:apply>
+              <math:apply>
+                <math:times/>
+                <math:ci>f_imm_nr</math:ci>
+                <math:ci>k_immune</math:ci>
+                <math:ci>B_nr</math:ci>
+              </math:apply>
+            </math:apply>
+            <math:apply>
+              <math:times/>
+              <math:ci>sigma_np</math:ci>
+              <math:ci>B_nr</math:ci>
+            </math:apply>
+          </math:apply>
+        </math:math>
+      </rateRule>
+      <rateRule variable="B_i">
+        <math:math>
+          <math:apply>
+            <math:minus/>
+            <math:apply>
+              <math:minus/>
+              <math:apply>
+                <math:minus/>
+                <math:apply>
+                  <math:times/>
+                  <math:ci>phi_i</math:ci>
+                  <math:ci>B_r</math:ci>
+                </math:apply>
+                <math:apply>
+                  <math:times/>
+                  <math:ci>phi_e</math:ci>
+                  <math:ci>B_i</math:ci>
+                </math:apply>
+              </math:apply>
+              <math:apply>
+                <math:times/>
+                <math:ci>k_drug_i</math:ci>
+                <math:ci>B_i</math:ci>
+              </math:apply>
+            </math:apply>
+            <math:apply>
+              <math:times/>
+              <math:ci>f_imm_i</math:ci>
+              <math:ci>k_immune</math:ci>
+              <math:ci>B_i</math:ci>
+            </math:apply>
+          </math:apply>
+        </math:math>
+      </rateRule>
+      <rateRule variable="B_p">
+        <math:math>
+          <math:apply>
+            <math:minus/>
+            <math:apply>
+              <math:minus/>
+              <math:apply>
+                <math:minus/>
+                <math:apply>
+                  <math:minus/>
+                  <math:apply>
+                    <math:plus/>
+                    <math:apply>
+                      <math:times/>
+                      <math:ci>sigma_rp</math:ci>
+                      <math:ci>B_r</math:ci>
+                    </math:apply>
+                    <math:apply>
+                      <math:times/>
+                      <math:ci>sigma_np</math:ci>
+                      <math:ci>B_nr</math:ci>
+                    </math:apply>
+                  </math:apply>
+                  <math:apply>
+                    <math:times/>
+                    <math:ci>sigma_pr</math:ci>
+                    <math:ci>B_p</math:ci>
+                  </math:apply>
+                </math:apply>
+                <math:apply>
+                  <math:times/>
+                  <math:ci>sigma_pn</math:ci>
+                  <math:ci>B_p</math:ci>
+                </math:apply>
+              </math:apply>
+              <math:apply>
+                <math:times/>
+                <math:ci>k_drug_p</math:ci>
+                <math:ci>B_p</math:ci>
+              </math:apply>
+            </math:apply>
+            <math:apply>
+              <math:times/>
+              <math:ci>f_imm_p</math:ci>
+              <math:ci>k_immune</math:ci>
+              <math:ci>B_p</math:ci>
+            </math:apply>
+          </math:apply>
+        </math:math>
+      </rateRule>
+    </listOfRules>
+    <listOfEvents>
+      <event id="daily_dosing" name="Daily oral dosing event" useValuesFromTriggerTime="true">
+        <trigger initialValue="false" persistent="true">
+          <math:math>
+            <math:apply>
+              <math:geq/>
+              <math:ci>dose_clock</math:ci>
+              <math:cn>1</math:cn>
+            </math:apply>
+          </math:math>
+        </trigger>
+        <listOfEventAssignments>
+          <eventAssignment variable="dose_clock">
+            <math:math>
+              <math:cn>0</math:cn>
+            </math:math>
+          </eventAssignment>
+          <eventAssignment variable="A_gut_INH">
+            <math:math>
+              <math:apply>
+                <math:plus/>
+                <math:ci>A_gut_INH</math:ci>
+                <math:apply>
+                  <math:times/>
+                  <math:ci>treatment_active</math:ci>
+                  <math:ci>F_INH</math:ci>
+                  <math:ci>dose_INH</math:ci>
+                </math:apply>
+              </math:apply>
+            </math:math>
+          </eventAssignment>
+          <eventAssignment variable="A_gut_RIF">
+            <math:math>
+              <math:apply>
+                <math:plus/>
+                <math:ci>A_gut_RIF</math:ci>
+                <math:apply>
+                  <math:times/>
+                  <math:ci>treatment_active</math:ci>
+                  <math:ci>F_RIF</math:ci>
+                  <math:ci>dose_RIF</math:ci>
+                </math:apply>
+              </math:apply>
+            </math:math>
+          </eventAssignment>
+          <eventAssignment variable="A_gut_RPT">
+            <math:math>
+              <math:apply>
+                <math:plus/>
+                <math:ci>A_gut_RPT</math:ci>
+                <math:apply>
+                  <math:times/>
+                  <math:ci>treatment_active</math:ci>
+                  <math:ci>F_RPT</math:ci>
+                  <math:ci>dose_RPT</math:ci>
+                </math:apply>
+              </math:apply>
+            </math:math>
+          </eventAssignment>
+          <eventAssignment variable="A_gut_PZA">
+            <math:math>
+              <math:apply>
+                <math:plus/>
+                <math:ci>A_gut_PZA</math:ci>
+                <math:apply>
+                  <math:times/>
+                  <math:ci>treatment_active</math:ci>
+                  <math:ci>F_PZA</math:ci>
+                  <math:ci>dose_PZA</math:ci>
+                </math:apply>
+              </math:apply>
+            </math:math>
+          </eventAssignment>
+          <eventAssignment variable="A_gut_MOX">
+            <math:math>
+              <math:apply>
+                <math:plus/>
+                <math:ci>A_gut_MOX</math:ci>
+                <math:apply>
+                  <math:times/>
+                  <math:ci>treatment_active</math:ci>
+                  <math:ci>F_MOX</math:ci>
+                  <math:ci>dose_MOX</math:ci>
+                </math:apply>
+              </math:apply>
+            </math:math>
+          </eventAssignment>
+          <eventAssignment variable="A_gut_ETB">
+            <math:math>
+              <math:apply>
+                <math:plus/>
+                <math:ci>A_gut_ETB</math:ci>
+                <math:apply>
+                  <math:times/>
+                  <math:ci>treatment_active</math:ci>
+                  <math:ci>F_ETB</math:ci>
+                  <math:ci>dose_ETB</math:ci>
+                </math:apply>
+              </math:apply>
+            </math:math>
+          </eventAssignment>
+        </listOfEventAssignments>
+      </event>
+      <event id="treatment_end" name="End of treatment (HPMZ: day 119)" useValuesFromTriggerTime="true">
+        <trigger initialValue="false" persistent="true">
+          <math:math>
+            <math:apply>
+              <math:geq/>
+              <math:csymbol encoding="text" definitionURL="http://www.sbml.org/sbml/symbols/time">time</math:csymbol>
+              <math:ci>treatment_end_day</math:ci>
+            </math:apply>
+          </math:math>
+        </trigger>
+        <listOfEventAssignments>
+          <eventAssignment variable="treatment_active">
+            <math:math>
+              <math:cn>0</math:cn>
+            </math:math>
+          </eventAssignment>
+        </listOfEventAssignments>
+      </event>
+    </listOfEvents>
+  </model>
+</sbml>

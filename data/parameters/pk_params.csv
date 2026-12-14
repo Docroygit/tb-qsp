@@ -1,0 +1,46 @@
+drug,regimen,parameter,value,unit,source,notes
+isoniazid,both,ka,1.85,1/h,"Wilkins et al. Br J Clin Pharmacol 2011 (PMID 21320152) Table 2",typical value; 0.18 h absorption lag omitted; 70 kg reference
+isoniazid,both,CL_slow,9.70,L/h,"Wilkins et al. Br J Clin Pharmacol 2011 (PMID 21320152) Table 2",CL/F slow eliminators at 70 kg
+isoniazid,both,CL_fast,21.6,L/h,"Wilkins et al. Br J Clin Pharmacol 2011 (PMID 21320152) Table 2",CL/F fast eliminators at 70 kg
+isoniazid,both,Vc,57.7,L,"Wilkins et al. Br J Clin Pharmacol 2011 (PMID 21320152) Table 2",Vc/F at 70 kg (male)
+isoniazid,both,Vp,1730,L,"Wilkins et al. Br J Clin Pharmacol 2011 (PMID 21320152) Table 2",Vp/F at 70 kg
+isoniazid,both,Q,3.34,L/h,"Wilkins et al. Br J Clin Pharmacol 2011 (PMID 21320152) Table 2",Q/F at 70 kg
+isoniazid,both,dose,300,mg,"WHO guideline","5 mg/kg standard"
+rifapentine,HPMZ,ka,2.0,1/h,"Savic et al. AAC 2014 (PMID 24614383) Table 1",absorption rate constant
+rifapentine,HPMZ,CL,2.1,L/h,"Savic et al. AAC 2014 Table 1","steady-state CL/F at day 14 (auto-induction from 1.18 to 2.1); F not separated from CL"
+rifapentine,HPMZ,Vc,41.0,L,"Savic et al. AAC 2014 Table 1","V/F one-compartment model"
+rifapentine,HPMZ,Vp,0.0,L,"Savic et al. AAC 2014","one-compartment model; no peripheral volume"
+rifapentine,HPMZ,Q,0.0,L/h,"Savic et al. AAC 2014","one-compartment model; Q=0"
+rifapentine,HPMZ,t_half,13.5,h,"derived: ln(2)*V/CL = 0.693*41/2.1 = 13.5h at steady state","steady-state t½ after auto-induction"
+rifapentine,HPMZ,protein_binding,97.7,%,"FDA label",high protein binding; fu=0.023
+rifapentine,HPMZ,dose,1200,mg,"Study 31 protocol",daily dose
+rifapentine,HPMZ,F_dose_slope,-0.025,per_100mg,"Savic et al. AAC 2014","F decreases 2.5% per 100mg increase from 300mg reference"
+rifapentine,HPMZ,CL_single_dose,1.18,L/h,"Savic et al. AAC 2014","CL/F after single dose before auto-induction"
+rifampicin,HRZE,ka,2.0,1/h,"assumed; Wilkins et al. AAC 2008 used transit-compartment absorption",first-order absorption
+rifampicin,HRZE,CL,19.2,L/h,"Wilkins et al. AAC 2008 (PMID 18391026)","typical CL/F after >=10 days of daily dosing (auto-induced steady state); previously 8.5 L/h, unsourced"
+rifampicin,HRZE,Vc,53.2,L,"Wilkins et al. AAC 2008 (PMID 18391026)","V/F; one-compartment model"
+rifampicin,HRZE,Vp,0.0,L,"Wilkins et al. AAC 2008","one-compartment model"
+rifampicin,HRZE,Q,0.0,L/h,"Wilkins et al. AAC 2008","one-compartment model"
+rifampicin,HRZE,t_half,1.9,h,"derived: ln(2)*V/CL = 0.693*53.2/19.2","steady state after auto-induction"
+rifampicin,HRZE,protein_binding,80,%,"FDA label",moderate protein binding; fu=0.20
+rifampicin,HRZE,dose,600,mg,"WHO guideline","10 mg/kg standard"
+pyrazinamide,both,ka,1.8,1/h,"assumed; Wilkins 2006 Table 2 reports bimodal ka 3.56 (55.6%) and 1.25 /h after 0.29 h zero-order release",single first-order approximation
+pyrazinamide,both,CL,3.42,L/h,"Wilkins et al. Eur J Clin Pharmacol 2006 (PMID 16685561) Table 2",CL/F at the 48 kg reference (female)
+pyrazinamide,both,Vd,29.2,L,"Wilkins et al. Eur J Clin Pharmacol 2006 (PMID 16685561) Table 2",V/F at the 48 kg reference (female)
+pyrazinamide,both,t_half,5.9,h,"derived: ln(2) x 29.2 / 3.42",half-life implied by Wilkins 2006 CL/F and V/F
+pyrazinamide,both,dose,1500,mg,"WHO guideline","25 mg/kg standard"
+moxifloxacin,HPMZ,ka,1.85,1/h,"Zvada et al. AAC 2012 (PMID 22585223) Table 1",typical value; transit absorption (MTT 0.483 h) omitted
+moxifloxacin,HPMZ,CL,9.18,L/h,"Zvada et al. AAC 2012 (PMID 22585223) Table 1",TV CL/F 8.50 L/h x (1 + 0.0803 rifapentine effect) = 9.18 L/h during rifapentine co-administration
+moxifloxacin,HPMZ,Vc,114,L,"Zvada et al. AAC 2012 (PMID 22585223) Table 1",Vc/F
+moxifloxacin,HPMZ,Vp,41.6,L,"Zvada et al. AAC 2012 (PMID 22585223) Table 1",Vp/F
+moxifloxacin,HPMZ,Q,2.90,L/h,"Zvada et al. AAC 2012 (PMID 22585223) Table 1",Q/F
+moxifloxacin,HPMZ,t_half,9.23,h,"Zvada et al. AAC 2012 (PMID 22585223) Table 1",reported population elimination half-life without rifapentine (footnote e)
+moxifloxacin,HPMZ,intracellular_ratio,20,fold,"Soman et al.",macrophage accumulation ratio
+moxifloxacin,HPMZ,dose,400,mg,"Study 31 protocol",daily dose
+ethambutol,HRZE,ka,0.474,1/h,"Jönsson et al. AAC 2011 (PMID 21690284) Table 2",typical value; one transit compartment (MTT 0.789 h) omitted
+ethambutol,HRZE,CL,39.9,L/h,"Jönsson et al. AAC 2011 (PMID 21690284) Table 2",CL/F at the 50 kg reference
+ethambutol,HRZE,Vc,82.4,L,"Jönsson et al. AAC 2011 (PMID 21690284) Table 2",V1/F at 50 kg
+ethambutol,HRZE,Vp,623,L,"Jönsson et al. AAC 2011 (PMID 21690284) Table 2",V2/F at 50 kg
+ethambutol,HRZE,Q,34.3,L/h,"Jönsson et al. AAC 2011 (PMID 21690284) Table 2",Q at 50 kg
+ethambutol,HRZE,intracellular_ratio,1.5,fold,"Soman et al.",poor macrophage penetration
+ethambutol,HRZE,dose,1100,mg,"WHO guideline","15 mg/kg standard"
