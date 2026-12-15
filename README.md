@@ -31,7 +31,6 @@ Kill-rate parameter values and their sources (hollow-fibre derived or assumed) a
 
 - Julia 1.12 (the exact package versions are pinned in `Manifest.toml`)
 - R ≥ 4.3 (tested with 4.6.1) with ggplot2, patchwork, scales, deSolve and xml2 (figures only)
-- Graphviz `dot` on the PATH (Figure 1A only)
 - No GPU is required. Scripts use Julia threads when available.
 
 ```bash
@@ -77,19 +76,19 @@ All stochastic steps use fixed seeds. The VPop uses one random-number stream per
 
 | Manuscript figure | Script | Output file |
 |---|---|---|
-| Fig. 1A | `sbml_model_diagram.R` (model in `models/`) | `qsp_model_diagram.*` |
+| Fig. 1A | `fig1a_model_schematic.R` | `Figure_1A.*` |
 | Fig. 1B | `pk_comparison.R` | `fig1_pk_comparison.*` |
 | Fig. 2 | `bacterial_dynamics.R` | `fig2_bacterial_dynamics.*` |
-| Fig. 3 | `synergy_heatmaps.R` | `fig3_synergy_pkpd.*` |
-| Fig. 4 | `granuloma_spatial.R` | `fig5a_granuloma_spatial.*` |
-| Fig. 5 | `metabolic_states.R` | `fig5b_metabolic_states.*` |
-| Fig. 6 | `vpop_outcomes.R` | `fig6_vpop_outcomes.*` |
-| Fig. 7 | `resistance_deep.R` | `fig2b_resistance_deep.*` |
+| Fig. 3 | `resistance_deep.R` | `fig2b_resistance_deep.*` |
+| Fig. 4 | `synergy_heatmaps.R` | `fig3_synergy_pkpd.*` |
+| Fig. 5 | `granuloma_spatial.R` | `fig5a_granuloma_spatial.*` |
+| Fig. 6 | `metabolic_states.R` | `fig5b_metabolic_states.*` |
+| Fig. 7 | `vpop_outcomes.R` | `fig6_vpop_outcomes.*` |
 | Figs. S1–S2 | `supplementary_pk_lesion.R` | `fig_s1_pk_profiles.*`, `fig_s2_lesion_penetration.*` |
 | Figs. S3–S5 | `bacterial_dynamics.R` | `fig_s3_*`, `fig_s4_*`, `fig_s5_*` |
 | Fig. S6 | `vpop_outcomes.R` | `fig_s6_vpop_distributions.*` |
 
-`models/tb_qsp_hpmz_hrze.xml` is an SBML description of the model structure used for the Figure 1A diagram (`fig1a_from_sbml.R` cross-checks it against the Julia PK output).
+`models/tb_qsp_hpmz_hrze.xml` is an SBML description of the model structure (`fig1a_from_sbml.R` cross-checks it against the Julia PK output). The Figure 1A schematic is drawn directly from the model code by `fig1a_model_schematic.R`.
 
 ## Tests
 

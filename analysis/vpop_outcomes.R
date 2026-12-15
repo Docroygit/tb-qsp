@@ -118,9 +118,7 @@ fig6c <- ggplot(rv_long, aes(x = arm, y = ratio, colour = source, shape = source
 
 # --- Combine Fig 6 ---
 fig6 <- fig6a / (fig6b + fig6c + plot_layout(widths = c(1.35, 1))) + plot_layout(heights = c(1, 1.15)) +
-  plot_annotation(tag_levels = "A",
-                  title = "Figure 6: Virtual Population Outcomes",
-                  theme = theme(plot.title = element_text(face = "bold", size = 14)))
+  plot_annotation(tag_levels = "A")
 
 ggsave(file.path(FIGURES, "fig6_vpop_outcomes.pdf"), fig6,
        width = 13, height = 10, dpi = 300)

@@ -46,7 +46,7 @@ TBQSP_GSA_KILL=1 run_jl 21_ode_global_sensitivity "(combined)"
 
 for r in pk_comparison bacterial_dynamics synergy_heatmaps synergy_pkpd granuloma_spatial \
          metabolic_states vpop_outcomes resistance_deep resistance_analysis \
-         post_antibiotic_effect supplementary_pk_lesion fig1a_from_sbml sbml_model_diagram
+         post_antibiotic_effect supplementary_pk_lesion fig1a_from_sbml fig1a_model_schematic
 do
   echo "=== analysis/$r.R ==="
   Rscript "analysis/$r.R"
