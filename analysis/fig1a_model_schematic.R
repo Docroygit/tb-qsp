@@ -177,7 +177,7 @@ draw_figure <- function() {
   arr(3.525, 2.00, 3.525, 1.84)
   # relapse
   rbox(2.20, 4.85, 1.19, 1.82, COL$out_f, COL$out_b)
-  tx("Relapse and unfavourable outcome", 3.525, 1.62, size = 7.3, face = "bold")
+  tx("Relapse and unfavorable outcome", 3.525, 1.62, size = 7.3, face = "bold")
   tx("dormant bacteria surviving treatment,", 3.525, 1.44, size = 6.8)
   tx("plus non-microbiological events", 3.525, 1.30, size = 6.8)
   # calibration

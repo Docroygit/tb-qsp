@@ -161,8 +161,8 @@ save_fig(fig_s7, "fig_s7_global_sensitivity", 11, 9.5)
 # =============================================================================
 pi <- rd("parametric_uncertainty_intervals.csv")
 p1 <- pi[pi$regimen %in% c("HPMZ", "HPZ") & pi$metric %in% c("P_micro", "P_total"), ]
-p1$metric <- factor(ifelse(p1$metric == "P_micro", "Microbiological relapse", "Unfavourable outcome"),
-                    levels = c("Microbiological relapse", "Unfavourable outcome"))
+p1$metric <- factor(ifelse(p1$metric == "P_micro", "Microbiological relapse", "Unfavorable outcome"),
+                    levels = c("Microbiological relapse", "Unfavorable outcome"))
 p1$regimen <- factor(p1$regimen, levels = c("HPMZ", "HPZ"))
 for (v in c("point", "pi_lo", "pi_hi", "clinical")) p1[[v]] <- 100 * p1[[v]]
 s8a <- ggplot(p1, aes(y = regimen, colour = regimen)) +
@@ -300,7 +300,7 @@ save_fig(fig_s9, "fig_s9_relapse_sensitivity", 11, 11)
 # =============================================================================
 pnm <- rd("pnm_sensitivity.csv")
 pw <- unique(pnm[, c("scenario", "HPMZ_advantage_pp")])
-pw$diff <- -pw$HPMZ_advantage_pp           # HPMZ minus HRZE unfavourable outcome (pp)
+pw$diff <- -pw$HPMZ_advantage_pp           # HPMZ minus HRZE unfavorable outcome (pp)
 slab <- c(nominal = "Nominal", "HPMZ_+3pp" = "HPMZ +3", "HPMZ_-3pp" = "HPMZ −3",
           "HRZE_+3pp" = "HRZE +3", "HRZE_-3pp" = "HRZE −3", "all_+3pp" = "All +3",
           "all_-3pp" = "All −3", "HPMZ+3_HRZE-3" = "HPMZ +3, HRZE −3",
@@ -314,7 +314,7 @@ s10a <- ggplot(pw, aes(diff, lab, fill = status)) +
   geom_vline(xintercept = 6.6, linetype = "dashed", colour = "black") +
   annotate("text", x = 6.6, y = 8.5, label = "6.6-pp\nmargin", hjust = 1.08, size = 2.9) +
   scale_fill_manual(values = c("Within margin" = "#E64B35", "Outside margin" = "grey55"), name = NULL) +
-  labs(x = "HPMZ − HRZE unfavourable outcome (percentage points)",
+  labs(x = "HPMZ − HRZE unfavorable outcome (percentage points)",
        y = "Non-microbiological rate change (pp)",
        title = sprintf("Non-microbiological rate ±3 pp: within margin in %d of %d", n_in, nrow(pw))) +
   theme_tb
