@@ -1,10 +1,30 @@
 # TB QSP: HPMZ vs HRZE for drug-susceptible tuberculosis
 
-Code and input parameters for a quantitative systems pharmacology (QSP) model that compares the 4-month HPMZ regimen (rifapentine, isoniazid, moxifloxacin, pyrazinamide) with the standard 6-month HRZE regimen (rifampicin, isoniazid, pyrazinamide, ethambutol). HPZ (HPMZ without moxifloxacin) and REMoxTB are simulated as comparators.
+Model code for the article *Mechanistic basis of treatment shortening with the four-month rifapentine-moxifloxacin tuberculosis regimen: a multiscale quantitative systems pharmacology modeling study*.
 
-This repository accompanies the manuscript submitted to *Antimicrobial Agents and Chemotherapy*. Equation numbers below refer to its Supplementary Methods.
+The model compares the 4-month HPMZ regimen (isoniazid, rifapentine, moxifloxacin, pyrazinamide) with the standard 6-month HRZE regimen (isoniazid, rifampicin, pyrazinamide, ethambutol). HPZ (HPMZ without moxifloxacin) and the REMoxTB isoniazid arm are simulated as comparators.
 
-## Model
+This repository holds three things:
+
+1. **Model code**: the model itself (`src/`), its input parameters (`data/parameters/`) and the simulations and analyses that run it (`scripts/`).
+2. **Table code**: the scripts in `scripts/` that write the numbers reported in the article's tables.
+3. **Figure code**: the R scripts in `analysis/` that draw the article's figures.
+
+No simulation outputs are stored here. `scripts/run_all.sh` creates `results/` and regenerates every table and figure.
+
+Equation numbers (Eq. S…), supplementary tables (Table S…) and supplementary figures (Fig. S…) refer to the article's supplementary material.
+
+## Repository layout
+
+| Folder | Contents |
+|---|---|
+| `src/` | Model code (Julia): pharmacokinetics, lesion penetration, drug kill, immune killing, regimens, resistance windows, synergy |
+| `data/parameters/` | Input parameter tables with their sources |
+| `scripts/` | Simulations and analyses (Julia), run in the order given below |
+| `analysis/` | Figure scripts (R), one or more article figures each |
+| `tests/` | Unit tests of the model code |
+
+## 1. Model code
 
 Regimens follow the trial schedules (`src/regimens.jl`): an 8-week intensive phase, then continuation.
 
@@ -15,22 +35,36 @@ Regimens follow the trial schedules (`src/regimens.jl`): an 8-week intensive pha
 | HPZ (Study 31 rifapentine arm) | H + P + Z + E | H + P, 9 weeks | 17 weeks |
 | REMoxTB (isoniazid arm) | H + R + Z + M | H + R + M, 9 weeks | 17 weeks |
 
-1. **Pharmacokinetics** (`src/pk/popPK_models.jl`): oral first-order absorption. Isoniazid, moxifloxacin and ethambutol are two-compartment. Rifampicin and pyrazinamide are one-compartment. Rifapentine is one-compartment with dose-dependent relative bioavailability and auto-induction of clearance (Eqs. S10–S12).
-2. **Lesion penetration** (`src/pk/lesion_pk.jl`): free-drug lesion concentrations from plasma concentration × Kp × fu, per lesion compartment.
-3. **Drug kill** (`src/bacterial_dynamics/drug_kill_rates.jl`): sigmoid Emax per drug and bacterial subpopulation. Kill rates of co-administered drugs are summed.
-4. **Bacterial dynamics and immunity** (`scripts/02_…`, `src/bacterial_dynamics/immune_interaction.jl`): four-state ODE (replicating, non-replicating, intracellular, persister) with burden-dependent immune killing.
-5. **Virtual population and relapse** (`scripts/07c_vpop_v9d_dormant_only.jl`): 10,000 virtual patients × 4 regimens. P_micro = 1 − exp(−p_escape · B_effective), where B_effective is the end-of-treatment dormant (NRP-2) population (Eq. S8). Each patient's dormant clearance is exp(−(k_immune_dorm·T + f_drug_dorm·I)), where I is that patient's persister kill integrated over the regimen phases (own clearance, EC50, macrophage Kp and missed doses). Patients are drawn from a maximin Latin hypercube plan (`07b_vpop_lhs_design.jl`) mapped through each marginal distribution. Calibration:
-   - p_escape is set so that HRZE reproduces the clinical unfavourable-outcome rate (14.6%).
-   - The two dormant-clearance parameters (k_immune_dorm, f_drug_dorm) are solved analytically, for the typical patient, from the HPMZ/HRZE and HPZ/HPMZ microbiological-relapse ratios of Chang et al. 2024, and written to `results/simulations/dormant_clearance_params.csv` for the downstream scripts.
-   - The non-microbiological unfavourable-outcome rates are fixed inputs.
-   - REMoxTB is not used in calibration; its relapse ratios versus control (Gillespie et al. 2014) are used for validation only.
+The model has five linked parts:
 
-Kill-rate parameter values and their sources (hollow-fibre derived or assumed) are in `data/parameters/kill_rate_params.csv`. PK parameters are in `pk_params.csv`, lesion penetration in `lesion_penetration.csv`, and MIC/MPC values in `mic_mpc_values.csv`.
+1. **Pharmacokinetics** (`src/pk/popPK_models.jl`, `src/steady_state_pk.jl`): oral first-order absorption. Isoniazid, moxifloxacin and ethambutol are two-compartment. Rifampicin and pyrazinamide are one-compartment. Rifapentine is one-compartment with dose-dependent relative bioavailability and auto-induction of clearance (Eqs. S10–S12).
+2. **Lesion penetration** (`src/pk/lesion_pk.jl`): free-drug lesion concentration = plasma concentration × Kp × fu, per lesion compartment.
+3. **Drug kill** (`src/bacterial_dynamics/drug_kill_rates.jl`): sigmoid Emax per drug and bacterial subpopulation. Kill rates of co-administered drugs are summed.
+4. **Bacterial dynamics and immunity** (`scripts/02_calibrate_bacterial_dynamics.jl`, `src/bacterial_dynamics/immune_interaction.jl`): four-state ODE (replicating, non-replicating, intracellular, persister) with burden-dependent immune killing.
+5. **Virtual population and relapse** (`scripts/07c_vpop_v9d_dormant_only.jl`): 10,000 virtual patients × 4 regimens. P_micro = 1 − exp(−p_escape · B_effective), where B_effective is the end-of-treatment dormant (NRP-2) population (Eq. S8). Each patient's dormant clearance is exp(−(k_immune_dorm·T + f_drug_dorm·I)), where I is that patient's persister kill integrated over the regimen phases (own clearance, EC50, macrophage Kp and missed doses). Patients are drawn from a maximin Latin hypercube plan (`scripts/07b_vpop_lhs_design.jl`) mapped through each marginal distribution.
+
+Calibration of the relapse layer:
+
+- p_escape is set so that HRZE reproduces the clinical unfavorable-outcome rate (14.6%).
+- The two dormant-clearance parameters (k_immune_dorm, f_drug_dorm) are solved analytically, for the typical patient, from the HPMZ/HRZE and HPZ/HPMZ microbiological-relapse ratios of Chang et al. 2024, and written to `results/simulations/dormant_clearance_params.csv` for the downstream scripts.
+- The non-microbiological unfavorable-outcome rates are fixed inputs.
+- REMoxTB is not used in calibration. Its relapse ratios versus control (Gillespie et al. 2014) are used for validation only.
+
+Supporting model code: `src/mic_mpc.jl` and `src/resistance/mpc_msw_analysis.jl` (MIC, MPC and mutant selection window), `src/synergy/` (Bliss independence, Chou-Talalay, Greco).
+
+### Input parameters (`data/parameters/`)
+
+| File | Contents |
+|---|---|
+| `pk_params.csv` | Population pharmacokinetic parameters |
+| `lesion_penetration.csv` | Lesion partition coefficients (Kp) and unbound fractions (fu) |
+| `kill_rate_params.csv` | Emax kill-rate parameters per drug and subpopulation, each with its source (hollow-fiber derived or assumed); reported in Table S1 |
+| `mic_mpc_values.csv` | MIC and MPC values |
 
 ## Requirements
 
-- Julia 1.12 (the exact package versions are pinned in `Manifest.toml`)
-- R ≥ 4.3 (tested with 4.6.1) with ggplot2, patchwork, scales, deSolve and xml2 (figures only)
+- Julia 1.12 (exact package versions are pinned in `Manifest.toml`)
+- R ≥ 4.3 (tested with 4.6.1) with ggplot2, patchwork and scales (figures only)
 - No GPU is required. Scripts use Julia threads when available.
 
 ```bash
@@ -43,52 +77,75 @@ bash scripts/setup.sh          # instantiate Julia packages, install R packages
 bash scripts/run_all.sh        # all simulations, unit tests, then all figures
 ```
 
-Or run steps individually from the repository root, e.g. `julia --project=. --threads=auto scripts/07c_vpop_v9d_dormant_only.jl`. Run order and dependencies:
+Or run a step on its own from the repository root, for example `julia --project=. --threads=auto scripts/07c_vpop_v9d_dormant_only.jl`.
 
-| Step | Script | Produces (in `results/`) | Used in manuscript |
-|---|---|---|---|
-| 1 | `01_build_pk_models.jl` | `simulations/pk_profiles.csv`, `tables/pk_steady_state_summary.csv` | Table 1 |
-| 2 | `02_calibrate_bacterial_dynamics.jl` | `simulations/bacterial_trajectory_*.csv` | Calibration gates, Fig. 2, Figs. S3–S5 |
-| 3 | `06_run_lesion_pk_analysis.jl` | `simulations/lesion_pk_profiles.csv`, `tables/lesion_pk_summary.csv` | Lesion PK |
-| 4 | `03_resistance_analysis.jl` | `simulations/msw_analysis.csv` | Table 3 |
-| 5 | `03b_resistance_deep.jl` | `simulations/resistance_*.csv` | Fig. 7 |
-| 6 | `04_synergy_analysis.jl`, `04b_synergy_pkpd.jl` | `simulations/synergy_*.csv`, `pkpd_indices.csv`, `composite_advantage.csv` | Fig. 3, Table S2 |
-| 7a | `07b_vpop_lhs_design.jl` | `simulations/vpop_lhs_design.csv` (about 1 h single-threaded; built by `run_all.sh` if missing) | VPop design |
-| 7b | `07c_vpop_v9d_dormant_only.jl` | `simulations/vpop_v9d_*.csv`, `vpop_patients.csv`, `dormant_clearance_params.csv`, `regimen_persister_exposure.csv` | Table 2, Fig. 6, Fig. S6 |
-| 8 | `09_sensitivity_analysis.jl` | `simulations/morris_sensitivity.csv`, `sobol_first_order.csv` (S1 and ST with bootstrap CIs; GlobalSensitivity.jl), `hill_sensitivity_persister_oat.csv` | Sensitivity |
-| 9 | `10_granuloma_spatial_pk.jl` | `simulations/granuloma_*.csv` | Fig. 4 |
-| 10 | `11_metabolic_state_switching.jl` | `simulations/metabolic_*.csv` | Fig. 5 |
-| 11 | `12_post_antibiotic_effect.jl` | `simulations/pae_*.csv` | Post-antibiotic effect |
-| 12 | `08_full_comparison.jl` | `simulations/full_comparison.csv` | Composite comparison (needs steps 1–11) |
-| 13 | `13_gate7_exposure_response.jl` | `simulations/gate7_*.csv` | Exposure–response |
-| 14 | `14_vpop_confidence_intervals.jl` | `simulations/vpop_confidence_intervals.csv`, `vpop_comparison_cis.csv` | Table 2 CIs |
-| 15 | `15_parametric_uncertainty.jl` | `simulations/parametric_*.csv` | Table S3 |
-| 16 | `16_pk_2cpt_comparison.jl` | `simulations/pk_2cpt_comparison.csv` | Table S4 |
-| 17 | `17_gate7_sensitivity.jl` | `simulations/gate7_*sensitivity*.csv`, `gate7_enhanced_iiv.csv`, `gate7_combined_best.csv` | Exposure–response sensitivity |
-| 18 | `18_robustness_analyses.jl` | `simulations/*_sensitivity.csv`, `balanced_composite.csv`, `rpt_kmax_threshold.csv` | Table S5, robustness |
-| 19 | `19_intracellular_robustness.jl` | `simulations/intracellular_*.csv` | Hollow-fibre comparison, intracellular potency grid |
-| 20 | `20_msw_basis_sensitivity.sh` (+ `20b_summarize_msw_basis.jl`) | `simulations/msw_basis/*`, `tables/msw_basis_summary.csv` | Window analysis on total / free / hybrid concentration basis |
-| 21 | `21_ode_global_sensitivity.jl` (run twice; second with `TBQSP_GSA_KILL=1`) | `simulations/ode_global_sensitivity_*.csv` | Full-model global sensitivity analysis |
+### Run order
 
-All stochastic steps use fixed seeds. The VPop uses one random-number stream per patient, so results do not depend on the number of threads. No outputs are committed: `run_all.sh` creates `results/` and regenerates every table and figure. The window-analysis concentration basis can be overridden for any run with `TBQSP_MSW_BASIS=total|free|hybrid`.
+The scripts must be run in the order below, because later steps read the outputs of earlier ones. The number in a script's name is a label that the article cites, not its position in the run order (06 runs before 03, and 08 after 12). Outputs are written to `results/simulations/` unless a `tables/` path is shown.
 
-### Figures (R, `analysis/`, written to `results/figures/`)
+| Order | Script | What it does | Main outputs | Used for |
+|---|---|---|---|---|
+| 1 | `01_build_pk_models.jl` | Steady-state plasma pharmacokinetics of the six drugs | `pk_profiles.csv`, `tables/pk_steady_state_summary.csv` | Table 1, Fig. 1B, Fig. S1 |
+| 2 | `02_calibrate_bacterial_dynamics.jl` | Four-state bacterial model: HRZE calibration, then HPMZ, HPZ and REMoxTB without refitting | `bacterial_trajectory_*.csv`, `gate_summary.csv` | Fig. 2, Figs. S3–S5 |
+| 3 | `06_run_lesion_pk_analysis.jl` | Free-drug concentrations in each lesion compartment | `lesion_pk_profiles.csv`, `tables/lesion_pk_summary.csv` | Fig. S2 |
+| 4 | `03_resistance_analysis.jl` | Mutant selection window analysis | `msw_analysis.csv` | Table 3, Fig. 1B |
+| 5 | `03b_resistance_deep.jl` | Stochastic emergence of resistance in 1,000 virtual patients per regimen | `resistance_*.csv` | Fig. 3 |
+| 6 | `04_synergy_analysis.jl` | Synergy indices, drug contributions and leave-one-out analysis | `synergy_*.csv` | Fig. 4, Table S2 |
+| 7 | `04b_synergy_pkpd.jl` | PK-PD indices and target attainment | `pkpd_indices.csv`, `composite_advantage.csv` | Table 1 |
+| 8 | `07b_vpop_lhs_design.jl` | Latin hypercube plan for 10,000 patients (about 1 h single-threaded; built once) | `vpop_lhs_design.csv` | Input to step 9 |
+| 9 | `07c_vpop_v9d_dormant_only.jl` | Virtual population, relapse layer and REMoxTB validation | `vpop_v9d_*.csv`, `vpop_patients.csv`, `dormant_clearance_params.csv`, `regimen_persister_exposure.csv`, `remox_validation.csv` | Table 2, Fig. 7, Fig. S6 |
+| 10 | `09_sensitivity_analysis.jl` | Relapse-model sensitivity: one-at-a-time Hill coefficients, Morris, Sobol | `hill_sensitivity_persister_oat.csv`, `morris_sensitivity.csv`, `sobol_first_order.csv` | Fig. S9 |
+| 11 | `10_granuloma_spatial_pk.jl` | Drug coverage and kill by granuloma compartment | `granuloma_*.csv` | Fig. 5 |
+| 12 | `11_metabolic_state_switching.jl` | Kill across metabolic (Wayne NRP) states | `metabolic_*.csv` | Fig. 6 |
+| 13 | `12_post_antibiotic_effect.jl` | Post-antibiotic effect analysis | `pae_*.csv` | Text |
+| 14 | `08_full_comparison.jl` | Head-to-head summary of all modules (needs steps 1–13) | `full_comparison.csv` | Text |
+| 15 | `13_gate7_exposure_response.jl` | Exposure-response check | `gate7_exposure_response.csv`, `gate7_summary.csv` | Text |
+| 16 | `14_vpop_confidence_intervals.jl` | Bootstrap confidence intervals for the virtual population | `vpop_confidence_intervals.csv`, `vpop_comparison_cis.csv` | Table 2, Fig. 7B |
+| 17 | `15_parametric_uncertainty.jl` | Parametric uncertainty of the relapse predictions (500 Latin hypercube samples) | `parametric_*.csv` | Table S3, Fig. S8 |
+| 18 | `16_pk_2cpt_comparison.jl` | One- versus two-compartment pharmacokinetics | `pk_2cpt_comparison.csv` | Table S4 |
+| 19 | `17_gate7_sensitivity.jl` | Sensitivity of the exposure-response check | `gate7_f_drug_dorm_sensitivity.csv`, `gate7_enhanced_iiv.csv`, `gate7_combined_best.csv` | Text |
+| 20 | `18_robustness_analyses.jl` | Robustness checks and balanced composite comparison | `pnm_sensitivity.csv`, `rpt_kmax_threshold.csv`, `immune_sensitivity.csv`, `balanced_composite.csv` | Table S5, Fig. S10 |
+| 21 | `19_intracellular_robustness.jl` | Comparison with hollow-fiber kill ratios; intracellular potency grid | `hollow_fibre_comparison.csv`, `intracellular_robustness*.csv` | Text |
+| 22 | `20_msw_basis_sensitivity.sh` (calls `20b_summarize_msw_basis.jl`) | Repeats steps 4 and 5 on total, free and hybrid concentration bases | `msw_basis/*`, `tables/msw_basis_summary.csv` | Table 3 (free-basis column) |
+| 23 | `21_ode_global_sensitivity.jl` (run twice; second time with `TBQSP_GSA_KILL=1`) | Global sensitivity analysis of the full ODE model (10,000 samples each) | `ode_global_sensitivity_*.csv` | Fig. S7 |
 
-| Manuscript figure | Script | Output file |
+All stochastic steps use fixed seeds. The virtual population uses one random-number stream per patient, so results do not depend on the number of threads. The concentration basis of the window analysis can be set for any run with `TBQSP_MSW_BASIS=total|free|hybrid`.
+
+## 2. Table code
+
+Each table is built from the output files listed. Paths are under `results/`, except the input file for Table S1.
+
+| Table | Script | Output file |
 |---|---|---|
-| Fig. 1A | `fig1a_model_schematic.R` | `Figure_1A.*` |
-| Fig. 1B | `pk_comparison.R` | `fig1_pk_comparison.*` |
-| Fig. 2 | `bacterial_dynamics.R` | `fig2_bacterial_dynamics.*` |
-| Fig. 3 | `resistance_deep.R` | `fig2b_resistance_deep.*` |
-| Fig. 4 | `synergy_heatmaps.R` | `fig3_synergy_pkpd.*` |
-| Fig. 5 | `granuloma_spatial.R` | `fig5a_granuloma_spatial.*` |
-| Fig. 6 | `metabolic_states.R` | `fig5b_metabolic_states.*` |
-| Fig. 7 | `vpop_outcomes.R` | `fig6_vpop_outcomes.*` |
-| Figs. S1–S2 | `supplementary_pk_lesion.R` | `fig_s1_pk_profiles.*`, `fig_s2_lesion_penetration.*` |
-| Figs. S3–S5 | `bacterial_dynamics.R` | `fig_s3_*`, `fig_s4_*`, `fig_s5_*` |
-| Fig. S6 | `vpop_outcomes.R` | `fig_s6_vpop_distributions.*` |
+| Table 1. Steady-state pharmacokinetics and PK-PD target attainment | `01_build_pk_models.jl`, `04b_synergy_pkpd.jl` | `tables/pk_steady_state_summary.csv`, `simulations/pkpd_indices.csv` |
+| Table 2. Virtual population outcomes versus clinical reference | `07c_vpop_v9d_dormant_only.jl`, `14_vpop_confidence_intervals.jl` | `simulations/vpop_v9d_summary.csv`, `simulations/vpop_confidence_intervals.csv` |
+| Table 3. Mutant selection window analysis | `03_resistance_analysis.jl`, `20_msw_basis_sensitivity.sh` | `simulations/msw_analysis.csv` (total basis), `simulations/msw_basis/free_msw_analysis.csv` (free basis) |
+| Table S1. Kill-rate parameters | none (input file) | `data/parameters/kill_rate_params.csv` |
+| Table S2. Drug contributions and dispensability | `04_synergy_analysis.jl` | `simulations/synergy_drug_contributions.csv`, `simulations/synergy_dispensability.csv` |
+| Table S3. Partial rank correlation coefficients | `15_parametric_uncertainty.jl` | `simulations/parametric_prcc.csv` |
+| Table S4. One- versus two-compartment pharmacokinetics | `16_pk_2cpt_comparison.jl` | `simulations/pk_2cpt_comparison.csv` |
+| Table S5. Composite comparison | `18_robustness_analyses.jl` | `simulations/balanced_composite.csv` |
 
-`models/tb_qsp_hpmz_hrze.xml` is an SBML description of the model structure (`fig1a_from_sbml.R` cross-checks it against the Julia PK output). The Figure 1A schematic is drawn directly from the model code by `fig1a_model_schematic.R`.
+## 3. Figure code
+
+The R scripts in `analysis/` read the simulation outputs and write each figure to `results/figures/` as PDF and PNG, named by its number in the article. `run_all.sh` runs them in this order.
+
+| Figure | Script | Output file |
+|---|---|---|
+| Fig. 1A. Model schematic | `fig1a_model_schematic.R` | `Figure_1A` |
+| Fig. 1B. Pharmacokinetic profiles | `pk_comparison.R` | `Figure_1B` |
+| Fig. 2. Bacterial dynamics | `bacterial_dynamics.R` | `Figure_2` |
+| Fig. 3. Resistance emergence | `resistance_deep.R` | `Figure_3` |
+| Fig. 4. Combination drug activity and synergy | `synergy_heatmaps.R` | `Figure_4` |
+| Fig. 5. Granuloma spatial pharmacokinetics | `granuloma_spatial.R` | `Figure_5` |
+| Fig. 6. Metabolic state-switching dynamics | `metabolic_states.R` | `Figure_6` |
+| Fig. 7. Virtual population outcomes | `vpop_outcomes.R` | `Figure_7` |
+| Figs. S1–S2. Plasma and lesion pharmacokinetics | `supplementary_pk_lesion.R` | `Figure_S1`, `Figure_S2` |
+| Figs. S3–S5. Bacterial trajectories by regimen | `bacterial_dynamics.R` | `Figure_S3`, `Figure_S4`, `Figure_S5` |
+| Fig. S6. Virtual population distributions | `vpop_outcomes.R` | `Figure_S6` |
+| Figs. S7–S10. Sensitivity, uncertainty and robustness | `robustness_figures.R` | `Figure_S7`, `Figure_S8`, `Figure_S9`, `Figure_S10` |
+
+Figure 1 of the article places panels A and B side by side. The Figure 1A schematic is drawn directly from the model code, so every arrow matches an equation term.
 
 ## Tests
 
@@ -96,7 +153,7 @@ All stochastic steps use fixed seeds. The VPop uses one random-number stream per
 julia --project=. tests/runtests.jl
 ```
 
-## Licence
+## License
 
 MIT. See `LICENSE`.
 

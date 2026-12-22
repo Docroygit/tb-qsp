@@ -1,5 +1,5 @@
 #!/usr/bin/env Rscript
-# Drug Synergy & PK-PD Analysis Figures
+# Figure 4: drug synergy and PK-PD analysis (script 04 outputs)
 # Panel A: Bliss SI heatmap
 # Panel B: Drug contribution decomposition (stacked bars)
 # Panel C: PK-PD linkage radar (AUC/MIC, Cmax/MIC, T>MIC, T>MPC)
@@ -274,6 +274,6 @@ p_port <- ggplot(port_long, aes(x = metric, y = value, fill = regimen)) +
 suppressPackageStartupMessages(library(patchwork))
 p_final <- (p_bliss | p_contrib) / (p_pai | p_tkill) / (p_disp | p_port)
 
-ggsave(file.path(FIGURES, "fig3_synergy_pkpd.pdf"), p_final, width = 16, height = 18)
-ggsave(file.path(FIGURES, "fig3_synergy_pkpd.png"), p_final, width = 16, height = 18, dpi = 300)
-cat("Saved: results/figures/fig3_synergy_pkpd.pdf/.png\n")
+ggsave(file.path(FIGURES, "Figure_4.pdf"), p_final, width = 16, height = 18)
+ggsave(file.path(FIGURES, "Figure_4.png"), p_final, width = 16, height = 18, dpi = 300)
+cat("Saved: results/figures/Figure_4.pdf/.png\n")

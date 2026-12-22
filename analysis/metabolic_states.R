@@ -1,6 +1,6 @@
 #!/usr/bin/env Rscript
 # Metabolic State-Switching & NRP Clearance Visualization
-# Manuscript Figure 5: 4-panel figure for the Wayne dormancy model (script 11 outputs)
+# Figure 6: 4-panel figure for the Wayne dormancy model (script 11 outputs)
 
 library(ggplot2)
 
@@ -154,6 +154,6 @@ p_final <- (p_dynamics | p_heatmap) / (p_escape | p_gap) +
   plot_annotation(tag_levels = "A") &
   theme(plot.tag = element_text(face = "bold", size = 14))
 
-ggsave(file.path(FIGURES, "fig5b_metabolic_states.pdf"), p_final, width = 16, height = 12)
-ggsave(file.path(FIGURES, "fig5b_metabolic_states.png"), p_final, width = 16, height = 12, dpi = 300)
-cat("Saved: results/figures/fig5b_metabolic_states.pdf/.png\n")
+ggsave(file.path(FIGURES, "Figure_6.pdf"), p_final, width = 16, height = 12)
+ggsave(file.path(FIGURES, "Figure_6.png"), p_final, width = 16, height = 12, dpi = 300)
+cat("Saved: results/figures/Figure_6.pdf/.png\n")

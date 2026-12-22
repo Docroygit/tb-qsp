@@ -1,5 +1,5 @@
 #!/usr/bin/env Rscript
-# VPop outcome figures: Fig 6 and Fig S6
+# VPop outcome figures: Fig 7 and Fig S6 (script 07c and script 14 outputs)
 
 library(ggplot2)
 library(patchwork)
@@ -48,9 +48,9 @@ outcomes$log10_B_eff  <- log10(pmax(outcomes$B_effective, 1e-2))
 outcomes$converted <- !is.na(outcomes$conversion_day)
 
 # ============================================================
-# Fig 6A — End-of-treatment dormant burden (driver of microbiological relapse)
+# Fig 7A — End-of-treatment dormant burden (driver of microbiological relapse)
 # ============================================================
-fig6a <- ggplot(outcomes, aes(x = log10_B_eff, fill = regimen, colour = regimen)) +
+fig7a <- ggplot(outcomes, aes(x = log10_B_eff, fill = regimen, colour = regimen)) +
   geom_density(alpha = 0.25, linewidth = 0.6, adjust = 1.5) +
   scale_fill_manual(values = reg_colors) +
   scale_colour_manual(values = reg_colors) +
@@ -60,7 +60,7 @@ fig6a <- ggplot(outcomes, aes(x = log10_B_eff, fill = regimen, colour = regimen)
   theme_tb
 
 # ============================================================
-# Fig 6B — Predicted vs observed outcome rates (bootstrap 95% CIs, script 14)
+# Fig 7B — Predicted vs observed outcome rates (bootstrap 95% CIs, script 14)
 # ============================================================
 ci <- read.csv(file.path(RESULTS, "vpop_confidence_intervals.csv"))
 ci <- ci[ci$metric %in% c("P_unfav_pct", "P_micro_pct") & ci$regimen %in% c("HRZE", "HPMZ", "HPZ"), ]
@@ -70,7 +70,7 @@ ci$metric <- factor(ifelse(ci$metric == "P_unfav_pct", "Total unfavorable outcom
 ci$regimen <- factor(ci$regimen, levels = c("HRZE", "HPMZ", "HPZ"))
 ci$role <- ifelse(ci$regimen == "HRZE", "HRZE: calibration anchor", "")
 
-fig6b <- ggplot(ci, aes(x = regimen)) +
+fig7b <- ggplot(ci, aes(x = regimen)) +
   geom_col(aes(y = point, fill = regimen), width = 0.6, alpha = 0.85) +
   geom_errorbar(aes(ymin = ci_lo, ymax = ci_hi), width = 0.2) +
   geom_point(data = ci[!is.na(ci$clinical), ], aes(y = clinical, shape = "Clinical reference"),
@@ -88,7 +88,7 @@ fig6b <- ggplot(ci, aes(x = regimen)) +
   theme_tb
 
 # ============================================================
-# Fig 6C — REMoxTB external validation (not used in calibration)
+# Fig 7C — REMoxTB external validation (not used in calibration)
 # ============================================================
 rv <- read.csv(file.path(RESULTS, "remox_validation.csv"))
 rv$arm_label <- ifelse(rv$arm == "REMoxTB", "Isoniazid arm\n(2HRZM/2HRM)", "Ethambutol arm\n(2EMRZ/2MR)")
@@ -101,7 +101,7 @@ rv_long <- rbind(
 rv_long$source <- factor(rv_long$source, levels = c("REMoxTB trial", "Model"))
 rv_long$arm <- factor(rv_long$arm, levels = unique(rv$arm_label))
 
-fig6c <- ggplot(rv_long, aes(x = arm, y = ratio, colour = source, shape = source)) +
+fig7c <- ggplot(rv_long, aes(x = arm, y = ratio, colour = source, shape = source)) +
   geom_hline(yintercept = 1, linetype = "dashed", colour = "grey50") +
   geom_pointrange(aes(ymin = lo, ymax = hi), position = position_dodge(width = 0.5),
                   size = 0.6, linewidth = 0.8) +
@@ -116,15 +116,15 @@ fig6c <- ggplot(rv_long, aes(x = arm, y = ratio, colour = source, shape = source
                        "95% CI by Katz log method. Model: 95% bootstrap CI.", sep = "\n")) +
   theme_tb
 
-# --- Combine Fig 6 ---
-fig6 <- fig6a / (fig6b + fig6c + plot_layout(widths = c(1.35, 1))) + plot_layout(heights = c(1, 1.15)) +
+# --- Combine Fig 7 ---
+fig7 <- fig7a / (fig7b + fig7c + plot_layout(widths = c(1.35, 1))) + plot_layout(heights = c(1, 1.15)) +
   plot_annotation(tag_levels = "A")
 
-ggsave(file.path(FIGURES, "fig6_vpop_outcomes.pdf"), fig6,
+ggsave(file.path(FIGURES, "Figure_7.pdf"), fig7,
        width = 13, height = 10, dpi = 300)
-ggsave(file.path(FIGURES, "fig6_vpop_outcomes.png"), fig6,
+ggsave(file.path(FIGURES, "Figure_7.png"), fig7,
        width = 13, height = 10, dpi = 300)
-cat("Saved Fig 6\n")
+cat("Saved Fig 7\n")
 
 # ============================================================
 # Fig S6A — 12-month ODE burden (immune-contained; not used for relapse)
@@ -179,9 +179,9 @@ fig_s6 <- (fig_s6a | fig_s6b) / fig_s6c +
                   title = "Figure S6: Virtual Population Burden Distributions and Conversion",
                   theme = theme(plot.title = element_text(face = "bold", size = 14)))
 
-ggsave(file.path(FIGURES, "fig_s6_vpop_distributions.pdf"), fig_s6,
+ggsave(file.path(FIGURES, "Figure_S6.pdf"), fig_s6,
        width = 12, height = 10, dpi = 300)
-ggsave(file.path(FIGURES, "fig_s6_vpop_distributions.png"), fig_s6,
+ggsave(file.path(FIGURES, "Figure_S6.png"), fig_s6,
        width = 12, height = 10, dpi = 300)
 cat("Saved Fig S6\n")
 

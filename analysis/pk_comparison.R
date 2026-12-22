@@ -1,5 +1,5 @@
 #!/usr/bin/env Rscript
-# PK Profile Comparison: HPMZ vs HRZE
+# Figure 1B: steady-state PK profiles, HPMZ vs HRZE (script 01 and script 03 outputs)
 # Publication-quality concentration-time plots with MIC/MPC reference lines
 
 library(ggplot2)
@@ -119,6 +119,6 @@ p_final <- (p_rifa | p_comp) / p_msw +
   plot_annotation(tag_levels = list(c("B1", "B2", "B3"))) &
   theme(plot.tag = element_text(face = "bold", size = 13))
 
-ggsave(file.path(FIGURES, "fig1_pk_comparison.pdf"), p_final, width = 12, height = 10)
-ggsave(file.path(FIGURES, "fig1_pk_comparison.png"), p_final, width = 12, height = 10, dpi = 300)
-cat("Saved: results/figures/fig1_pk_comparison.pdf/.png\n")
+ggsave(file.path(FIGURES, "Figure_1B.pdf"), p_final, width = 12, height = 10)
+ggsave(file.path(FIGURES, "Figure_1B.png"), p_final, width = 12, height = 10, dpi = 300)
+cat("Saved: results/figures/Figure_1B.pdf/.png\n")

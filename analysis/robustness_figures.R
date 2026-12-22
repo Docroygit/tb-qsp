@@ -154,7 +154,7 @@ s7d <- ggplot(sm, aes(all_samples_pct, lab, fill = grp)) +
 
 fig_s7 <- (s7a | s7d) / (s7b | s7c) + plot_layout(heights = c(1, 1.15)) +
   plot_annotation(tag_levels = "A")
-save_fig(fig_s7, "fig_s7_global_sensitivity", 11, 9.5)
+save_fig(fig_s7, "Figure_S7", 11, 9.5)
 
 # =============================================================================
 # Fig S8 - Parametric uncertainty of the relapse predictions (script 15)
@@ -230,7 +230,7 @@ s8d <- ggplot(orr, aes(100 * fraction_correct, lab)) +
 
 fig_s8 <- (s8a | s8b) / (s8c | s8d) + plot_layout(heights = c(1, 1.1)) +
   plot_annotation(tag_levels = "A")
-save_fig(fig_s8, "fig_s8_parametric_uncertainty", 11, 8.5)
+save_fig(fig_s8, "Figure_S8", 11, 8.5)
 
 # =============================================================================
 # Fig S9 - Relapse-model sensitivity (script 09)
@@ -293,7 +293,7 @@ s9c <- ggplot(ml, aes(mu, sd, colour = regimen)) +
 
 fig_s9 <- s9a / s9b / s9c + plot_layout(heights = c(0.8, 1.1, 1)) +
   plot_annotation(tag_levels = "A")
-save_fig(fig_s9, "fig_s9_relapse_sensitivity", 11, 11)
+save_fig(fig_s9, "Figure_S9", 11, 11)
 
 # =============================================================================
 # Fig S10 - Robustness checks (script 18)
@@ -357,4 +357,4 @@ s10c <- ggplot(im, aes(k_immune_dorm, 100 * P_micro, colour = regimen)) +
 
 fig_s10 <- s10a / (s10b | s10c) + plot_layout(heights = c(1, 1)) +
   plot_annotation(tag_levels = "A")
-save_fig(fig_s10, "fig_s10_robustness", 11, 8.5)
+save_fig(fig_s10, "Figure_S10", 11, 8.5)

@@ -71,8 +71,8 @@ fig_s1 <- ggplot(ss, aes(x = t, y = C_free)) +
        caption = "Shaded band: mutant selection window (MIC to MPC).") +
   theme_tb
 
-ggsave(file.path(FIGURES, "fig_s1_pk_profiles.pdf"), fig_s1, width = 11, height = 7.5)
-ggsave(file.path(FIGURES, "fig_s1_pk_profiles.png"), fig_s1, width = 11, height = 7.5, dpi = 300)
+ggsave(file.path(FIGURES, "Figure_S1.pdf"), fig_s1, width = 11, height = 7.5)
+ggsave(file.path(FIGURES, "Figure_S1.png"), fig_s1, width = 11, height = 7.5, dpi = 300)
 cat("Saved Fig S1\n")
 
 # ============================================================
@@ -117,8 +117,8 @@ fig_s2 <- ggplot(summ, aes(x = comp, y = ratio_avg)) +
                        "Isoniazid: slow acetylator.", sep = "\n")) +
   theme_tb
 
-ggsave(file.path(FIGURES, "fig_s2_lesion_penetration.pdf"), fig_s2, width = 11, height = 7.5)
-ggsave(file.path(FIGURES, "fig_s2_lesion_penetration.png"), fig_s2, width = 11, height = 7.5, dpi = 300)
+ggsave(file.path(FIGURES, "Figure_S2.pdf"), fig_s2, width = 11, height = 7.5)
+ggsave(file.path(FIGURES, "Figure_S2.png"), fig_s2, width = 11, height = 7.5, dpi = 300)
 cat("Saved Fig S2\n")
 
 # Values quoted in the legends

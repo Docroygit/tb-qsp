@@ -1,6 +1,6 @@
 #!/usr/bin/env Rscript
 # Deep Resistance Analysis Visualization
-# Figure 2b: Time-to-resistance, VPop incidence, resistance tax, continuation phase
+# Figure 3 (script 03b outputs): Time-to-resistance, VPop incidence, resistance tax, continuation phase
 
 library(ggplot2)
 
@@ -154,6 +154,6 @@ p_timeline <- ggplot(timeline, aes(x = day, y = drug, fill = drug)) +
 suppressPackageStartupMessages(library(patchwork))
 p_final <- (p_surv | p_vpop) / (p_tax | p_timeline)
 
-ggsave(file.path(FIGURES, "fig2b_resistance_deep.pdf"), p_final, width = 15, height = 12)
-ggsave(file.path(FIGURES, "fig2b_resistance_deep.png"), p_final, width = 15, height = 12, dpi = 300)
-cat("Saved: results/figures/fig2b_resistance_deep.pdf/.png\n")
+ggsave(file.path(FIGURES, "Figure_3.pdf"), p_final, width = 15, height = 12)
+ggsave(file.path(FIGURES, "Figure_3.png"), p_final, width = 15, height = 12, dpi = 300)
+cat("Saved: results/figures/Figure_3.pdf/.png\n")

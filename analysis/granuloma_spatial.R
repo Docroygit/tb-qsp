@@ -1,5 +1,5 @@
 #!/usr/bin/env Rscript
-# Granuloma spatial PK (manuscript Figure 4), from script 10 outputs.
+# Granuloma spatial PK (Figure 5), from script 10 outputs.
 # A: steady-state peak free-drug concentration per drug x compartment, coloured by
 #    pharmacodynamic zone (below MIC / mutant selection window / above MPC)
 # B: days to 2-log kill by compartment and subpopulation
@@ -10,7 +10,7 @@ suppressPackageStartupMessages({
   library(patchwork)
 })
 
-cat("=== Granuloma Spatial PK Figure (Fig. 4) ===\n")
+cat("=== Granuloma Spatial PK Figure (Fig. 5) ===\n")
 
 args <- commandArgs(trailingOnly = FALSE)
 script_path <- sub("--file=", "", args[grep("--file=", args)])
@@ -96,7 +96,7 @@ p_final <- p_conc / (p_kill | p_index) +
   plot_annotation(tag_levels = "A") &
   theme(plot.tag = element_text(face = "bold", size = 14))
 
-ggsave(file.path(FIGURES, "fig5a_granuloma_spatial.pdf"), p_final, width = 13, height = 12)
-ggsave(file.path(FIGURES, "fig5a_granuloma_spatial.png"), p_final, width = 13, height = 12, dpi = 300)
-cat("Saved: results/figures/fig5a_granuloma_spatial.pdf/.png\n")
+ggsave(file.path(FIGURES, "Figure_5.pdf"), p_final, width = 13, height = 12)
+ggsave(file.path(FIGURES, "Figure_5.png"), p_final, width = 13, height = 12, dpi = 300)
+cat("Saved: results/figures/Figure_5.pdf/.png\n")
 print(totals)

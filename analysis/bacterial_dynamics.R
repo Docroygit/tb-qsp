@@ -143,9 +143,9 @@ if (!is.na(cross_hrze)) {
 fig2 <- fig2a / fig2b +
   plot_annotation(tag_levels = "A")
 
-ggsave(file.path(FIGURES, "fig2_bacterial_dynamics.pdf"), fig2,
+ggsave(file.path(FIGURES, "Figure_2.pdf"), fig2,
        width = 10, height = 10, dpi = 300)
-ggsave(file.path(FIGURES, "fig2_bacterial_dynamics.png"), fig2,
+ggsave(file.path(FIGURES, "Figure_2.png"), fig2,
        width = 10, height = 10, dpi = 300)
 cat("Saved Fig 2\n")
 
@@ -190,9 +190,9 @@ fig_s3 <- ggplot() +
        title = "Figure S3: HRZE Calibration — Subpopulation Trajectories") +
   theme_tb
 
-ggsave(file.path(FIGURES, "fig_s3_hrze_calibration.pdf"), fig_s3,
+ggsave(file.path(FIGURES, "Figure_S3.pdf"), fig_s3,
        width = 10, height = 6, dpi = 300)
-ggsave(file.path(FIGURES, "fig_s3_hrze_calibration.png"), fig_s3,
+ggsave(file.path(FIGURES, "Figure_S3.png"), fig_s3,
        width = 10, height = 6, dpi = 300)
 cat("Saved Fig S3\n")
 
@@ -226,9 +226,9 @@ fig_s4 <- ggplot() +
        title = "Figure S4: HPMZ Prediction — Subpopulation Trajectories") +
   theme_tb
 
-ggsave(file.path(FIGURES, "fig_s4_hpmz_prediction.pdf"), fig_s4,
+ggsave(file.path(FIGURES, "Figure_S4.pdf"), fig_s4,
        width = 10, height = 6, dpi = 300)
-ggsave(file.path(FIGURES, "fig_s4_hpmz_prediction.png"), fig_s4,
+ggsave(file.path(FIGURES, "Figure_S4.png"), fig_s4,
        width = 10, height = 6, dpi = 300)
 cat("Saved Fig S4\n")
 
@@ -260,9 +260,9 @@ fig_s5 <- ggplot(df_total, aes(x = time_days, y = log10(pmax(value, 1e-12)),
        title = "Figure S5: Four-Regimen Total Burden Comparison") +
   theme_tb
 
-ggsave(file.path(FIGURES, "fig_s5_four_regimen_overlay.pdf"), fig_s5,
+ggsave(file.path(FIGURES, "Figure_S5.pdf"), fig_s5,
        width = 10, height = 6, dpi = 300)
-ggsave(file.path(FIGURES, "fig_s5_four_regimen_overlay.png"), fig_s5,
+ggsave(file.path(FIGURES, "Figure_S5.png"), fig_s5,
        width = 10, height = 6, dpi = 300)
 cat("Saved Fig S5\n")
 

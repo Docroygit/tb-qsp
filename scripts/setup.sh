@@ -8,7 +8,7 @@ if ! command -v julia >/dev/null; then
 fi
 julia --project=. -e 'using Pkg; Pkg.instantiate(); Pkg.precompile()'
 if command -v Rscript >/dev/null; then
-  Rscript -e 'for (p in c("ggplot2","patchwork","scales","deSolve","xml2")) if (!requireNamespace(p, quietly=TRUE)) install.packages(p, repos="https://cloud.r-project.org")'
+  Rscript -e 'for (p in c("ggplot2","patchwork","scales")) if (!requireNamespace(p, quietly=TRUE)) install.packages(p, repos="https://cloud.r-project.org")'
 else
   echo "Rscript not found: figures (analysis/*.R) need R >= 4.3." >&2
 fi

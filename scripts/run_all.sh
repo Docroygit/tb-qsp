@@ -44,10 +44,9 @@ TBQSP_GSA_KILL=1 run_jl 21_ode_global_sensitivity "(combined)"
 
 "${JL[@]}" tests/runtests.jl
 
-for r in pk_comparison bacterial_dynamics synergy_heatmaps synergy_pkpd granuloma_spatial \
-         metabolic_states vpop_outcomes resistance_deep resistance_analysis \
-         post_antibiotic_effect supplementary_pk_lesion fig1a_from_sbml fig1a_model_schematic \
-         robustness_figures
+# Figures, in the order they appear in the article (Figures 1-7, then S1-S10).
+for r in fig1a_model_schematic pk_comparison bacterial_dynamics resistance_deep synergy_heatmaps \
+         granuloma_spatial metabolic_states vpop_outcomes supplementary_pk_lesion robustness_figures
 do
   echo "=== analysis/$r.R ==="
   Rscript "analysis/$r.R"
